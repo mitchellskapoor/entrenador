@@ -186,7 +186,7 @@ main { display: flex; flex-direction: column; gap: 18px; outline: none; }
 .ex.bonus { border-color: var(--gold); box-shadow: 0 4px 0 var(--gold-d); background: var(--gold-l); }
 .ex.bonus svg { color: var(--gold-d); }
 .ex em { font: 700 11px/1 var(--f-b); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--near-t); }
-@media (max-width: 380px) { .extras { grid-template-columns: 1fr; } .ex { min-height: 0; flex-direction: row; align-items: center; } .ex span { display: none; } }
+@media (max-width: 380px) { .extras { grid-template-columns: 1fr 1fr; } .ex { min-height: 92px; } }
 
 /* memory wall */
 .wall-mini { display: grid; grid-template-columns: repeat(auto-fill, minmax(13px, 1fr)); gap: 3px; }
@@ -355,6 +355,7 @@ details.data th, details.data td { text-align: left; padding: 5px 8px 5px 0; bor
 .fixl s { color: var(--no-t); }
 .fixl .why { display: block; margin-top: 2px; font-size: 13px; color: var(--ink2); }
 .topics { display: flex; flex-wrap: wrap; gap: 6px; }
+.les .link { align-self: flex-start; padding-left: 0; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field label, .lab { font: 700 14px/1.2 var(--f-b); }
 input[type="file"] { max-width: 100%; font-size: 14px; }
@@ -386,7 +387,7 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 .seg3 button span { font-weight: 500; font-size: 12px; color: var(--ink2); }
 .seg3 button[aria-pressed="true"] span { color: #fff; }
 .seg3 button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
-#toast { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 30; transform: translateX(-50%); width: max-content; max-width: min(92vw, 520px); padding: 11px 15px; border-radius: 14px; background: var(--ink); color: var(--bg); font: 600 15px/1.3 var(--f-b); text-align: center; box-shadow: var(--shadow); animation: rise .2s ease both; }
+#toast { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: max-content; max-width: min(92vw, 520px); padding: 11px 15px; border-radius: 14px; background: var(--ink); color: var(--bg); font: 600 15px/1.3 var(--f-b); text-align: center; box-shadow: var(--shadow); animation: rise .2s ease both; }
 #fx { position: fixed; inset: 0; z-index: 40; width: 100%; height: 100%; pointer-events: none; }
 
 /* speaking, sprint, sounds */
@@ -406,6 +407,60 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 .snd li { display: flex; flex-direction: column; gap: 8px; }
 .verdict { font-size: 14.5px; font-weight: 600; }
 .verdict.ok { color: var(--ok-t); } .verdict.no { color: var(--near-t); }
+
+/* verbs */
+.vb-h { font-size: 15px; color: var(--ink2); }
+.vb-h b { color: var(--ink); font-weight: 800; }
+.conjw { display: flex; flex-direction: column; gap: 6px; }
+.conj-h { font: 700 12px/1.2 var(--f-b); letter-spacing: .06em; text-transform: uppercase; color: var(--ink2); }
+.conj { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 10px 12px; border-radius: 12px; background: var(--bg); font-size: 15px; color: var(--ink2); }
+.conj b { color: var(--ink); font-weight: 700; }
+.conj .me b { background: var(--gold-l); box-shadow: inset 0 -3px 0 var(--gold); border-radius: 5px; padding: 0 .15em; }
+.seg4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.seg4 button { min-height: 48px; padding: 10px; border: 2px solid var(--clay2); border-radius: 12px; background: var(--card); color: var(--ink); font: 700 15px/1.15 var(--f-b); }
+.seg4 button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
+.vbq { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
+.vbq .sent { font-size: 23px; }
+.cheat { font-size: 14.5px; }
+.cheat summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.cheat ul { display: flex; flex-direction: column; gap: 7px; margin-top: 8px; }
+.cheat li span { color: var(--ink2); }
+
+/* dictation */
+.dict { display: flex; gap: 10px; flex-wrap: wrap; }
+.dict .btn { flex: 1 1 140px; }
+u.dm { text-decoration: none; background: var(--no-l); color: var(--no-t); border-radius: 5px; padding: 0 .12em; box-shadow: inset 0 -2px 0 var(--no); }
+
+/* home cards for homework, stories and focus */
+.promo { display: flex; flex-direction: column; gap: 8px; }
+.promo h2 { font-size: 19px; }
+.promo .row > .btn { flex: 0 1 auto; }
+.promo.hw { border: 2px solid var(--gold); background: var(--gold-l); box-shadow: none; }
+.wc { font: 700 14px/1 var(--f-b); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.wc.ok { color: var(--ok-t); }
+button.chip { border: 0; cursor: pointer; }
+
+/* stories */
+.stl { display: flex; flex-direction: column; gap: 10px; }
+.stl > li { display: flex; flex-direction: column; gap: 8px; }
+.stl .row { align-items: center; justify-content: space-between; }
+.stl .row > .btn { flex: 0 0 auto; }
+.st-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.st-top b { font: 800 18px/1.2 var(--f-d); }
+.st-top span { font-size: 13px; color: var(--ink2); white-space: nowrap; }
+.st-ctrl { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+.st-ctrl .btn.sm { width: auto; }
+.st-ctrl .btn[aria-pressed="true"] { border-color: var(--blue); color: var(--blue); }
+.st-text { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: var(--rad); background: var(--card); box-shadow: var(--shadow); }
+.st-s { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 12px; background: none; color: var(--ink); text-align: left; font: 500 19px/1.45 var(--f-b); }
+.st-s b { font-weight: 700; box-shadow: inset 0 -3px 0 var(--gold-l); }
+.st-s.on { background: var(--blue-l); }
+.st-hide .st-s { color: transparent; text-shadow: 0 0 10px color-mix(in srgb, var(--ink) 55%, transparent); }
+.st-hide .st-s b { box-shadow: none; font-weight: inherit; }
+.st-en { display: block; margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--ink2); text-shadow: none; }
+.st-keep { align-self: flex-start; margin: -2px 0 4px 6px; font-size: 14px; }
+.st-q { display: flex; flex-direction: column; gap: 8px; }
+.st-q .opt { min-height: 50px; font-size: 16.5px; font-weight: 600; text-align: left; }
 
 @keyframes rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -482,6 +537,12 @@ const IC = {
   wave: svg('<path d="M3 12h2M7.500 7v10M12 4v16M16.500 8v8M21 12h-2"/>'),
   ice: svg('<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>'),
   plus: svg('<path d="M12 5v14M5 12h14"/>'),
+  verb: svg('<path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L19.500 9"/><path d="M19.500 4.500V9H15"/><path d="M19.500 12a7.500 7.500 0 0 1-13 5.100L4.500 15"/><path d="M4.500 19.500V15H9"/>'),
+  book: svg('<path d="M12 6.500C10 5 7.500 4.500 4 4.500v13c3.500 0 6 .5 8 2c2-1.500 4.500-2 8-2v-13c-3.500 0-6 .5-8 2z"/><path d="M12 6.500v13"/>'),
+  target: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>'),
+  pen: svg('<path d="M4 20l4.200-1L19 8.200a2.100 2.100 0 0 0-3-3L5.200 15.800z"/><path d="M14.500 6.700l2.800 2.800"/>'),
+  play: svg('<path d="M8 5.500v13l10.500-6.500z"/>', { fill: 1 }),
+  stop: svg('<rect x="6.500" y="6.500" width="11" height="11" rx="2"/>', { fill: 1 }),
   logo: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" fill="#1F4FE0"/><path fill="#FFFFFF" d="M0 0h13A13 13 0 0 1 0 13zM40 0v13A13 13 0 0 1 27 0zM40 40H27a13 13 0 0 1 13-13zM0 40V27a13 13 0 0 1 13 13z"/><path fill="#FFFFFF" d="M20 7c4.6 4.2 4.6 8.8 0 13c-4.6-4.2-4.6-8.8 0-13zM33 20c-4.2 4.6-8.8 4.6-13 0c4.2-4.6 8.8-4.6 13 0zM20 33c-4.6-4.2-4.6-8.8 0-13c4.6 4.2 4.6 8.8 0 13zM7 20c4.2-4.6 8.8-4.6 13 0c-4.2 4.6-8.8 4.6-13 0z"/><circle cx="20" cy="20" r="3.4" fill="#FFB703"/></svg>'
 };
 
@@ -698,25 +759,188 @@ const EXPR = [
   X('x36', 'Hombre, claro', 'Well, of course', '—¿Vienes mañana? —¡Hombre, claro!', 'Hombre is an interjection here; anyone can be addressed with it.')
 ];
 
+/* ---------- verbs ---------- */
+/* Each verb: presente | presente de subjuntivo | pretérito indefinido | futuro | participio | gerundio | complement (singular/plural) | tenses, when only some fit.
+   Persons: yo, tú, él, nosotros, vosotros, ellos. Spain Spanish, so vosotros is drilled too. */
+const VD = {
+  ser: 'soy eres es somos sois son|sea seas sea seamos seáis sean|fui fuiste fue fuimos fuisteis fueron|seré serás será seremos seréis serán|sido|siendo|más paciente/más pacientes',
+  estar: 'estoy estás está estamos estáis están|esté estés esté estemos estéis estén|estuve estuviste estuvo estuvimos estuvisteis estuvieron|estaré estarás estará estaremos estaréis estarán|estado|estando|en casa a las ocho',
+  ir: 'voy vas va vamos vais van|vaya vayas vaya vayamos vayáis vayan|fui fuiste fue fuimos fuisteis fueron|iré irás irá iremos iréis irán|ido|yendo|a la clase de pádel',
+  tener: 'tengo tienes tiene tenemos tenéis tienen|tenga tengas tenga tengamos tengáis tengan|tuve tuviste tuvo tuvimos tuvisteis tuvieron|tendré tendrás tendrá tendremos tendréis tendrán|tenido|teniendo|paciencia con el subjuntivo',
+  hacer: 'hago haces hace hacemos hacéis hacen|haga hagas haga hagamos hagáis hagan|hice hiciste hizo hicimos hicisteis hicieron|haré harás hará haremos haréis harán|hecho|haciendo|los deberes',
+  poder: 'puedo puedes puede podemos podéis pueden|pueda puedas pueda podamos podáis puedan|pude pudiste pudo pudimos pudisteis pudieron|podré podrás podrá podremos podréis podrán|podido|pudiendo|venir a la fiesta',
+  decir: 'digo dices dice decimos decís dicen|diga digas diga digamos digáis digan|dije dijiste dijo dijimos dijisteis dijeron|diré dirás dirá diremos diréis dirán|dicho|diciendo|la verdad',
+  venir: 'vengo vienes viene venimos venís vienen|venga vengas venga vengamos vengáis vengan|vine viniste vino vinimos vinisteis vinieron|vendré vendrás vendrá vendremos vendréis vendrán|venido|viniendo|a la cena',
+  salir: 'salgo sales sale salimos salís salen|salga salgas salga salgamos salgáis salgan|salí saliste salió salimos salisteis salieron|saldré saldrás saldrá saldremos saldréis saldrán|salido|saliendo|pronto de la oficina',
+  poner: 'pongo pones pone ponemos ponéis ponen|ponga pongas ponga pongamos pongáis pongan|puse pusiste puso pusimos pusisteis pusieron|pondré pondrás pondrá pondremos pondréis pondrán|puesto|poniendo|la mesa',
+  saber: 'sé sabes sabe sabemos sabéis saben|sepa sepas sepa sepamos sepáis sepan|supe supiste supo supimos supisteis supieron|sabré sabrás sabrá sabremos sabréis sabrán|sabido|sabiendo|la respuesta',
+  querer: 'quiero quieres quiere queremos queréis quieren|quiera quieras quiera queramos queráis quieran|quise quisiste quiso quisimos quisisteis quisieron|querré querrás querrá querremos querréis querrán|querido|queriendo|venir a Madrid',
+  dar: 'doy das da damos dais dan|dé des dé demos deis den|di diste dio dimos disteis dieron|daré darás dará daremos daréis darán|dado|dando|un paseo',
+  ver: 'veo ves ve vemos veis ven|vea veas vea veamos veáis vean|vi viste vio vimos visteis vieron|veré verás verá veremos veréis verán|visto|viendo|el partido',
+  conocer: 'conozco conoces conoce conocemos conocéis conocen|conozca conozcas conozca conozcamos conozcáis conozcan|conocí conociste conoció conocimos conocisteis conocieron|conoceré conocerás conocerá conoceremos conoceréis conocerán|conocido|conociendo|Madrid',
+  servir: 'sirvo sirves sirve servimos servís sirven|sirva sirvas sirva sirvamos sirváis sirvan|serví serviste sirvió servimos servisteis sirvieron|serviré servirás servirá serviremos serviréis servirán|servido|sirviendo|la cena a las nueve',
+  pedir: 'pido pides pide pedimos pedís piden|pida pidas pida pidamos pidáis pidan|pedí pediste pidió pedimos pedisteis pidieron|pediré pedirás pedirá pediremos pediréis pedirán|pedido|pidiendo|el chuletón',
+  dormir: 'duermo duermes duerme dormimos dormís duermen|duerma duermas duerma durmamos durmáis duerman|dormí dormiste durmió dormimos dormisteis durmieron|dormiré dormirás dormirá dormiremos dormiréis dormirán|dormido|durmiendo|ocho horas',
+  perder: 'pierdo pierdes pierde perdemos perdéis pierden|pierda pierdas pierda perdamos perdáis pierdan|perdí perdiste perdió perdimos perdisteis perdieron|perderé perderás perderá perderemos perderéis perderán|perdido|perdiendo|el miedo a hablar',
+  pensar: 'pienso piensas piensa pensamos pensáis piensan|piense pienses piense pensemos penséis piensen|pensé pensaste pensó pensamos pensasteis pensaron|pensaré pensarás pensará pensaremos pensaréis pensarán|pensado|pensando|en el futuro',
+  volver: 'vuelvo vuelves vuelve volvemos volvéis vuelven|vuelva vuelvas vuelva volvamos volváis vuelvan|volví volviste volvió volvimos volvisteis volvieron|volveré volverás volverá volveremos volveréis volverán|vuelto|volviendo|a casa pronto',
+  preferir: 'prefiero prefieres prefiere preferimos preferís prefieren|prefiera prefieras prefiera prefiramos prefiráis prefieran|preferí preferiste prefirió preferimos preferisteis prefirieron|preferiré preferirás preferirá preferiremos preferiréis preferirán|preferido|prefiriendo|el café solo',
+  traer: 'traigo traes trae traemos traéis traen|traiga traigas traiga traigamos traigáis traigan|traje trajiste trajo trajimos trajisteis trajeron|traeré traerás traerá traeremos traeréis traerán|traído|trayendo|el vino',
+  oír: 'oigo oyes oye oímos oís oyen|oiga oigas oiga oigamos oigáis oigan|oí oíste oyó oímos oísteis oyeron|oiré oirás oirá oiremos oiréis oirán|oído|oyendo|la radio',
+  leer: 'leo lees lee leemos leéis leen|lea leas lea leamos leáis lean|leí leíste leyó leímos leísteis leyeron|leeré leerás leerá leeremos leeréis leerán|leído|leyendo|el periódico',
+  empezar: 'empiezo empiezas empieza empezamos empezáis empiezan|empiece empieces empiece empecemos empecéis empiecen|empecé empezaste empezó empezamos empezasteis empezaron|empezaré empezarás empezará empezaremos empezaréis empezarán|empezado|empezando|a las ocho',
+  llegar: 'llego llegas llega llegamos llegáis llegan|llegue llegues llegue lleguemos lleguéis lleguen|llegué llegaste llegó llegamos llegasteis llegaron|llegaré llegarás llegará llegaremos llegaréis llegarán|llegado|llegando|a tiempo',
+  buscar: 'busco buscas busca buscamos buscáis buscan|busque busques busque busquemos busquéis busquen|busqué buscaste buscó buscamos buscasteis buscaron|buscaré buscarás buscará buscaremos buscaréis buscarán|buscado|buscando|piso en Madrid',
+  pagar: 'pago pagas paga pagamos pagáis pagan|pague pagues pague paguemos paguéis paguen|pagué pagaste pagó pagamos pagasteis pagaron|pagaré pagarás pagará pagaremos pagaréis pagarán|pagado|pagando|la cuenta',
+  jugar: 'juego juegas juega jugamos jugáis juegan|juegue juegues juegue juguemos juguéis jueguen|jugué jugaste jugó jugamos jugasteis jugaron|jugaré jugarás jugará jugaremos jugaréis jugarán|jugado|jugando|al pádel',
+  seguir: 'sigo sigues sigue seguimos seguís siguen|siga sigas siga sigamos sigáis sigan|seguí seguiste siguió seguimos seguisteis siguieron|seguiré seguirás seguirá seguiremos seguiréis seguirán|seguido|siguiendo|estudiando español',
+  elegir: 'elijo eliges elige elegimos elegís eligen|elija elijas elija elijamos elijáis elijan|elegí elegiste eligió elegimos elegisteis eligieron|elegiré elegirás elegirá elegiremos elegiréis elegirán|elegido|eligiendo|el restaurante',
+  conducir: 'conduzco conduces conduce conducimos conducís conducen|conduzca conduzcas conduzca conduzcamos conduzcáis conduzcan|conduje condujiste condujo condujimos condujisteis condujeron|conduciré conducirás conducirá conduciremos conduciréis conducirán|conducido|conduciendo|con cuidado',
+  recomendar: 'recomiendo recomiendas recomienda recomendamos recomendáis recomiendan|recomiende recomiendes recomiende recomendemos recomendéis recomienden|recomendé recomendaste recomendó recomendamos recomendasteis recomendaron|recomendaré recomendarás recomendará recomendaremos recomendaréis recomendarán|recomendado|recomendando|ese restaurante',
+  encontrar: 'encuentro encuentras encuentra encontramos encontráis encuentran|encuentre encuentres encuentre encontremos encontréis encuentren|encontré encontraste encontró encontramos encontrasteis encontraron|encontraré encontrarás encontrará encontraremos encontraréis encontrarán|encontrado|encontrando|las llaves',
+  trabajar: 'trabajo trabajas trabaja trabajamos trabajáis trabajan|trabaje trabajes trabaje trabajemos trabajéis trabajen|trabajé trabajaste trabajó trabajamos trabajasteis trabajaron|trabajaré trabajarás trabajará trabajaremos trabajaréis trabajarán|trabajado|trabajando|desde casa',
+  terminar: 'termino terminas termina terminamos termináis terminan|termine termines termine terminemos terminéis terminen|terminé terminaste terminó terminamos terminasteis terminaron|terminaré terminarás terminará terminaremos terminaréis terminarán|terminado|terminando|el proyecto',
+  comer: 'como comes come comemos coméis comen|coma comas coma comamos comáis coman|comí comiste comió comimos comisteis comieron|comeré comerás comerá comeremos comeréis comerán|comido|comiendo|bien',
+  vivir: 'vivo vives vive vivimos vivís viven|viva vivas viva vivamos viváis vivan|viví viviste vivió vivimos vivisteis vivieron|viviré vivirás vivirá viviremos viviréis vivirán|vivido|viviendo|en Madrid',
+  subir: 'subo subes sube subimos subís suben|suba subas suba subamos subáis suban|subí subiste subió subimos subisteis subieron|subiré subirás subirá subiremos subiréis subirán|subido|subiendo|los precios',
+  escribir: 'escribo escribes escribe escribimos escribís escriben|escriba escribas escriba escribamos escribáis escriban|escribí escribiste escribió escribimos escribisteis escribieron|escribiré escribirás escribirá escribiremos escribiréis escribirán|escrito|escribiendo|el informe',
+  abrir: 'abro abres abre abrimos abrís abren|abra abras abra abramos abráis abran|abrí abriste abrió abrimos abristeis abrieron|abriré abrirás abrirá abriremos abriréis abrirán|abierto|abriendo|la ventana',
+  romper: 'rompo rompes rompe rompemos rompéis rompen|rompa rompas rompa rompamos rompáis rompan|rompí rompiste rompió rompimos rompisteis rompieron|romperé romperás romperá romperemos romperéis romperán|roto|rompiendo|el vaso|indef part',
+  llevar: 'llevo llevas lleva llevamos lleváis llevan|lleve lleves lleve llevemos llevéis lleven|llevé llevaste llevó llevamos llevasteis llevaron|llevaré llevarás llevará llevaremos llevaréis llevarán|llevado|llevando|ropa formal'
+};
+const VERB = {};
+Object.keys(VD).forEach(inf => { const p = VD[inf].split('|'), f = s => s.split(' '); VERB[inf] = { pres: f(p[0]), subj: f(p[1]), indef: f(p[2]), fut: f(p[3]), part: p[4], ger: p[5], comp: p[6].split('/'), only: p[7] ? p[7].split(' ') : null }; });
+/* hay, the impersonal haber, gets its own sentences */
+const HAB = {
+  pres: { a: 'hay', d: ['está', 'haya'], s: ['Hoy ___ mucha gente en la oficina.', 'En mi barrio ___ muchos bares.'], why: 'Hay says that something exists. Está says where a known thing is.' },
+  subj: { a: 'haya', d: ['hay', 'haga'], s: ['Ojalá ___ mesa libre esta noche.', 'No creo que ___ tiempo para todo.', 'Espero que ___ mucha gente en la fiesta.'], why: 'After ojalá and que-triggers, hay becomes haya. Haga comes from hacer, as in haga buen tiempo.' },
+  indef: { a: 'hubo', d: ['hay', 'haya'], s: ['Ayer ___ mucha gente en el metro.', 'Ayer ___ un problema en la oficina.'], why: 'For a finished event, hay becomes hubo.' },
+  fut: { a: 'habrá', d: ['haberá', 'haya'], s: ['Mañana ___ una reunión importante.', 'El año que viene ___ más clases.'], why: 'The future of hay is habrá, not haberá.' }
+};
+const TENSES = ['subj', 'indef', 'part', 'fut', 'pres'];
+const TNAME = { subj: 'presente de subjuntivo', indef: 'pretérito indefinido', part: 'pretérito perfecto', fut: 'futuro', pres: 'presente' };
+const TCAT = { subj: 'subj', indef: 'past', part: 'past', fut: 'other', pres: 'other' };
+const PERS = ['yo', 'tú', 'él', 'nosotros', 'vosotros', 'ellos'];
+const VSUBJ = ['yo', 'tú', 'Olga', 'nosotros', 'vosotros', 'mis hijos'];
+const AUX = ['he', 'has', 'ha', 'hemos', 'habéis', 'han'];
+/* subjunctive triggers, by person: [lead, subject] */
+const TRIG = [
+  [['Es importante que', 'yo'], ['Olga quiere que', 'yo'], ['Mi jefe necesita que', 'yo'], ['Ojalá', 'yo']],
+  [['Espero que', 'tú'], ['Es importante que', 'tú'], ['Quiero que', 'tú'], ['Ojalá', 'tú']],
+  [['Es normal que', 'Olga'], ['No creo que', 'Olga'], ['Dudo que', 'Olga'], ['Ojalá', 'Olga']],
+  [['Es importante que', 'nosotros'], ['Olga quiere que', 'nosotros'], ['Ojalá', 'nosotros'], ['No creo que', 'nosotros']],
+  [['Espero que', 'vosotros'], ['Quiero que', 'vosotros'], ['Es normal que', 'vosotros'], ['Ojalá', 'vosotros']],
+  [['Espero que', 'mis hijos'], ['No creo que', 'mis hijos'], ['Es normal que', 'los analistas'], ['Me preocupa que', 'mis clientes']]
+];
+const VNOTE = {
+  ser: { subj: 'Irregular: sea, seas, sea, seamos, seáis, sean.', indef: 'Same forms as ir: fui, fuiste, fue.', pres: 'Irregular: soy, eres, es.' },
+  estar: { subj: 'Every form has an accent except estemos.', indef: 'Irregular: estuve, estuviste, estuvo.' },
+  ir: { subj: 'Irregular: vaya, vayas, vaya.', indef: 'Same forms as ser: fui, fuiste, fue.', pres: 'Irregular: voy, vas, va.' },
+  tener: { indef: 'Irregular: tuve, tuviste, tuvo.', fut: 'Irregular stem: tendr-.' },
+  hacer: { indef: 'hice, hiciste, hizo: z only in hizo.', fut: 'Irregular stem: har-.', part: 'Irregular: hecho.' },
+  poder: { subj: 'o → ue, except nosotros and vosotros: podamos.', indef: 'pude, pudiste, pudo: no accents.', fut: 'Irregular stem: podr-.' },
+  decir: { indef: 'dije, dijo, dijeron: no i in dijeron.', fut: 'Irregular stem: dir-.', part: 'Irregular: dicho.' },
+  venir: { indef: 'vine, viniste, vino.', fut: 'Irregular stem: vendr-.' },
+  salir: { fut: 'Irregular stem: saldr-.', pres: 'Only yo is irregular: salgo.' },
+  poner: { indef: 'puse, pusiste, puso.', fut: 'Irregular stem: pondr-.', part: 'Irregular: puesto.' },
+  saber: { subj: 'Irregular: sepa, sepas, sepa.', indef: 'supe, supiste, supo.', fut: 'Irregular stem: sabr-.', pres: 'yo sé, with an accent.' },
+  querer: { subj: 'e → ie, except nosotros and vosotros: queramos.', indef: 'quise, quisiste, quiso.', fut: 'Irregular stem: querr-.' },
+  dar: { subj: 'dé has an accent, so it is not the word de.', indef: 'di, dio: no accents.' },
+  ver: { indef: 'vi, vio: no accents.', part: 'Irregular: visto.' },
+  conocer: { pres: 'yo conozco.' },
+  servir: { subj: 'e → i in every form, nosotros too: sirvamos.', indef: 'e → i in él and ellos: sirvió, sirvieron.', pres: 'sirvo, but servimos.' },
+  pedir: { subj: 'e → i in every form: pidamos.', indef: 'e → i in él and ellos: pidió, pidieron.', pres: 'pido, but pedimos.' },
+  dormir: { subj: 'o → ue, and o → u in nosotros: durmamos.', indef: 'o → u in él and ellos: durmió, durmieron.', pres: 'duermo, but dormimos.' },
+  perder: { subj: 'e → ie, except nosotros and vosotros: perdamos.', pres: 'pierdo, but perdemos.' },
+  pensar: { subj: 'e → ie, except nosotros and vosotros: pensemos.' },
+  volver: { subj: 'o → ue, except nosotros and vosotros: volvamos.', part: 'Irregular: vuelto.' },
+  preferir: { subj: 'e → ie, and e → i in nosotros: prefiramos.', indef: 'e → i in él and ellos: prefirió.' },
+  traer: { indef: 'traje, trajo, trajeron.', pres: 'yo traigo.' },
+  oír: { indef: 'oyó, oyeron: a y between vowels.', pres: 'oigo, oyes, oye.' },
+  leer: { indef: 'leyó, leyeron: a y between vowels.' },
+  empezar: { subj: 'e → ie, and z → c before e: empiece.', indef: 'z → c in yo: empecé.' },
+  llegar: { subj: 'g → gu before e: llegue.', indef: 'g → gu in yo: llegué.' },
+  buscar: { subj: 'c → qu before e: busque.', indef: 'c → qu in yo: busqué.' },
+  pagar: { subj: 'g → gu before e: pague.', indef: 'g → gu in yo: pagué.' },
+  jugar: { subj: 'u → ue, and g → gu: juegue, juguemos.', indef: 'g → gu in yo: jugué.', pres: 'juego, but jugamos.' },
+  seguir: { indef: 'e → i in él and ellos: siguió.', pres: 'yo sigo.' },
+  elegir: { indef: 'e → i in él and ellos: eligió.', pres: 'g → j in yo: elijo.' },
+  conducir: { indef: 'conduje, condujo, condujeron.', pres: 'yo conduzco.' },
+  recomendar: { subj: 'e → ie, except nosotros and vosotros.' },
+  encontrar: { subj: 'o → ue, except nosotros and vosotros.' },
+  trabajar: { subj: 'No accent: trabaje. Trabajé, with an accent, is the past.', indef: 'trabajé needs its accent; trabaje is the subjunctive.' },
+  terminar: { subj: 'No accent: termine. Terminé, with an accent, is the past.', indef: 'terminé needs its accent; termine is the subjunctive.' },
+  escribir: { part: 'Irregular: escrito, not escribido.' },
+  abrir: { part: 'Irregular: abierto.' },
+  romper: { part: 'Irregular: roto, not rompido.' }
+};
+const vOk = (inf, tn) => (inf === 'haber' ? !!HAB[tn] : !!VERB[inf] && TENSES.indexOf(tn) >= 0 && (!VERB[inf].only || VERB[inf].only.indexOf(tn) >= 0));
+const regPart = inf => inf.replace(/í/g, 'i').slice(0, -2) + (/ar$/.test(inf) ? 'ado' : 'ido');
+const regFut = (inf, p) => inf.replace(/í/g, 'i') + ['é', 'ás', 'á', 'emos', 'éis', 'án'][p];
+function vTip(inf, V, tn, lead) {
+  const n = (VNOTE[inf] || {})[tn] || '';
+  const base = tn === 'subj' ? 'After «' + lead + '», use the subjunctive. ' + inf + ': yo ' + V.pres[0] + ' → que yo ' + V.subj[0] + '.'
+    : tn === 'indef' ? 'Ayer: a finished action, so the preterite.'
+    : tn === 'part' ? 'Haber + participle: ' + inf + ' → ' + V.part + '.'
+    : tn === 'fut' ? 'Mañana: the future. ' + inf + ' → ' + V.fut[0] + '.'
+    : 'Ahora: the present. yo ' + V.pres[0] + ', tú ' + V.pres[1] + '.';
+  return n ? base + ' ' + n : base;
+}
+/* a verb item is a gap card built fresh each time: same verb and tense, a different person and trigger */
+function verbItem(id) {
+  const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); if (!m || !vOk(m[1], m[2])) return null;
+  const inf = m[1], tn = m[2], base = { id, t: 'gap', vb: 1, src: 'Verbos', cat: TCAT[tn], inf, tn };
+  if (inf === 'haber') { const H = HAB[tn]; return Object.assign(base, { s: pick(H.s), a: H.a, o: [H.a].concat(H.d), why: H.why, vh: 'haber (hay)', tab: ['hay', 'haya', 'hubo', 'habrá'], pi: ['pres', 'subj', 'indef', 'fut'].indexOf(tn) }); }
+  const V = VERB[inf], p = Math.floor(Math.random() * 6), comp = V.comp[p >= 3 && V.comp[1] ? 1 : 0];
+  let s, lead = '';
+  if (tn === 'subj') { const tr = pick(TRIG[p]); lead = tr[0]; s = tr[0] + ' ' + tr[1] + ' ___ ' + comp + '.'; }
+  else if (tn === 'part') s = 'Hoy ' + VSUBJ[p] + ' ' + AUX[p] + ' ___ ' + comp + '.';
+  else s = { indef: 'Ayer', fut: 'Mañana', pres: 'Ahora' }[tn] + ' ' + VSUBJ[p] + ' ___ ' + comp + '.';
+  const a = tn === 'part' ? V.part : V[tn][p];
+  // made-up regular forms are only offered when they differ by more than an accent
+  const fake = x => (x && norm(x) !== norm(a) ? x : '');
+  const cand = tn === 'subj' ? [V.pres[p], V.indef[p], V.fut[p]] : tn === 'indef' ? [V.pres[p], V.subj[p], V.fut[p]] : tn === 'part' ? [fake(regPart(inf)), V.ger, V.indef[0]] : tn === 'fut' ? [fake(regFut(inf, p)), V.indef[p], V.subj[p]] : [V.subj[p], V.indef[p], V.fut[p]];
+  const o = [a]; cand.forEach(x => { if (x && o.length < 3 && o.indexOf(x) < 0) o.push(x); });
+  [V.pres, V.subj, V.indef, V.fut].forEach(L => L.forEach(x => { if (o.length < 3 && o.indexOf(x) < 0) o.push(x); }));
+  return Object.assign(base, { s, a, o, why: vTip(inf, V, tn, lead), vh: inf, tab: tn === 'part' ? AUX.map(x => x + ' ' + V.part) : V[tn].slice(), pi: p });
+}
+/* the order new verb items enter your sessions: the verbs from your lessons first */
+const VCUR = (() => {
+  const first = ('servir:subj salir:subj hacer:subj haber:subj venir:subj dar:subj tener:subj ir:subj ser:subj estar:subj hacer:indef escribir:part perder:subj conocer:subj dormir:subj poder:subj saber:subj decir:subj ver:part hacer:part '
+    + 'tener:indef estar:indef ir:indef trabajar:indef trabajar:subj terminar:subj salir:fut tener:fut hacer:fut poner:subj pedir:subj pedir:indef servir:indef dormir:indef volver:part poner:part decir:part abrir:part romper:part venir:indef '
+    + 'decir:indef poder:indef haber:indef haber:pres querer:subj pensar:subj volver:subj subir:subj seguir:subj elegir:subj conducir:subj llegar:subj pagar:subj buscar:subj empezar:subj jugar:subj llegar:indef buscar:indef pagar:indef empezar:indef '
+    + 'jugar:indef leer:indef oír:indef traer:indef conducir:indef venir:fut decir:fut poder:fut saber:fut querer:fut haber:fut salir:pres hacer:pres conocer:pres conducir:pres traer:pres oír:pres elegir:pres seguir:pres servir:pres pedir:pres dormir:pres preferir:subj')
+    .split(' ').map(x => 'v:' + x).filter(id => { const q = id.split(':'); return vOk(q[1], q[2]); });
+  const have = new Set(first), rest = [];
+  TENSES.forEach(tn => Object.keys(VERB).concat('haber').forEach(inf => { const id = 'v:' + inf + ':' + tn; if (!have.has(id) && vOk(inf, tn)) { have.add(id); rest.push(id); } }));
+  return first.concat(rest);
+})();
+const LVERBS = new Set('servir salir hacer haber venir dar perder conocer dormir trabajar terminar tener ir ser estar poder saber escribir ver pedir subir comer decir poner'.split(' '));
+
 /* game numbers */
 const IV = [0, 1, 3, 7, 14, 30, 60];
 const CAPS = { c: 6, t: 4, v: 6 }, SES = 14;
-const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, traducir: 22 };
+/* how many new tiles a day: Normal, Rápido, Máximo */
+const PACE = [1, 1.5, 2];
+const capsFor = i => { const p = PACE[i] || 1; return { c: Math.round(CAPS.c * p), t: Math.round(CAPS.t * p), v: Math.round(CAPS.v * p), vb: Math.round(4 * p) }; };
+const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, dictado: 16, traducir: 22 };
 const LEVELS = ['Turista', 'Viajero', 'Estudiante', 'Residente', 'Vecino', 'Parroquiano', 'Tertuliano', 'Castizo', 'Casi nativo', 'Bilingüe', 'Catedrático', 'Académico'];
 const LVXP = [0, 100, 400, 900, 1600, 2600, 4000, 6000, 8500, 12000, 16000, 21000], GOALS = [100, 200, 400];
 const need = n => (n < LVXP.length ? LVXP[n] : LVXP[LVXP.length - 1] + (n - LVXP.length + 1) * 6000);
 const levelOf = xp => { let n = 1; while (xp >= need(n)) n++; return { n, name: LEVELS[Math.min(n, LEVELS.length) - 1], lo: need(n - 1), hi: need(n) }; };
-const KIND = { elegir: 'Elige', genero: '¿El o la?', vchoose: 'Elige', vflip: 'Recuerda', ordenar: 'Ordena', vbuild: 'Ordena', escribir: 'Escribe', vtype: 'Escribe', caza: 'Caza el error', traducir: 'Traduce' };
-const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Cómo se dice?', vflip: 'Dilo en voz alta y comprueba', ordenar: 'Di esto en español', vbuild: 'Di esto en español', escribir: 'Escribe lo que falta', vtype: 'Escribe en español', caza: 'Una palabra falla. Tócala.', traducir: 'Escribe la frase en español' };
+const KIND = { elegir: 'Elige', genero: '¿El o la?', vchoose: 'Elige', vflip: 'Recuerda', ordenar: 'Ordena', vbuild: 'Ordena', escribir: 'Escribe', vtype: 'Escribe', caza: 'Caza el error', dictado: 'Dictado', traducir: 'Traduce' };
+const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Cómo se dice?', vflip: 'Dilo en voz alta y comprueba', ordenar: 'Di esto en español', vbuild: 'Di esto en español', escribir: 'Escribe lo que falta', vtype: 'Escribe en español', caza: 'Una palabra falla. Tócala.', dictado: 'Escucha y escribe', traducir: 'Escribe la frase en español' };
 const CHEER = ['¡Bien!', '¡Eso es!', '¡Perfecto!', '¡Correcto!', '¡Muy bien!', '¡Genial!'];
 const TABS = ['hoy', 'mosaico', 'clases', 'frases'];
 const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york', 'georgia', 'acción', 'gracias', 'maría', 'mitchell', 'ramón']);
 
 /* ---------- state ---------- */
 const LS = 'mk-es-trainer-v1';
-const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0 });
+/* hs: stories done, hw: homework done, hwd: homework drafts, vbest: verb sprint record, pace: index into PACE */
+const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, pace: 0 });
 const newImp = () => ({ st: 'idle', files: [], text: '', res: null, err: '', msg: '', open: false });
-const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
+const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], stories: [], g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, vb: null, st: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
+const capsNow = () => capsFor(S.g.pace || 0);
 let CARDS = [], IDX = {}, CARDSET = new Set(), db = null, esVoice = null, lastSync = 0, syncing = false;
 
 function validCard(c) {
@@ -739,6 +963,7 @@ function rebuild() {
   for (const c of CARDS) IDX[c.id] = c;
 }
 function item(id) {
+  if (id.indexOf('v:') === 0) return verbItem(id);
   if (id.indexOf('g:') === 0) { const w = id.slice(2); if (ALLN.indexOf(w) < 0) return null; const a = FEMSET.has(w) ? 'la' : 'el'; return { id, t: 'gap', cat: 'art', s: '___ ' + w, o: ['el', 'la'], a, why: 'Learn it with its article: ' + a + ' ' + w + '.', src: 'Sprint' }; }
   return IDX[id] || null;
 }
@@ -755,14 +980,14 @@ function loadLocal() {
     const j = JSON.parse(localStorage.getItem(LS) || 'null');
     if (j) {
       S.srs = j.srs || {}; S.days = j.days || {}; S.local = Array.isArray(j.cards) ? j.cards : []; S.attempts = Array.isArray(j.attempts) ? j.attempts : []; S.best = j.best || 0;
-      S.lesLocal = Array.isArray(j.lessons) ? j.lessons : [];
-      if (j.g && typeof j.g === 'object') { S.g = Object.assign(newG(), j.g); if (!Array.isArray(S.g.un)) S.g.un = []; if (!S.g.fzd || typeof S.g.fzd !== 'object') S.g.fzd = {}; }
+      S.lesLocal = Array.isArray(j.lessons) ? j.lessons : []; S.stories = Array.isArray(j.stories) ? j.stories : [];
+      if (j.g && typeof j.g === 'object') { S.g = Object.assign(newG(), j.g); if (!Array.isArray(S.g.un)) S.g.un = []; ['fzd', 'hs', 'hw', 'hwd'].forEach(k => { if (!S.g[k] || typeof S.g[k] !== 'object') S.g[k] = {}; }); }
     }
   } catch (e) { /* storage may be missing */ }
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
-function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ srs: S.srs, days: S.days, cards: S.local, attempts: S.attempts, best: S.best, lessons: S.lesLocal.slice(0, 80), g: S.g })); } catch (e) { /* ignore */ } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ srs: S.srs, days: S.days, cards: S.local, attempts: S.attempts, best: S.best, lessons: S.lesLocal.slice(0, 80), stories: S.stories.slice(0, 80), g: S.g })); } catch (e) { /* ignore */ } }
 const pend = {}, busy = {};
 function push(path, make) {
   if (!db) return; pend[path] = make; if (busy[path]) return; busy[path] = true;
@@ -822,7 +1047,8 @@ const alts = a => String(a).split(/[;,]/).map(x => x.trim()).filter(Boolean);
 const stripArt = x => String(x).replace(/^(el|la|los|las|un|una|unos|unas)\s+/i, '');
 const full = c => c.t === 'gap' ? c.s.replace('___', c.a === '—' ? '' : c.a).replace(/\s+/g, ' ').replace(/ ([.,?!;:])/g, '$1').replace(/([¿¡]) /g, '$1').trim() : c.a;
 const kindOf = c => c.id.indexOf('g:') === 0 ? 'gen' : c.t === 'gap' ? 'gap' : c.q ? 'voc' : 'fix';
-const jumpOf = c => (c.id.indexOf('g:') === 0 ? 0 : !CARDSET.has(c.id) ? 3 : c.k === 'tema' || (c.t === 'flash' && c.q) ? 2 : 0);
+const jumpOf = c => (c.vb ? 2 : c.id.indexOf('g:') === 0 ? 0 : !CARDSET.has(c.id) ? 3 : c.k === 'tema' || (c.t === 'flash' && c.q) ? 2 : 0);
+const hashId = s => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); };
 const newClass = c => (c.t === 'flash' && c.q ? 'v' : c.k === 'tema' ? 't' : 'c');
 const sayOf = c => (c.t === 'gap' ? full(c) : alts(c.a)[0] || c.a);
 const tileCase = w => (PROPER.has(w.toLowerCase()) ? w : w.toLowerCase());
@@ -837,7 +1063,7 @@ function wrongOpt(c) {
   const said = ' ' + norm(c.said || '') + ' ';
   return cand.filter(o => said.indexOf(' ' + norm(o) + ' ') >= 0).sort((a, b) => b.length - a.length)[0] || cand[0];
 }
-const strictOf = c => c.t === 'gap' && c.o.some(o => o !== c.a && norm(o) === norm(c.a));
+const strictOf = c => c.t === 'gap' && (!!c.vb || c.o.some(o => o !== c.a && norm(o) === norm(c.a)));
 function shape(a) { const ws = words(alts(a)[0] || a), f = bare(ws[0] || '').toLowerCase(), n = ws.length; if (/^(el|la|los|las|un|una|unos|unas)$/.test(f)) return n <= 2 ? 'n1' : 'n2'; return (/(ar|er|ir|arse|erse|irse)$/.test(f) ? 'v' : 'p') + (n === 1 ? 1 : n <= 3 ? 2 : 3); }
 function vocPool(c) {
   const seen = new Set([norm(c.a)]), out = [], sh = shape(c.a), all = shuffle(CARDS.filter(x => x.id !== c.id && x.t === 'flash' && x.q));
@@ -881,10 +1107,13 @@ function typeFor(c, b) {
   b = b == null ? boxOf(c.id) : b; const k = kindOf(c);
   if (k === 'gen') return 'genero';
   if (k === 'gap') {
-    const aw = c.a === '—' ? 0 : words(c.a).length, n = words(full(c)).length, canType = aw >= 1 && aw <= 3, canBuild = !!c.en && n >= 3, canHunt = !!wrongOpt(c), canSay = !!c.en && n >= 3 && n <= 9;
-    const want = b <= 0 ? 'elegir' : b === 1 ? 'ordenar' : b === 2 ? 'escribir' : b === 3 ? 'caza' : b === 4 ? 'escribir' : 'traducir';
-    const order = { elegir: ['elegir'], ordenar: ['ordenar', 'escribir', 'caza'], escribir: ['escribir', 'caza', 'ordenar'], caza: ['caza', 'escribir', 'ordenar'], traducir: ['traducir', 'caza', 'escribir', 'ordenar'] }[want];
-    const can = { elegir: true, ordenar: canBuild, escribir: canType, caza: canHunt, traducir: canSay };
+    // verbs: pick the form first, then type it from the cue alone
+    if (c.vb) return b <= 0 ? 'elegir' : 'escribir';
+    const aw = c.a === '—' ? 0 : words(c.a).length, n = words(full(c)).length, canType = aw >= 1 && aw <= 3, canBuild = !!c.en && n >= 3, canHunt = !!wrongOpt(c), canSay = !!c.en && n >= 3 && n <= 9, canDict = canSpeak() && n >= 4 && n <= 14;
+    // dictation takes every other turn at level 2 and every turn at level 4
+    const want = b <= 0 ? 'elegir' : b === 1 ? 'ordenar' : b === 2 ? ((hashId(c.id) + dayNum()) % 2 ? 'dictado' : 'escribir') : b === 3 ? 'caza' : b === 4 ? 'dictado' : 'traducir';
+    const order = { elegir: ['elegir'], ordenar: ['ordenar', 'escribir', 'caza'], escribir: ['escribir', 'caza', 'ordenar'], caza: ['caza', 'escribir', 'ordenar'], dictado: ['dictado', 'escribir', 'caza', 'ordenar'], traducir: ['traducir', 'caza', 'escribir', 'ordenar'] }[want];
+    const can = { elegir: true, ordenar: canBuild, escribir: canType, caza: canHunt, dictado: canDict, traducir: canSay };
     return order.find(t => can[t]) || 'elegir';
   }
   const n = words(alts(c.a)[0] || c.a).length;
@@ -923,7 +1152,7 @@ function plan() {
   rev.sort((a, b) => (S.srs[a.id].d - S.srs[b.id].d) || ((S.srs[a.id].b || 0) - (S.srs[b.id].b || 0)));
   const fresh = c => { const k = cardDate(c); return k ? keyNum(k) : 0; }, byNew = (a, b) => fresh(b) - fresh(a);
   neu.sort(byNew);
-  const q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, CAPS.c - (d.nc || 0)), t: Math.max(0, CAPS.t - (d.nt || 0)), v: Math.max(0, CAPS.v - (d.nv || 0)) };
+  const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
   neu.forEach(c => q[newClass(c)].push(c));
   return { rev, q, left, fresh: neu.length, today: Math.min(q.c.length, left.c) + Math.min(q.t.length, left.t) + Math.min(q.v.length, left.v) };
 }
@@ -932,6 +1161,30 @@ function bankPick(n) {
   const score = cat => { const a = acc(cat, 14); return a ? a.pct : 60; }, cats = ['prep', 'art', 'estar', 'subj', 'past'].sort((a, b) => score(a) - score(b));
   for (let i = 0; out.length < n && i < 30; i++) { const cat = cats[i % cats.length], pool = unseen.filter(x => (x.cat === cat || (cat === 'art' && x.cat === 'other')) && out.indexOf(x) < 0); if (pool.length) out.push(pick(pool)); }
   return out;
+}
+function verbPick(n, skip, cat) {
+  const out = []; if (n <= 0) return out;
+  for (const id of VCUR) { if (out.length >= n) break; if (S.srs[id] || (skip && skip.has(id))) continue; const it = item(id); if (it && (!cat || it.cat === cat)) out.push(it); }
+  return out;
+}
+/* the weakest kind of mistake over the last two weeks, when there is enough to judge */
+function weakCat() {
+  let best = null;
+  ['prep', 'art', 'estar', 'subj', 'past', 'other'].forEach(cat => { const a = acc(cat, 14); if (a && a.t >= 6 && a.pct < 85 && (!best || a.pct < best.pct)) best = { cat, pct: a.pct, t: a.t }; });
+  return best;
+}
+/* a short focused round: one weak kind of mistake, or ('fallos') the items you have missed most */
+function buildFocus(cat) {
+  const fallos = cat === 'fallos', all = CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean));
+  const seen = all.filter(c => S.srs[c.id] && (fallos ? (S.srs[c.id].w || 0) > 0 : c.cat === cat));
+  seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
+  const out = seen.slice(0, 9).map(c => ({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' })), have = () => new Set(out.map(x => x.c.id));
+  if (!fallos) {
+    CARDS.filter(c => !S.srs[c.id] && c.cat === cat).sort((a, b) => (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length))).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' }));
+    if (cat === 'subj' || cat === 'past') verbPick(Math.min(3, Math.max(0, 13 - out.length)), have(), cat).forEach(c => out.push({ c, type: 'elegir', kind: 'verb' }));
+    BANK.filter(x => !S.srs[x.id] && x.cat === cat).slice(0, Math.max(0, Math.min(2, 12 - out.length))).forEach(c => out.push({ c, type: 'elegir', kind: 'bank' }));
+  }
+  return arrange(out);
 }
 function earlyPick(n, skip) {
   const t = dayNum();
@@ -953,6 +1206,9 @@ function buildSession() {
   news.forEach(c => first.push({ c, type: typeFor(c, 0), kind: 'new' }));
   let n = nRev + used;
   if (n < 11) bankPick(Math.min(3, 11 - n)).forEach(c => { first.push({ c, type: 'elegir', kind: 'bank' }); n++; });
+  // two new verb forms a session, within the day's verb allowance
+  const vleft = Math.max(0, capsNow().vb - ((S.days[dayKey()] || {}).nvb || 0));
+  if (vleft > 0 && n < 16) verbPick(Math.min(2, vleft, 16 - n), new Set(first.map(x => x.c.id))).forEach(c => { first.push({ c, type: 'elegir', kind: 'verb' }); n++; });
   if (n < 8) earlyPick(8 - n, new Set(first.map(x => x.c.id))).forEach(c => first.push({ c, type: typeFor(c), kind: 'early' }));
   const q = [], wait = [];
   arrange(first).forEach(it => {
@@ -975,17 +1231,19 @@ function prepItem() {
   else if (t === 'caza') ui = huntSpec(c);
   else if (t === 'vflip') ui = { shown: false };
   r.st = 'ask'; r.fb = null; r.ui = ui;
+  if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
-function startSession() {
-  leave(); const q = buildSession();
-  if (!q.length) { toast('No hay nada pendiente. Vuelve mañana.'); return; }
-  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now() };
-  prepItem(); sfx('tap'); setView('sesion');
+function startSession(focus) {
+  leave(); const q = focus ? buildFocus(focus) : buildSession();
+  if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
+  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null };
+  sfx('tap'); prepItem(); setView('sesion');
 }
 function resolve(res, info) {
   const r = S.run; if (!r || r.st !== 'ask') return;
   const it = r.q[r.i], c = it.c, root = it.kind !== 'retry' && it.kind !== 'new2';
   if (it.kind === 'new') { const d = today(), k = 'n' + newClass(c); d[k] = (d[k] || 0) + 1; }
+  if (it.kind === 'verb') { const d = today(); d.nvb = (d.nvb || 0) + 1; }
   let again = false;
   if (root) {
     const g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early' });
@@ -1021,14 +1279,16 @@ function finish() {
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion');
   const st = streakLen(); let gotFz = false;
   if (firstToday && st > 0 && st % 7 === 0 && S.g.fz < 2) { S.g.fz++; gotFz = true; }
-  const ex = unlockNext(), lv = levelOf(S.g.xp);
-  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: plan().fresh };
+  const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
+  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && (S.g.pace || 0) < 2, focus: r.focus };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!S.done.level);
 }
 function leave() {
   if (S.sp && S.sp.iv) clearInterval(S.sp.iv);
-  if (S.h) { clearInterval(S.h.iv); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
-  S.run = null; S.sp = null; S.h = null; S.snd = null;
+  if (S.vb && S.vb.iv) clearInterval(S.vb.iv);
+  if (S.st) stStop();
+  if (S.h) { clearInterval(S.h.iv); if (S.h.write) hwSave(S.h); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
+  S.run = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null;
 }
 
 /* ---------- sound, touch, confetti ---------- */
@@ -1078,7 +1338,7 @@ function speak(text, slow) {
 
 /* ---------- shared pieces ---------- */
 const DOW = () => (new Date().getDay() + 6) % 7;
-const bonusMode = () => ['habla', 'sprint', 'habla', 'sonidos', 'habla', 'sprint', 'habla'][DOW()];
+const bonusMode = () => ['habla', 'verbos', 'historias', 'sprint', 'verbos', 'sonidos', 'habla'][DOW()];
 const modeXP = (k, n) => n * (bonusMode() === k ? 2 : 1);
 function topBar() {
   const st = streakLen(), on = activeReal(dayNum());
@@ -1112,22 +1372,39 @@ function vHoy() {
   const nRev = p.rev.length, nNew = p.today, has = nRev + nNew > 0, ses = d.ses || 0, bon = bonusMode();
   const more = Math.max(0, nRev - SES), h1 = !has ? 'Todo al día' : nRev ? plural(Math.min(nRev, SES), 'azulejo por repasar', 'azulejos por repasar') : plural(nNew, 'azulejo nuevo', 'azulejos nuevos');
   const sub = !has ? 'Nada pendiente. Haz una ronda libre o habla un minuto.' : eta() + (more ? ' Quedan ' + more + ' más para otra ronda.' : nRev && nNew ? ' Y ' + plural(nNew, 'nuevo', 'nuevos') + ' de tus clases.' : nRev ? ' Antes de que se apaguen.' : ' Salen de tus últimas clases.');
-  const lc = L ? CARDS.filter(c => cardDate(c) === L.date) : [];
+  const lc = L ? CARDS.filter(c => cardDate(c) === L.date) : [], wk = weakCat(), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
   const ex = (k, ic, t, s) => `<button class="ex${bon === k ? ' bonus' : ''}" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span>${bon === k ? '<em>Hoy vale doble</em>' : ''}</button>`;
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>de ${goal} XP</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${h1}</h1><p class="sub">${sub}</p></div>
 <button class="btn gold" data-act="start" id="go">${ses ? 'Otra ronda' : 'Empezar'}</button></section>
 <section class="card sec">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p></section>
+${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
+${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
 <section class="card sec"><div class="sec-h"><h2>Tu mosaico</h2><a class="link" href="#mosaico">Verlo entero</a></div>${miniWall()}<p class="hint"><b>${n[3]}</b> de ${CARDS.length} dominados. Cada azulejo es una corrección o una palabra de tus clases.</p></section>
-<section class="extras" aria-label="Más práctica">${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}</section>
+<section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('refuerzo', IC.target, 'Refuerzo', wk ? esc(CAT[wk.cat].s) + ' · ' + wk.pct + '%' : 'Tus fallos')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}</section>
 <section class="card lvl"><div class="lvl-h"><b>Nivel ${lv.n} · ${esc(lv.name)}</b><span>${S.g.xp - lv.lo} de ${lv.hi - lv.lo} XP</span></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div></section>
 ${L ? `<section class="card sec"><div class="sec-h"><h2>Última clase</h2><a class="link" href="#clases">Ver clases</a></div><p><b>${esc(dLabel(L.date))}</b> · ${esc(L.title || 'Clase')}</p>${lc.length ? `<p class="hint">${plural(lc.length, 'azulejo', 'azulejos')} de esta clase, ${lc.filter(c => !S.srs[c.id]).length} sin estrenar.</p>` : ''}</section>` : ''}`;
 }
 
 /* ---------- session ---------- */
-function optsHtml(opts, a, fb, done, cls) {
-  return `<div class="opts${opts.length === 2 ? ' two' : ''}" role="group" aria-label="Opciones">${opts.map(o => `<button class="opt${cls || ''}${done ? (o === a ? ' right' : fb && fb.pick === o ? ' wrong' : ' dim') : ''}" data-act="pick" data-v="${esc(o)}"${done ? ' disabled' : ''} lang="es">${esc(o === '—' ? 'nada' : o)}</button>`).join('')}</div>`;
+function optsHtml(opts, a, fb, done, cls, act) {
+  return `<div class="opts${opts.length === 2 ? ' two' : ''}" role="group" aria-label="Opciones">${opts.map(o => `<button class="opt${cls || ''}${done ? (o === a ? ' right' : fb && fb.pick === o ? ' wrong' : ' dim') : ''}" data-act="${act || 'pick'}" data-v="${esc(o)}"${done ? ' disabled' : ''} lang="es">${esc(o === '—' ? 'nada' : o)}</button>`).join('')}</div>`;
+}
+/* the whole tense of a verb, the asked form marked */
+function conjHtml(c) {
+  if (!c || !c.tab) return '';
+  if (c.inf === 'haber') return `<div class="conjw"><p class="conj-h">haber, impersonal</p><div class="conj">${['ahora', 'que…', 'ayer', 'mañana'].map((l, i) => `<span class="${i === c.pi ? 'me' : ''}">${l} <b lang="es">${esc(c.tab[i])}</b></span>`).join('')}</div></div>`;
+  return `<div class="conjw"><p class="conj-h">${esc(c.inf)} · ${esc(TNAME[c.tn])}</p><div class="conj">${[0, 3, 1, 4, 2, 5].map(i => `<span class="${i === c.pi ? 'me' : ''}">${c.tn === 'part' ? '' : PERS[i] + ' '}<b lang="es">${esc(c.tab[i])}</b></span>`).join('')}</div></div>`;
+}
+/* the right sentence, with the words a dictation missed marked */
+function wordDiff(given, target) {
+  const A = words(given).map(norm), Tw = words(target), T = Tw.map(norm), n = A.length, m = T.length;
+  const L = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = A[i] && A[i] === T[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const hit = T.map(x => !x); let i = 0, j = 0;
+  while (i < n && j < m) { if (A[i] && A[i] === T[j]) { hit[j] = true; i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++; }
+  return Tw.map((w, k) => (hit[k] ? esc(w) : `<u class="dm">${esc(w)}</u>`)).join(' ');
 }
 const lineHtml = (ui, done) => ui.placed.map(id => { const t = ui.pool.find(x => x.id === id); return `<button class="tk in" data-act="untile" data-i="${id}"${done ? ' disabled' : ''}>${esc(t.w)}</button>`; }).join('');
 const poolHtml = (ui, done) => ui.pool.map(t => `<button class="tk${ui.placed.indexOf(t.id) >= 0 ? ' used' : ''}" data-act="tile" data-i="${t.id}"${done || ui.placed.indexOf(t.id) >= 0 ? ' disabled' : ''}>${esc(t.w)}</button>`).join('');
@@ -1139,25 +1416,29 @@ function fbPanel(it, fb) {
   const nil = c.t === 'gap' && c.a === '—' ? '<p class="fb-you">Ahí no va nada.</p>' : '';
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
   const sub = c.t === 'gap' ? c.en : c.q;
+  const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? markedFull(c) : esc(c.a);
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-<p class="fb-s" lang="es">${c.t === 'gap' ? markedFull(c) : esc(c.a)}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
 }
 function vSesion() {
   const r = S.run; if (!r) return vHoy();
   const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, fb = r.fb, done = r.st === 'fb', parts = c.t === 'gap' ? c.s.split('___') : ['', ''];
   const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
-  const tag = it.kind === 'retry' ? 'Otra vez' : it.kind === 'new' ? 'Nueva' : it.kind === 'new2' ? 'Segunda vuelta' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
+  const tag = it.kind === 'retry' ? 'Otra vez' : it.kind === 'new' || it.kind === 'verb' ? (c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
   const qh = `<div class="q-h"><h2>${esc(ASK[t])}</h2><span class="chip cat-${c.cat}">${esc(tag)}</span></div>`;
   const chk = dis => (done ? '' : `<button class="btn" data-act="check" id="chk"${dis ? ' disabled' : ''}>Comprobar</button>`);
+  // verbs show only the infinitive: choosing the tense from the sentence is half the exercise
+  const cue = c.vb ? `<p class="vb-h" lang="es">Verbo: <b>${esc(c.vh)}</b></p>` : c.en ? enCue(c.en) : '';
   let body = '';
-  if (t === 'elegir') body = (c.en ? enCue(c.en) : '') + `<p class="sent" lang="es">${esc(parts[0])}${done ? (c.a === '—' ? '' : `<mark>${esc(c.a)}</mark>`) : '<span class="gap"></span>'}${esc(parts[1])}</p>` + optsHtml(ui.opts, c.a, fb, done);
+  if (t === 'elegir') body = cue + `<p class="sent" lang="es">${esc(parts[0])}${done ? (c.a === '—' ? '' : `<mark>${esc(c.a)}</mark>`) : '<span class="gap"></span>'}${esc(parts[1])}</p>` + optsHtml(ui.opts, c.a, fb, done);
   else if (t === 'genero') body = `<p class="noun" lang="es">${esc(c.s.replace('___ ', ''))}</p>` + optsHtml(ui.opts, c.a, fb, done, ' gen');
   else if (t === 'vchoose') body = enCue(cueOf(c)) + optsHtml(ui.opts, c.a, fb, done);
   else if (t === 'ordenar' || t === 'vbuild') {
     const cue = c.t === 'gap' ? enCue(c.en) : c.q ? enCue(cueOf(c)) : `<p class="said">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>`;
     body = cue + `<div class="build"><div class="line" id="line" lang="es" aria-label="Tu frase">${lineHtml(ui, done)}</div><div class="pool" id="pool" lang="es" role="group" aria-label="Palabras">${poolHtml(ui, done)}</div></div>` + chk(!ui.placed.length);
-  } else if (t === 'escribir') body = (c.en ? enCue(c.en) : '') + `<p class="sent" lang="es">${esc(parts[0])}${txtIn('gapin', done, fb && fb.given).replace('<input ', `<input style="width:${clamp(c.a.length + 2, 5, 20)}ch" `)}${esc(parts[1])}</p>` + (done ? '' : accBar()) + chk();
+  } else if (t === 'escribir') body = cue + `<p class="sent" lang="es">${esc(parts[0])}${txtIn('gapin', done, fb && fb.given).replace('<input ', `<input style="width:${clamp(c.a.length + 2, 5, 20)}ch" `)}${esc(parts[1])}</p>` + (done ? '' : accBar()) + chk();
+  else if (t === 'dictado') body = `<div class="dict"><button class="btn gold" data-act="dsay">${IC.ear}Escuchar</button><button class="btn ghost" data-act="dsay" data-slow="1">Despacio</button></div><textarea class="inp" id="ans" rows="3" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" lang="es" enterkeyhint="done" aria-label="Lo que oyes"${done ? ' disabled' : ''}>${esc((fb && fb.given) || '')}</textarea>` + (done ? '' : accBar()) + chk();
   else if (t === 'vtype') body = enCue(cueOf(c)) + (ui.mask && !done ? `<p class="mask" aria-label="Pista">${esc(ui.mask)}</p>` : '') + txtIn('inp', done, fb && fb.given) + (done ? '' : accBar()) + chk();
   else if (t === 'traducir') body = enCue(c.en) + `<textarea class="inp" id="ans" rows="2" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" lang="es" enterkeyhint="done" aria-label="Tu frase"${done ? ' disabled' : ''}>${esc((fb && fb.given) || '')}</textarea>` + (done ? '' : accBar()) + chk();
   else if (t === 'caza') {
@@ -1174,15 +1455,18 @@ function vSesion() {
 function vFin() {
   const d = S.done; if (!d) return vHoy();
   if (d.kind !== 'sesion') {
-    const h = d.kind === 'sprint' ? plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos' : d.kind === 'habla' ? (d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha') : 'Sonidos repasados';
-    return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${d.miss && d.miss.length ? `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>` : ''}<div class="row"><button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+    const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
+    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">Vuelven mañana en tu sesión, para escribirlas.</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
+    const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
+    return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1);
-  return `<section class="fin"><p class="eyebrow">Sesión terminada</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
+  return `<section class="fin"><p class="eyebrow">${d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
 ${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
 ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
+${d.capHit ? `<p class="note">Hoy ya estrenaste todos los azulejos nuevos de tu ritmo. Quedan ${d.fresh} sin estrenar: <button class="link" data-act="sheet" data-k="ajustes">sube el ritmo</button> si quieres más cada día.</p>` : ''}
 ${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div><p class="hint">Mañana: ${plural(d.tomorrow, 'azulejo', 'azulejos')} por repasar.${d.fresh > 0 ? ' Quedan ' + plural(d.fresh, 'nuevo', 'nuevos') + ' de tus clases.' : ''}</p></div>` : ''}
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${xpT} de ${S.g.goal} XP</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
@@ -1200,7 +1484,7 @@ function countUp() {
 function groupCards() {
   const groups = new Map(), put = (k, label, date, c) => { if (!groups.has(k)) groups.set(k, { k, label, date, cards: [] }); groups.get(k).cards.push(c); };
   CARDS.forEach(c => { const dt = cardDate(c); if (c.x) put('x', 'Colección', '', c); else if (/^c\d/.test(c.id)) put('voz', 'De tu voz', '', c); else if (dt) put('d' + dt, 'Clase del ' + dLabel(dt), dt, c); else put('mias', 'Añadidas por ti', '', c); });
-  Object.keys(S.srs).forEach(id => { if (CARDSET.has(id)) return; const it = item(id); if (it) put(id.indexOf('g:') === 0 ? 'gen' : 'bank', id.indexOf('g:') === 0 ? 'Género: el o la' : 'Práctica', '', it); });
+  Object.keys(S.srs).forEach(id => { if (CARDSET.has(id)) return; const it = item(id), k = id.slice(0, 2); if (it) put(k === 'g:' ? 'gen' : k === 'v:' ? 'verb' : 'bank', k === 'g:' ? 'Género: el o la' : k === 'v:' ? 'Verbos' : 'Práctica', '', it); });
   return Array.from(groups.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.label.localeCompare(b.label));
 }
 let VIZ = null;
@@ -1269,7 +1553,7 @@ function sheetHtml() {
   if (s.k === 'card') {
     const c = IDX[s.id] || item(s.id); if (!c) return ''; const e = S.srs[s.id], t = dayNum();
     const next = !e ? 'Al estrenarla' : e.d <= t ? 'Hoy' : e.d === t + 1 ? 'Mañana' : 'El ' + dLabel(dayKey(e.d));
-    return head(CAT[c.cat].n) + `<p class="sent" lang="es">${c.t === 'gap' ? markedFull(c) : esc(c.a)}</p>${c.t === 'gap' ? (c.en ? `<p class="lede" lang="en">${esc(c.en)}</p>` : '') : c.q ? `<p class="lede" lang="en">${esc(c.q)}</p>` : ''}${c.why ? `<p lang="en">${esc(c.why)}</p>` : ''}${c.ex ? `<p lang="es"><i>${esc(c.ex)}</i></p>` : ''}${c.said ? `<p class="said">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : ''}
+    return head(CAT[c.cat].n) + `<p class="sent" lang="es">${c.t === 'gap' ? markedFull(c) : esc(c.a)}</p>${c.t === 'gap' ? (c.en ? `<p class="lede" lang="en">${esc(c.en)}</p>` : '') : c.q ? `<p class="lede" lang="en">${esc(c.q)}</p>` : ''}${c.why ? `<p lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p lang="es"><i>${esc(c.ex)}</i></p>` : ''}${c.said ? `<p class="said">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : ''}
 <dl class="kv"><dt>Memoria</dt><dd>${STR[strong(s.id)]}${e ? ' · nivel ' + boxOf(s.id) + ' de 6' : ''}</dd><dt>Próximo repaso</dt><dd>${next}</dd><dt>Origen</dt><dd>${esc(c.x ? 'Colección' : c.src || 'Práctica')}</dd>${e ? `<dt>Respuestas</dt><dd>${e.s || 0}, ${plural(e.w || 0, 'fallo', 'fallos')}</dd>` : ''}</dl>
 ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}">${IC.ear}Escuchar</button>` : ''}`;
   }
@@ -1279,7 +1563,8 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   }
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
-    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + `<p class="lab">Meta diaria</p><div class="seg3">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`;
+    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + `<p class="lab">Meta diaria</p><div class="seg3">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
+      + `<p class="lab">Azulejos nuevos al día</p><div class="seg3">${['Normal', 'Rápido', 'Máximo'].map((x, i) => { const c = capsFor(i); return `<button data-act="pace" data-v="${i}" aria-pressed="${(S.g.pace || 0) === i ? 'true' : 'false'}"><b>${x}</b><span>${c.c + c.t + c.v} al día</span><span>y ${c.vb} verbos</span></button>`; }).join('')}</div><p class="hint">Te quedan ${plural(plan().fresh, 'azulejo', 'azulejos')} sin estrenar. Más nuevos al día significa más repasos los días siguientes.</p>`;
   }
   return '';
 }
@@ -1296,7 +1581,8 @@ function lessonRow(l) {
   return `<li class="card"><div class="les-h"><b>${esc(l.title || 'Clase')}</b><span>${esc(dLabel(l.date))}</span></div>${typeof l.wpm === 'number' ? speedBar(l.wpm) : ''}${meta.length ? `<p class="les-m">${meta.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
 ${Array.isArray(l.topics) && l.topics.length ? `<div class="topics">${l.topics.slice(0, 4).map(t => `<span class="chip plain">${esc(t)}</span>`).join('')}</div>` : ''}
 ${fx.map(f => `<p class="fixl" lang="es"><s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${f.why ? `<span class="why" lang="en">${esc(f.why)}</span>` : ''}</p>`).join('')}
-${pr.length ? `<p class="hint">Sonidos por pulir: ${pr.map(p => `<span lang="es">«${esc(p.clip)}»</span> ${p.score}%`).join(', ')}</p>` : ''}</li>`;
+${pr.length ? `<p class="hint">Sonidos por pulir: ${pr.map(p => `<span lang="es">«${esc(p.clip)}»</span> ${p.score}%`).join(', ')}</p>` : ''}
+${typeof l.homework === 'string' && l.homework ? `<p class="hint"><b>Deberes${(S.g.hw || {})[l.id] ? ' (hechos)' : ''}:</b> <span lang="en">${esc(l.homework)}</span></p>` : ''}${storyList().some(s => s.id === l.date) ? `<button class="link" data-act="stopen" data-id="${esc(l.date)}">Escuchar la historia de esta clase</button>` : ''}</li>`;
 }
 function impPreview(r) {
   const l = r.lesson, bits = [];
@@ -1355,11 +1641,162 @@ function endSprint() {
   S.done = { kind: 'sprint', ok: sp.ok, xp, miss: sp.miss.slice(0, 12) }; S.sp = null; setView('fin'); sfx('fin');
 }
 
+/* ---------- verb sprint ---------- */
+const VFOCUS = { subj: ['subj'], past: ['indef', 'part'], fut: ['fut'], mix: ['subj', 'indef', 'part', 'fut', 'pres'] };
+// your shaky verbs first, then the verbs from your lessons, then the rest
+function vbOrder(focus) {
+  const ts = VFOCUS[focus] || VFOCUS.subj, ids = [];
+  Object.keys(VERB).concat('haber').forEach(inf => ts.forEach(tn => { if (vOk(inf, tn)) ids.push('v:' + inf + ':' + tn); }));
+  const weak = shuffle(ids.filter(id => S.srs[id] && ((S.srs[id].b || 0) <= 2 || isDue(id)))), ws = new Set(weak);
+  const les = shuffle(ids.filter(id => !ws.has(id) && LVERBS.has(id.split(':')[1]))), ls = new Set(les);
+  const rest = shuffle(ids.filter(id => !ws.has(id) && !ls.has(id))), out = [];
+  while (weak.length || les.length || rest.length) { if (weak.length) out.push(weak.pop()); if (les.length) out.push(les.pop()); if (les.length) out.push(les.pop()); if (rest.length) out.push(rest.pop()); }
+  return out;
+}
+function vbNext() { const vb = S.vb; let c = null; for (let k = 0; k < 6 && !c && vb.order.length; k++) { c = item(vb.order[vb.i % vb.order.length]); if (!c) vb.i++; } vb.cur = c; vb.opts = c ? shuffle(c.o) : []; vb.pick = null; }
+function vbQ() {
+  const vb = S.vb, c = vb && vb.cur; if (!c) return '';
+  const done = vb.pick != null, parts = c.s.split('___');
+  return `<p class="vb-h" lang="es">Verbo: <b>${esc(c.vh)}</b></p><p class="sent" lang="es">${esc(parts[0])}${done ? `<mark>${esc(c.a)}</mark>` : '<span class="gap"></span>'}${esc(parts[1])}</p>${optsHtml(vb.opts, c.a, done ? { pick: vb.pick } : null, done, '', 'vbp')}<p class="flash${done ? ' no' : ''}" role="status">${done ? 'Es ' + esc(c.a) + ': ' + esc(TNAME[c.tn] || '') : ''}</p>`;
+}
+function vVerbos() {
+  const vb = S.vb; if (!vb) return vHoy();
+  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><div class="prog" aria-hidden="true"><i id="vb-bar" style="width:100%"></i></div><span class="count" id="vb-left">60</span></div>`;
+  if (vb.st === 'ready') return head + `<section class="sec"><p class="eyebrow">Verbos</p><h1>La forma justa, en 60 segundos</h1><p class="lede">La frase te dice qué tiempo va: <i lang="es">ayer</i>, <i lang="es">mañana</i>, <i lang="es">ojalá</i>, <i lang="es">es importante que</i>… Toca la forma correcta. Lo que falles vuelve mañana en tu sesión, para escribirlo.</p>
+<div class="seg4" role="group" aria-label="Qué practicar">${[['subj', 'Subjuntivo'], ['past', 'Pasados'], ['fut', 'Futuro'], ['mix', 'Todo mezclado']].map(x => `<button data-act="vbf" data-v="${x[0]}" aria-pressed="${vb.focus === x[0] ? 'true' : 'false'}">${x[1]}</button>`).join('')}</div>
+<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p></section>
+<details class="card cheat"><summary>Cuándo va el subjuntivo</summary><ul lang="es">
+<li><b>Deseos:</b> <span>quiero que, espero que, ojalá</span></li>
+<li><b>Consejos:</b> <span>te recomiendo que, te aconsejo que, es importante que</span></li>
+<li><b>Emociones:</b> <span>me molesta que, me preocupa que, me alegra que</span></li>
+<li><b>Dudas:</b> <span>no creo que, dudo que, tal vez</span></li>
+<li><b>Futuro con cuando:</b> <span>cuando termine, en cuanto salga</span></li>
+<li><b>Pero va indicativo con:</b> <span>creo que, es verdad que, porque</span></li>
+</ul></details>
+<button class="btn gold" data-act="vbgo" id="go">Empezar</button>`;
+  return head + `<section class="vbq" id="vbq">${vbQ()}</section><p class="tally" id="vb-tally">${plural(vb.ok, 'acierto', 'aciertos')}</p>`;
+}
+function paintVb() { const vb = S.vb; if (!vb) return; const q = $('#vbq'), t = $('#vb-tally'); if (q) q.innerHTML = vbQ(); if (t) t.textContent = plural(vb.ok, 'acierto', 'aciertos'); }
+function tickVb() {
+  const vb = S.vb; if (!vb || vb.st !== 'go') return; const left = 60 - (Date.now() - vb.t0) / 1000, b = $('#vb-bar'), l = $('#vb-left');
+  if (b) b.style.width = Math.max(0, left / 60 * 100) + '%'; if (l) l.textContent = Math.max(0, Math.ceil(left));
+  if (left <= 0) endVb();
+}
+function endVb() {
+  const vb = S.vb; if (!vb || vb.st !== 'go') return; clearInterval(vb.iv); vb.st = 'end';
+  const d = today(), rec0 = S.g.vbest || 0; d.vbs = Math.max(d.vbs || 0, vb.ok); S.g.vbest = Math.max(rec0, vb.ok); S.g.vfocus = vb.focus; markDone('verbos');
+  const xp = modeXP('verbos', Math.min(vb.ok, 25) * 4); addXP(xp); persist();
+  S.done = { kind: 'verbos', ok: vb.ok, n: vb.n, xp, miss: Array.from(new Set(vb.miss)).slice(0, 10), record: vb.ok > rec0 }; S.vb = null; setView('fin'); sfx(S.done.record ? 'lvl' : 'fin');
+}
+
+/* ---------- stories ---------- */
+const storyOk = s => !!s && typeof s.id === 'string' && typeof s.title === 'string' && Array.isArray(s.s) && s.s.length > 0 && s.s.every(x => x && typeof x.es === 'string' && x.es.trim());
+function storyList() { return (S.stories || []).filter(storyOk).sort((a, b) => { const x = a.lesson || a.id, y = b.lesson || b.id; return x < y ? 1 : x > y ? -1 : 0; }); }
+const stQs = s => (Array.isArray(s.q) ? s.q : []).filter(q => q && typeof q.q === 'string' && Array.isArray(q.o) && q.o.indexOf(q.a) >= 0);
+const stDone = id => !!(S.g.hs && S.g.hs[id]);
+const stCur = () => (S.st && S.st.id ? storyList().find(s => s.id === S.st.id) || null : null);
+const keep = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+// the lesson's words, in bold inside a sentence
+function stHi(es, vocab) {
+  const low = es.toLowerCase(), marks = [];
+  (Array.isArray(vocab) ? vocab : []).filter(v => typeof v === 'string' && v.trim()).sort((a, b) => b.length - a.length).forEach(v => {
+    const k = v.toLowerCase(); let i = low.indexOf(k);
+    while (i >= 0) { const j = i + k.length; if (!marks.some(m => i < m[1] && j > m[0])) { marks.push([i, j]); break; } i = low.indexOf(k, i + 1); }
+  });
+  marks.sort((a, b) => a[0] - b[0]); let out = '', p = 0;
+  marks.forEach(m => { out += esc(es.slice(p, m[0])) + '<b>' + esc(es.slice(m[0], m[1])) + '</b>'; p = m[1]; });
+  return out + esc(es.slice(p));
+}
+let stTok = 0, stU = null; // stU keeps the playing utterance alive, or some browsers drop its end event
+const sayClean = t => String(t).replace(/[«»—∅]/g, ' ').replace(/\s+/g, ' ').trim();
+function stStop() { stTok++; stU = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (S.st) S.st.play = false; }
+function stPaint() {
+  const st = S.st; if (!st || S.view !== 'historia') return;
+  document.querySelectorAll('.st-s').forEach(el => el.classList.toggle('on', Number(el.dataset.i) === st.i));
+  const b = $('#stp'); if (b) { b.className = 'btn' + (st.play ? ' ghost' : ' gold'); b.innerHTML = st.play ? IC.stop + 'Parar' : IC.play + (st.heard ? 'Otra vez' : 'Escuchar'); }
+  const on = $('.st-s.on'); if (on && st.play) { try { on.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { /* ignore */ } }
+}
+// reads the story one sentence at a time, marking the sentence being read
+function stPlay(from) {
+  const st = S.st, s = stCur(); if (!st || !s || !esVoice) return;
+  stStop(); const tok = stTok; st.play = true;
+  const go = i => {
+    if (tok !== stTok || S.st !== st) return;
+    if (i >= s.s.length) { st.play = false; st.heard = true; st.i = -1; stPaint(); return; }
+    st.i = i; stPaint();
+    try {
+      const u = new SpeechSynthesisUtterance(sayClean(s.s[i].es)); u.voice = esVoice; u.lang = esVoice.lang; u.rate = st.slow ? 0.72 : 0.95;
+      u.onend = () => setTimeout(() => go(i + 1), 350);
+      u.onerror = () => { if (tok === stTok) { st.play = false; stPaint(); } };
+      stU = u; window.speechSynthesis.speak(u);
+    } catch (e) { st.play = false; stPaint(); }
+  };
+  go(from || 0);
+}
+function stOpen(id) {
+  const s = storyList().find(x => x.id === id); if (!s) { toast('Esa historia ya no está.'); return; }
+  leave();
+  S.st = { id, i: -1, play: false, slow: false, heard: false, hide: !!esVoice && !stDone(id), en: {}, ans: {}, qo: stQs(s).map(q => shuffle(q.o)) };
+  setView('historia');
+}
+function vHistorias() {
+  const L = storyList();
+  return `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><span class="count">Historias</span></div>
+<section class="sec"><p class="eyebrow">Historias</p><h1>Escucha tus clases</h1><p class="lede">Cada clase trae una historia corta con tus palabras y tus correcciones. Primero escúchala sin leer, luego léela y responde tres preguntas.</p></section>
+${L.length ? `<ul class="stl">${L.map(s => { const d = (S.g.hs || {})[s.id]; return `<li class="card"><div class="st-top"><b lang="es">${esc(s.title)}</b><span>${esc(dLabel(s.lesson || s.id))}</span></div>${s.en ? `<p class="hint" lang="en">${esc(s.en)}</p>` : ''}<div class="row"><span class="chip ${d ? 'plain' : 'cat-vocab'}">${d ? 'Hecha: ' + d.sc + ' de ' + d.n : 'Nueva'}</span><button class="btn sm${d ? ' ghost' : ''}" data-act="stopen" data-id="${esc(s.id)}">${d ? 'Repetir' : 'Empezar'}</button></div></li>`; }).join('')}</ul>` : '<p class="note">Todavía no hay historias. Llegan solas con cada clase nueva.</p>'}`;
+}
+function vHistoria() {
+  const st = S.st, s = stCur(); if (!s) return vHistorias();
+  const sp = !!esVoice, hide = st.hide && sp, qs = stQs(s), all = qs.length > 0 && qs.every((q, i) => st.ans[i] != null), okN = qs.filter((q, i) => st.ans[i] === q.a).length;
+  const head = `<div class="run-top"><button class="ib" data-act="sthome" aria-label="Volver a las historias">${IC.x}</button><span class="count">Historia · ${esc(dLabel(s.lesson || s.id))}</span></div>`;
+  const top = `<section class="sec"><h1 lang="es">${esc(s.title)}</h1>${s.en ? `<p class="lede" lang="en">${esc(s.en)}</p>` : ''}</section>`;
+  const ctrl = sp ? `<div class="st-ctrl"><button class="btn${st.play ? ' ghost' : ' gold'}" data-act="stplay" id="stp">${st.play ? IC.stop + 'Parar' : IC.play + (st.heard ? 'Otra vez' : 'Escuchar')}</button><button class="btn ghost sm" data-act="stslow" aria-pressed="${st.slow ? 'true' : 'false'}">Despacio</button><button class="btn ghost sm" data-act="sthide">${hide ? 'Ver texto' : 'Ocultar'}</button></div><p class="hint">${hide ? 'Primero escucha sin leer. Cuando quieras, toca «Ver texto».' : 'Toca una frase para oírla y ver qué significa.'}</p>` : '<p class="hint">Toca una frase para ver qué significa.</p>';
+  const text = `<div class="st-text${hide ? ' st-hide' : ''}" lang="es">${s.s.map((x, i) => {
+    const keepIt = !hide && st.en[i] && x.en ? `<button class="link st-keep" data-act="stkeep" data-i="${i}">${CARDSET.has(stCardId(s, i)) ? 'Ya está en tu mosaico' : '+ Guardar esta frase en tu mosaico'}</button>` : '';
+    return `<button class="st-s${st.i === i ? ' on' : ''}" data-act="sts" data-i="${i}">${stHi(x.es, s.v)}${!hide && st.en[i] && x.en ? `<span class="st-en" lang="en">${esc(x.en)}</span>` : ''}</button>${keepIt}`;
+  }).join('')}</div>`;
+  const voc = Array.isArray(s.v) && s.v.length ? `<section class="card sec"><h2>Palabras de la clase</h2><div class="topics">${s.v.map(w => `<button class="chip plain" data-act="say" data-v="${esc(w)}" lang="es">${esc(w)}</button>`).join('')}</div></section>` : '';
+  const qsh = qs.length ? `<section class="sec"><h2>Preguntas</h2>${qs.map((q, i) => { const a = st.ans[i], done = a != null; return `<div class="st-q"><p class="lab" lang="es">${i + 1}. ${esc(q.q)}</p><div class="opts">${(st.qo[i] || q.o).map(o => `<button class="opt${done ? (o === q.a ? ' right' : o === a ? ' wrong' : ' dim') : ''}" data-act="stq" data-q="${i}" data-v="${esc(o)}"${done ? ' disabled' : ''} lang="es">${esc(o)}</button>`).join('')}</div></div>`; }).join('')}</section>` : '';
+  const end = all || !qs.length ? `<div class="card sec">${qs.length ? `<p class="big-res">${okN}<small>de ${qs.length}</small></p><p class="hint">${okN === qs.length ? 'Todo bien: la has entendido entera.' : 'Vuelve a escuchar las frases de las preguntas que fallaste.'}</p>` : ''}<button class="btn" data-act="stdone" id="go">Terminar</button></div>` : '';
+  return head + top + ctrl + text + voc + qsh + end;
+}
+const stCardId = (s, i) => 'h' + String(s.id).replace(/[^0-9a-z]/gi, '') + '-' + i;
+
+/* ---------- homework ---------- */
+function hwPending() { const L = allLessons()[0]; return L && typeof L.homework === 'string' && L.homework.trim() && !(S.g.hw || {})[L.id] && dayNum() - keyNum(L.date) <= 10 ? L : null; }
+const hwTarget = L => { const m = /(\d{2,4})\s*(?:words|palabras)/i.exec((L && L.homework) || ''); return m ? Number(m[1]) : 0; };
+const wcText = (n, t) => plural(n, 'palabra', 'palabras') + (t ? ' de ' + t : '');
+function hwSave(h) {
+  const ta = $('#say'); if (ta && S.view === 'habla') h.text = ta.value;
+  S.g.hwd = S.g.hwd || {}; if ((S.g.hwd[h.hw] || '') === h.text) return;
+  S.g.hwd[h.hw] = h.text; S.g.t = Date.now(); persist();
+}
+function vDeberes(h) {
+  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><span class="count">Deberes</span></div>`;
+  const card = `<section class="card sec"><div class="q-h"><span class="chip plain">Deberes para Olga</span><span class="hint">${esc(h.p.es)}</span></div><p class="sent sm" lang="en">${esc(h.p.en)}</p><p class="hint">Escríbelos en español. El borrador se guarda solo, también para tus otros dispositivos.</p></section>`;
+  const err = h.err ? `<p class="note" role="status">${esc(h.err)}</p>` : '';
+  if (h.st === 'fixing') return head + card + '<p class="lede" role="status">Claude está corrigiendo tus deberes. Tarda unos segundos.</p>';
+  if (h.st === 'fixed') {
+    const fx = h.fx || [];
+    return head + `<section class="sec"><h2>${fx.length ? plural(fx.length, 'corrección', 'correcciones') : 'Nada que corregir'}</h2><div class="fixes">${fx.map(f => `<p class="fixl" lang="es"><span class="chip cat-${f.type}">${esc(CAT[f.type].s)}</span> <s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${f.why ? `<span class="why" lang="en">${esc(f.why)}</span>` : ''}</p>`).join('')}</div>${fx.length ? '<p class="hint">Ya son azulejos. Vuelven mañana en tu sesión.</p>' : ''}</section>${h.good ? `<p class="note" lang="en">${esc(h.good)}</p>` : ''}${h.better ? `<section class="card sec"><h2>Versión natural</h2><p lang="es">${esc(h.better)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(h.better)}">Escuchar</button>` : ''}<p class="hint">Léela en voz alta antes de la clase.</p></section>` : ''}<div class="row"><button class="btn ghost" data-act="hwedit">Seguir escribiendo</button><button class="btn" data-act="hdone" id="go">Listos</button></div>`;
+  }
+  const n = countWords(h.text);
+  return head + card + `<div class="field"><label for="say">Tu texto</label><textarea class="inp" id="say" lang="es" rows="9" autocomplete="off" autocapitalize="sentences">${esc(h.text)}</textarea><p class="wc${h.target && n >= h.target ? ' ok' : ''}" id="wc">${wcText(n, h.target)}</p></div>${accBar()}${err}<div class="row">${S.caps.sample ? '<button class="btn gold" data-act="fix">Corregir con Claude</button>' : ''}<button class="btn ghost" data-act="copy">Copiar el texto</button></div><button class="btn" data-act="hdone">Listos</button>`;
+}
+
 /* ---------- speaking ---------- */
+// topics from your last lessons come first
+function hablaPrompts() {
+  const out = [];
+  allLessons().slice(0, 3).forEach(l => (Array.isArray(l.topics) ? l.topics : []).slice(0, 3).forEach(tp => { if (typeof tp === 'string' && tp.trim()) out.push({ es: 'Habla de un tema de tu clase: «' + tp.trim() + '».', en: 'From your lesson on ' + dLabel(l.date) + '. Use the words and the grammar you practiced.', les: 1 }); }));
+  return out.concat(PROMPTS);
+}
+function hablaPick() { const P = hablaPrompts(), nL = P.filter(p => p.les).length; return P[(S.hOff + (nL ? dayNum() % nL : dayNum())) % P.length]; }
 function dictOff(h) { if (h && h.offs) { h.offs.forEach(f => { try { f(); } catch (e) { /* ignore */ } }); h.offs = []; } }
 function paintLive() { const h = S.h, el = $('#live'); if (!h || !el) return; el.innerHTML = esc(h.fin || '') + (h.par ? ' <i>' + esc(h.par) + '</i>' : ''); el.scrollTop = el.scrollHeight; }
 function vHabla() {
   const h = S.h; if (!h) return vHoy();
+  if (h.write) return vDeberes(h);
   const useDict = !!S.caps.dict && !h.typed, round = h.round + (['ready', 'wait', 'rec', 'trec'].indexOf(h.st) >= 0 ? 1 : 0);
   const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><span class="count">Ronda ${round} · ${h.limit} segundos</span></div>`;
   const card = `<section class="card sec"><div class="q-h"><span class="chip plain">Habla</span><span class="hint">La marca: 90 palabras por minuto</span></div><p class="sent sm" lang="es">${esc(h.p.es)}</p><p class="hint" lang="en">${esc(h.p.en)}</p><p class="hint" lang="es">Ojo con ${esc(FOCUS[(dayNum() + h.round) % FOCUS.length])}.</p></section>`;
@@ -1418,6 +1855,12 @@ function finishRound(sec) {
   h.st = 'done'; persist(); render(); window.scrollTo(0, 0);
 }
 function fixPrompt(h) {
+  if (h.write) return ['You are a Spanish tutor correcting a learner\'s written homework. The learner is at level B1 and is learning the Spanish of Spain.',
+    'Find up to 8 real grammar or word-choice errors that a tutor would correct. Give priority, in this order, to: articles and noun gender, prepositions, ser vs. estar (and bien vs. bueno), verb structure (infinitive vs. que + verb, reflexives), past tenses, the subjunctive. Ignore missing accents on capital letters.',
+    'Reply with only one JSON object in this shape:',
+    '{"corrections":[{"wrong":"the learner\'s exact words, 2 to 8 words","right":"the corrected words","type":"art|prep|estar|past|subj|other","why":"one short sentence in English"}],"better":"the whole text rewritten in natural, correct Spanish with the same content and about the same length","good":"one specific thing the learner did well, in English, one sentence"}',
+    'Use an empty corrections array if there is nothing to correct. Do not invent errors.',
+    'The homework task: ' + h.p.en, 'The learner\'s text: ' + h.text.slice(0, 4000)].join('\n');
   return ['You are a Spanish tutor correcting a learner\'s spoken Spanish. The learner is at level B1 and is learning the Spanish of Spain.',
     'The text is a speech-to-text transcript, so ignore punctuation, capitalization, and words the transcription probably misheard.',
     'Find up to 6 real grammar or word-choice errors that a tutor would correct. Give priority, in this order, to: articles and noun gender, prepositions, ser vs. estar (and bien vs. bueno), verb structure (infinitive vs. que + verb, reflexives), past tenses, the subjunctive.',
@@ -1433,12 +1876,12 @@ async function fixWithClaude() {
   try {
     const r = await S.caps.sample.json(fixPrompt(h), { modelTier: 'default' }); if (S.h !== h) return;
     const list = r && Array.isArray(r.corrections) ? r.corrections : [];
-    h.fx = list.filter(x => x && typeof x.wrong === 'string' && typeof x.right === 'string' && x.wrong.trim() && x.right.trim() && norm(x.wrong) !== norm(x.right)).slice(0, 6)
+    h.fx = list.filter(x => x && typeof x.wrong === 'string' && typeof x.right === 'string' && x.wrong.trim() && x.right.trim() && norm(x.wrong) !== norm(x.right)).slice(0, h.write ? 8 : 6)
       .map(x => ({ wrong: x.wrong.trim().slice(0, 120), right: x.right.trim().slice(0, 160), type: CAT[x.type] && x.type !== 'vocab' ? x.type : 'other', why: typeof x.why === 'string' ? x.why.trim().slice(0, 220) : '' }));
     h.better = r && typeof r.better === 'string' ? r.better.trim().slice(0, 1800) : ''; h.good = r && typeof r.good === 'string' ? r.good.trim().slice(0, 260) : '';
     const stamp = Date.now();
     h.fx.forEach((f, i) => {
-      const c = { id: 'c' + stamp + '-' + i, t: 'flash', cat: f.type, said: f.wrong, a: f.right, why: f.why, src: 'Tu voz, ' + dLabel(dayKey()) };
+      const c = h.write ? { id: 'd' + stamp + '-' + i, t: 'flash', cat: f.type, said: f.wrong, a: f.right, why: f.why, src: 'Tus deberes, ' + dLabel(dayKey()), lesson: h.hw } : { id: 'c' + stamp + '-' + i, t: 'flash', cat: f.type, said: f.wrong, a: f.right, why: f.why, src: 'Tu voz, ' + dLabel(dayKey()) };
       S.local.push(c); S.srs[c.id] = { b: 1, s: 0, w: 1, d: dayNum() + 1, l: stamp }; if (db) db.doc('cards/' + c.id).set(c).catch(() => {});
     });
     rebuild(); if (h.counted) saveAttempt(h); if (!h.bonus) { h.bonus = 1; const xp = modeXP('habla', 20); addXP(xp); h.xp = (h.xp || 0) + xp; } h.st = 'fixed';
@@ -1553,7 +1996,7 @@ function impSave() {
 }
 
 /* ---------- render ---------- */
-const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, clases: vClases, mosaico: vMosaico, frases: vFrases };
+const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: vClases, mosaico: vMosaico, frases: vFrases };
 function render() {
   const run = TABS.indexOf(S.view) < 0, app = $('#app');
   app.className = (run ? 'in-run' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
@@ -1576,8 +2019,17 @@ function soft() {
 function startMode(k) {
   leave();
   if (k === 'sprint') { S.sp = { st: 'ready', order: sprintOrder(), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0 }; S.afterRender = focusGo; return setView('sprint'); }
-  if (k === 'habla') { S.h = { st: 'ready', p: PROMPTS[(dayNum() + S.hOff) % PROMPTS.length], limit: 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; return setView('habla'); }
+  if (k === 'habla') { S.h = { st: 'ready', p: hablaPick(), limit: 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; return setView('habla'); }
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
+  if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
+  if (k === 'historias') return setView('historias');
+  if (k === 'refuerzo') { const w = weakCat(); startSession(w ? w.cat : 'fallos'); if (!S.run) setView('hoy'); return; }
+  if (k === 'deberes') {
+    const L = hwPending() || allLessons().find(l => typeof l.homework === 'string' && l.homework.trim());
+    if (!L) { toast('No hay deberes apuntados.'); return setView('hoy'); }
+    S.h = { st: 'done', write: 1, hw: L.id, p: { es: 'Clase del ' + dLabel(L.date), en: L.homework }, target: hwTarget(L), text: (S.g.hwd || {})[L.id] || '', fx: null, typed: true, err: '', iv: null, offs: [], xp: 0, top: 0 };
+    return setView('habla');
+  }
 }
 function focusGo() { const g = $('#go'); if (g) g.focus({ preventScroll: true }); }
 function paintBuild() {
@@ -1596,6 +2048,7 @@ function doCheck() {
   if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c) });
   else if (t === 'vtype') res = checkText(val, alts(c.a), { art: true });
   else if (t === 'traducir') res = checkSentence(val, full(c));
+  else if (t === 'dictado') { res = checkSentence(val, full(c)); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
   else return;
   resolve(res.res, { given: val, tilde: res.tilde, note: res.note });
 }
@@ -1612,7 +2065,16 @@ function mergeGame(r) {
   g.xp = Math.max(g.xp || 0, Number(r.xp) || 0);
   const un = new Set(g.un); (Array.isArray(r.un) ? r.un : []).forEach(x => { if (typeof x === 'string') un.add(x); }); g.un = EXPR.map(x => x.id).filter(id => un.has(id));
   if (r.fzd && typeof r.fzd === 'object') for (const k in r.fzd) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) g.fzd[k] = 1; }
-  if (newer) { if (typeof r.fz === 'number') g.fz = clamp(Math.round(r.fz), 0, 2); if (GOALS.indexOf(r.goal) >= 0) g.goal = r.goal; if (r.snd != null) g.snd = r.snd ? 1 : 0; if (r.auto != null) g.auto = r.auto ? 1 : 0; g.t = r.t; }
+  g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0);
+  ['hs', 'hw', 'hwd'].forEach(k => { if (!g[k] || typeof g[k] !== 'object') g[k] = {}; });
+  if (r.hs && typeof r.hs === 'object') for (const k in r.hs) { const a = r.hs[k], b = g.hs[k]; if (a && typeof a === 'object' && (!b || (a.sc || 0) > (b.sc || 0))) g.hs[k] = a; }
+  if (r.hw && typeof r.hw === 'object') for (const k in r.hw) { if (r.hw[k]) g.hw[k] = 1; }
+  if (newer) {
+    if (typeof r.fz === 'number') g.fz = clamp(Math.round(r.fz), 0, 2); if (GOALS.indexOf(r.goal) >= 0) g.goal = r.goal; if (r.snd != null) g.snd = r.snd ? 1 : 0; if (r.auto != null) g.auto = r.auto ? 1 : 0;
+    if (typeof r.pace === 'number') g.pace = clamp(Math.round(r.pace), 0, PACE.length - 1); if (VFOCUS[r.vfocus]) g.vfocus = r.vfocus;
+    if (r.hwd && typeof r.hwd === 'object') for (const k in r.hwd) { if (typeof r.hwd[k] === 'string') g.hwd[k] = r.hwd[k]; }
+    g.t = r.t;
+  }
 }
 async function syncDown() {
   if (!db || syncing) return; syncing = true;
@@ -1628,7 +2090,7 @@ async function syncDown() {
   const res = await Promise.all([
     () => db.collection('cards').limit(1000).get(), () => db.doc('state/srs').get(), () => db.doc('state/stats').get(),
     () => db.collection('attempts').orderBy('t', 'desc').limit(20).get(), () => db.collection('lessons').limit(300).get(),
-    () => db.doc('sync/last').get(), () => db.doc('state/game').get()
+    () => db.doc('sync/last').get(), () => db.doc('state/game').get(), () => db.collection('stories').limit(300).get()
   ].map(read));
   clearTimeout(timer); syncing = false;
   if (res.some(Boolean)) { S.note = ''; lastSync = Date.now(); }
@@ -1645,6 +2107,7 @@ async function syncDown() {
     if (res[4]) { S.lesRemote = rows(res[4]); S.lesLocal = mergeById([S.lesLocal, S.lesRemote]); }
     if (res[5] && res[5].exists) { const y = res[5].data() || {}; if (/^\d{4}-\d{2}-\d{2}$/.test(y.day || '')) S.sync = { day: y.day, preply: y.preply }; }
     if (res[6] && res[6].exists) mergeGame(res[6].data() || {});
+    if (res[7]) S.stories = rows(res[7]).filter(storyOk);
   } catch (e) { /* keep what this device already has */ }
   rebuild(); settle(); saveLocal(); soft();
 }
@@ -1689,18 +2152,71 @@ const act = {
   rec() { if (S.h && S.h.st === 'ready' && S.caps.dict) recStart(); },
   recstop() { recEnd(); },
   typed() { if (S.h) { S.h.typed = true; S.h.err = ''; render(); } },
-  otro() { const h = S.h; if (!h || h.st !== 'ready') return; S.hOff++; h.p = PROMPTS[(dayNum() + S.hOff) % PROMPTS.length]; const ta = $('#say'), v = ta ? ta.value : ''; render(); const t2 = $('#say'); if (t2) t2.value = v; },
+  otro() { const h = S.h; if (!h || h.st !== 'ready') return; S.hOff++; h.p = hablaPick(); const ta = $('#say'), v = ta ? ta.value : ''; render(); const t2 = $('#say'); if (t2) t2.value = v; },
   tstart() { const h = S.h; if (!h || h.st !== 'ready') return; const ta = $('#say'), v = ta ? ta.value : ''; h.st = 'trec'; h.err = ''; h.t0 = Date.now(); render(); const t2 = $('#say'); if (t2) { t2.value = v; t2.focus(); } h.iv = setInterval(tickH, 250); },
   tstop() { typedEnd(0); },
   again() { const h = S.h; if (!h) return; h.limit = h.round === 1 ? 45 : 30; h.st = 'ready'; h.err = ''; h.text = ''; render(); window.scrollTo(0, 0); },
   fix() { fixWithClaude(); },
   copy() {
-    const h = S.h, ta = $('#say'); if (!h) return; if (ta) h.text = ta.value.replace(/\s+/g, ' ').trim();
-    const txt = 'Corrige mi español hablado. Marca sobre todo los artículos y el género, las preposiciones, y ser y estar. Tema: ' + h.p.es + '\nMi texto: ' + h.text;
+    const h = S.h, ta = $('#say'); if (!h) return; if (ta) h.text = h.write ? ta.value.trim() : ta.value.replace(/\s+/g, ' ').trim();
+    if (h.write) hwSave(h);
+    const txt = h.write ? h.text : 'Corrige mi español hablado. Marca sobre todo los artículos y el género, las preposiciones, y ser y estar. Tema: ' + h.p.es + '\nMi texto: ' + h.text;
     const fail = () => { h.err = 'No se ha podido copiar. Selecciona el texto y cópialo a mano.'; render(); };
-    try { navigator.clipboard.writeText(txt).then(() => { h.err = 'Copiado. Pégalo en el chat con Claude.'; render(); }).catch(fail); } catch (e) { fail(); }
+    try { navigator.clipboard.writeText(txt).then(() => { h.err = h.write ? 'Copiado. Pégalo en el chat de Preply para Olga.' : 'Copiado. Pégalo en el chat con Claude.'; render(); }).catch(fail); } catch (e) { fail(); }
   },
-  hdone() { const h = S.h, d = { kind: 'habla', wpm: h ? h.top : 0, xp: h ? h.xp : 0 }; leave(); persist(); if (!d.xp) return setView('hoy'); S.done = d; S.afterRender = focusGo; setView('fin'); sfx('fin'); },
+  hdone() {
+    const h = S.h;
+    if (h && h.write) {
+      const ta = $('#say'); if (ta) h.text = ta.value;
+      if (countWords(h.text) < 15) { h.err = 'Escribe un poco más antes de darlos por listos.'; return render(); }
+      const first = !(S.g.hw || {})[h.hw], xp = first ? modeXP('deberes', 40) : 0;
+      S.g.hw = S.g.hw || {}; S.g.hw[h.hw] = 1; S.g.t = Date.now(); markDone('deberes'); addXP(xp);
+      const d = { kind: 'deberes', xp: xp + (h.xp || 0) }; leave(); persist(); S.done = d; S.afterRender = focusGo; setView('fin'); sfx('fin'); return;
+    }
+    const d = { kind: 'habla', wpm: h ? h.top : 0, xp: h ? h.xp : 0 }; leave(); persist(); if (!d.xp) return setView('hoy'); S.done = d; S.afterRender = focusGo; setView('fin'); sfx('fin');
+  },
+  hwedit() { const h = S.h; if (h && h.write) { h.st = 'done'; h.err = ''; render(); window.scrollTo(0, 0); } },
+  dsay(b) { const r = S.run; if (r && r.q[r.i]) speak(sayOf(r.q[r.i].c), !!b.dataset.slow); },
+  pace(b) { const v = Number(b.dataset.v); if (!(v >= 0 && v < PACE.length)) return; S.g.pace = v; S.g.t = Date.now(); persist(); renderSheet(); if (!S.run) { const y = window.scrollY; render(); window.scrollTo(0, y); } },
+  vbf(b) { const vb = S.vb; if (!vb || vb.st !== 'ready' || !VFOCUS[b.dataset.v]) return; vb.focus = b.dataset.v; render(); },
+  vbgo() {
+    const vb = S.vb; if (!vb || vb.st !== 'ready') return; vb.order = vbOrder(vb.focus); vb.i = 0; vbNext();
+    if (!vb.cur) { toast('No hay verbos para practicar.'); return; }
+    vb.st = 'go'; vb.t0 = Date.now(); render(); vb.iv = setInterval(tickVb, 200);
+  },
+  vbp(b) {
+    const vb = S.vb; if (!vb || vb.st !== 'go' || vb.lock || !vb.cur || vb.pick != null) return;
+    const c = vb.cur, v = b.dataset.v, ok = v === c.a; vb.n++; rec(c.cat, ok);
+    if (ok) { vb.ok++; if (isDue(c.id)) grade(c.id, 'ok', {}); sfx('tap'); buzz(8); vb.i++; vbNext(); paintVb(); return; }
+    // a miss enters your reviews and comes back tomorrow, to type
+    vb.miss.push(full(c)); grade(c.id, 'no', {}); vb.pick = v; vb.lock = true; sfx('no'); buzz([18, 50, 18]); paintVb();
+    setTimeout(() => { if (S.vb !== vb || vb.st !== 'go') return; vb.lock = false; vb.i++; vbNext(); paintVb(); }, 1600);
+  },
+  stopen(b) { stOpen(b.dataset.id); },
+  sthome() { stStop(); S.st = null; setView('historias'); },
+  stplay() { const st = S.st, s = stCur(); if (!st || !s) return; if (st.play) { stStop(); stPaint(); } else stPlay(st.i >= 0 && st.i < s.s.length - 1 ? st.i : 0); },
+  stslow() { const st = S.st; if (!st) return; st.slow = !st.slow; const was = st.play, i = Math.max(0, st.i); keep(); if (was) stPlay(i); },
+  sthide() { const st = S.st; if (!st) return; st.hide = !st.hide; keep(); },
+  sts(b) {
+    const st = S.st, s = stCur(); if (!st || !s) return; const i = Number(b.dataset.i), x = s.s[i]; if (!x) return;
+    stStop(); st.i = i; if (esVoice) speak(x.es, st.slow); if (!(st.hide && esVoice)) st.en[i] = !st.en[i]; keep();
+  },
+  stq(b) {
+    const st = S.st, s = stCur(); if (!st || !s) return; const qi = Number(b.dataset.q), q = stQs(s)[qi]; if (!q || st.ans[qi] != null) return;
+    st.ans[qi] = b.dataset.v; const ok = b.dataset.v === q.a; sfx(ok ? 'ok' : 'no'); buzz(ok ? 12 : [18, 50, 18]); keep();
+  },
+  stkeep(b) {
+    const s = stCur(); if (!s) return; const i = Number(b.dataset.i), x = s.s[i], id = stCardId(s, i); if (!x || !x.en || CARDSET.has(id)) return;
+    const c = { id, t: 'flash', cat: 'vocab', q: x.en, a: x.es, src: 'Historia: ' + s.title }; if (/^\d{4}-\d{2}-\d{2}$/.test(s.lesson || '')) c.lesson = s.lesson;
+    S.local.push(c); rebuild(); if (db) db.doc('cards/' + id).set(c).catch(() => {}); persist(); keep(); toast('Guardada. Sale en tus sesiones.');
+  },
+  stdone() {
+    const st = S.st, s = stCur(); if (!st || !s) return; const qs = stQs(s), okN = qs.filter((q, i) => st.ans[i] === q.a).length, first = !stDone(s.id);
+    const xp = first ? modeXP('historias', 20 + 10 * okN) : 5 * okN, prev = (S.g.hs || {})[s.id];
+    S.g.hs = S.g.hs || {}; if (!prev || okN >= (prev.sc || 0)) S.g.hs[s.id] = { d: dayKey(), sc: okN, n: qs.length };
+    markDone('historia'); addXP(xp); stStop(); persist();
+    S.done = { kind: 'historia', xp, ok: okN, n: qs.length, title: s.title }; S.st = null; S.afterRender = focusGo; setView('fin'); sfx('fin');
+  },
   try(b) { tryStart(Number(b.dataset.i)); },
   sdone() { leave(); const first = !(S.days[dayKey()] || { bl: {} }).bl.sonidos; markDone('sonidos'); const xp = first ? modeXP('sonidos', 20) : 0; addXP(xp); persist(); S.done = { kind: 'sonidos', xp }; S.afterRender = focusGo; setView('fin'); },
   impopen() { const ta = $('#imp-text'); if (ta) S.imp.text = ta.value; S.imp.open = !S.imp.open; S.imp.err = ''; render(); },
@@ -1716,8 +2232,15 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('.acc button'); if (!b) return; e.preventDefault();
-  const el = $('#ans'); if (!el || el.disabled) return; const s = el.selectionStart == null ? el.value.length : el.selectionStart, t = el.selectionEnd == null ? s : el.selectionEnd;
+  const el = $('#ans') || $('#say'); if (!el || el.disabled) return; const s = el.selectionStart == null ? el.value.length : el.selectionStart, t = el.selectionEnd == null ? s : el.selectionEnd;
   el.value = el.value.slice(0, s) + b.dataset.ch + el.value.slice(t); el.focus(); try { el.setSelectionRange(s + 1, s + 1); } catch (x) { /* ignore */ }
+});
+let hwT = 0;
+document.addEventListener('input', e => {
+  const h = S.h; if (!e.target || e.target.id !== 'say' || !h || !h.write) return;
+  h.text = e.target.value; const n = countWords(h.text), wc = $('#wc');
+  if (wc) { wc.textContent = wcText(n, h.target); wc.classList.toggle('ok', !!h.target && n >= h.target); }
+  clearTimeout(hwT); hwT = setTimeout(() => { if (S.h === h) hwSave(h); }, 900);
 });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'imp-files') { const ta = $('#imp-text'); S.imp.text = ta ? ta.value : ''; S.imp.files = Array.from(e.target.files || []); S.imp.err = ''; S.imp.msg = ''; render(); const t2 = $('#imp-text'); if (t2) t2.value = S.imp.text; } });
 document.addEventListener('submit', e => {
@@ -1744,10 +2267,11 @@ document.addEventListener('keydown', e => {
     if (e.key === 'ArrowLeft') { act.g({ dataset: { v: 'el' } }); e.preventDefault(); }
     else if (e.key === 'ArrowRight') { act.g({ dataset: { v: 'la' } }); e.preventDefault(); }
   }
+  if (S.view === 'verbos' && S.vb && S.vb.st === 'go' && /^[1-3]$/.test(e.key)) { const o = S.vb.opts[Number(e.key) - 1]; if (o != null) act.vbp({ dataset: { v: o } }); }
 });
 window.addEventListener('hashchange', () => {
   let h = (location.hash || '').slice(1) || 'hoy'; if (h === 'progreso' || h === 'tarjetas') h = 'mosaico';
-  if (TABS.indexOf(h) >= 0 && S.view !== h && !S.run && !S.sp && !S.h && !S.snd) setView(h);
+  if (TABS.indexOf(h) >= 0 && S.view !== h && !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st) setView(h);
 });
 
 /* ---------- boot ---------- */
@@ -1758,13 +2282,13 @@ function boot() {
   try { if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.addEventListener('voiceschanged', () => { const had = !!esVoice; loadVoices(); if (!had && esVoice) soft(); }); } } catch (e) { /* no system voice */ }
   initCaps();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, full, persist, render, dayNum, dayKey };
+  // platform.js asks this before reloading into a new version of the app
+  window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
+  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act };
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
 if (hot && typeof hot.ready === 'function') hot.ready(d => { if (d && TABS.indexOf(d.view) > 0) S.view = d.view; boot(); }); else boot();
 })();
 </script>
-
-</body></html>
 </body></html>

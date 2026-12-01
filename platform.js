@@ -211,6 +211,14 @@
 
   /* ---------- installable, and usable with no signal ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    // a new version takes over: reload into it, but never in the middle of an exercise
+    const hadOne = !!navigator.serviceWorker.controller; let reloading = false;
+    const reload = () => { if (!reloading) { reloading = true; location.reload(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadOne) return;
+      if (!window.mkIdle || window.mkIdle()) reload();
+      else document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') reload(); }, { once: true });
+    });
     addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* the app still works online */ }); });
   }
   // ask the browser not to evict saved progress when the phone runs low on space
