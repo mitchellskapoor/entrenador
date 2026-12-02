@@ -984,7 +984,7 @@ const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york',
 /* ---------- state ---------- */
 const LS = 'mk-es-trainer-v1';
 /* hs: stories done, hw: homework done, hwd: homework drafts, vbest: verb sprint record, ritmo: index into PACE or -1 for automatic (the older field pace defaulted to Normal, so it is read only for a faster choice), boostDay: the coach plan already applied, ch: chests opened */
-const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, ritmo: -1, boostDay: '', ch: 0 });
+const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, ritmo: -1, boostDay: '', ch: 0, voz: 'Kore' });
 const newImp = () => ({ st: 'idle', files: [], text: '', res: null, err: '', msg: '', open: false });
 /* errs: what you answered when you got something wrong, for the coach; coach: the plan the lesson sync writes from it */
 const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], stories: [], errs: [], errsDirty: false, coach: null, g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, vb: null, st: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
@@ -1332,6 +1332,7 @@ function prepItem() {
   else if (t === 'caza') ui = huntSpec(c);
   else if (t === 'vflip') ui = { shown: false };
   r.st = 'ask'; r.fb = null; r.ui = ui;
+  warm(r.q.slice(r.i, r.i + 3).filter(x => x.type !== 'genero').map(x => sayOf(x.c)));
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
 function startSession(focus) {
@@ -1431,19 +1432,40 @@ let toastT = 0;
 function toast(msg) { const el = $('#toast'); if (!el) return; el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3200); }
 
 /* ---------- speech ---------- */
-function loadVoices() { try { const vs = window.speechSynthesis.getVoices() || []; esVoice = vs.find(v => /^es[-_]ES/i.test(v.lang)) || vs.find(v => /^es/i.test(v.lang)) || null; } catch (e) { esVoice = null; } }
-const canSpeak = () => !!S.caps.tts || !!esVoice;
-function speak(text, slow) {
-  text = String(text).replace(/[«»—∅]/g, ' ').replace(/\s+/g, ' ').trim(); if (!text) return;
-  const t = S.caps.tts;
-  if (t) {
-    Promise.resolve().then(() => t.speak(text, { language: 'es-ES', rate: slow ? 0.75 : 1 }))
-      .catch(e => { if (e && e.code === 'invalid_argument') return t.speak(text, { rate: slow ? 0.75 : 1 }); if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } })
-      .catch(() => {});
-    return;
-  }
-  if (esVoice) { try { const u = new SpeechSynthesisUtterance(text); u.voice = esVoice; u.lang = esVoice.lang; u.rate = slow ? 0.7 : 0.95; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { /* silent */ } }
+function loadVoices() {
+  try {
+    const score = v => (/premium|enhanced|mejorad|natural|neural/i.test(v.name) ? 4 : 0) + (/google|microsoft/i.test(v.name) ? 2 : 0) + (/^es[-_]ES/i.test(v.lang) ? 3 : 0);
+    esVoice = (window.speechSynthesis.getVoices() || []).filter(v => /^es/i.test(v.lang)).sort((a, b) => score(b) - score(a))[0] || null;
+  } catch (e) { esVoice = null; }
 }
+const canSpeak = () => !!S.caps.tts || !!esVoice;
+/* a natural Spanish voice from the server when it is set up, the phone's own voice otherwise */
+const VOCES = { Kore: 'Natural · mujer', Aoede: 'Natural · mujer 2', Charon: 'Natural · hombre', tel: 'Del teléfono · sin conexión' };
+const vozOn = () => !!(S.caps.tts && S.caps.tts.prefetch) && S.g.voz !== 'tel';
+const vozName = () => (VOCES[S.g.voz] && S.g.voz !== 'tel' ? S.g.voz : 'Kore');
+let sayTok = 0;
+function deviceSay(text, slow) {
+  return new Promise(res => {
+    if (!esVoice) { res(false); return; }
+    try { const u = new SpeechSynthesisUtterance(text); u.voice = esVoice; u.lang = esVoice.lang; u.rate = slow ? 0.72 : 0.95; u.onend = () => res(true); u.onerror = () => res(false); window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } catch (e) { res(false); }
+  });
+}
+/* reads a sentence and resolves once it has been read, so a story can go on to the next one */
+function sayP(text, slow) {
+  text = sayClean(text); if (!text) return Promise.resolve(false);
+  const tok = ++sayTok;
+  if (vozOn()) return S.caps.tts.speak(text, { voice: vozName(), rate: slow ? 0.8 : 1 }).then(() => true, e => { if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } return tok === sayTok ? deviceSay(text, slow) : false; });
+  return deviceSay(text, slow);
+}
+function speak(text, slow) { sayP(text, slow); }
+function hush() { sayTok++; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (S.caps.tts && S.caps.tts.stop) S.caps.tts.stop(); }
+function vozRow() {
+  if (!(S.caps.tts && S.caps.tts.prefetch)) return '';
+  const cur = VOCES[S.g.voz] ? S.g.voz : 'Kore', st = S.caps.tts.state ? S.caps.tts.state() : '';
+  return `<p class="lab">Voz</p><div class="seg4">${Object.keys(VOCES).map(k => `<button data-act="voz" data-v="${k}" aria-pressed="${cur === k ? 'true' : 'false'}">${esc(VOCES[k].split(' · ')[0])}<span>${esc(VOCES[k].split(' · ')[1])}</span></button>`).join('')}</div><p class="hint">${st === 'no_key' && cur !== 'tel' ? 'La voz natural aún no está activada en el servidor: mientras tanto suena la del teléfono.' : 'Toca una voz para oírla. Las naturales leen en español de España con voz de persona y se guardan en el teléfono al oírlas; la del teléfono funciona sin conexión.'}</p>`;
+}
+/* fetch what is about to be read, so the natural voice starts at once */
+function warm(list) { if (vozOn()) S.caps.tts.prefetch(list.map(sayClean).filter(Boolean), vozName()); }
 
 /* ---------- shared pieces ---------- */
 const DOW = () => (new Date().getDay() + 6) % 7;
@@ -1760,7 +1782,7 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   }
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
-    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
+    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
       + (() => {
         const ap = autoPace(), ac = capsMul(ap.m), rk = roundBonus(), opt = (v, b, sub) => `<button data-act="pace" data-v="${v}" aria-pressed="${(isAuto() ? -1 : S.g.ritmo) === v ? 'true' : 'false'}">${b}<span>${sub}</span></button>`;
         return `<p class="lab">Azulejos nuevos al día</p><div class="seg4">${opt(-1, 'Automático', 'hoy ' + (ac.c + ac.t + ac.v + 4 * rk))}${[['Normal', 0], ['Rápido', 1], ['Máximo', 2]].map(x => { const c = capsFor(x[1]); return opt(x[1], x[0], (c.c + c.t + c.v) + ' al día'); }).join('')}</div>`
@@ -1910,7 +1932,7 @@ function stHi(es, vocab) {
 }
 let stTok = 0, stU = null; // stU keeps the playing utterance alive, or some browsers drop its end event
 const sayClean = t => String(t).replace(/[«»—∅]/g, ' ').replace(/\s+/g, ' ').trim();
-function stStop() { stTok++; stU = null; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (S.st) S.st.play = false; }
+function stStop() { stTok++; stU = null; hush(); if (S.st) S.st.play = false; }
 function stPaint() {
   const st = S.st; if (!st || S.view !== 'historia') return;
   document.querySelectorAll('.st-s').forEach(el => el.classList.toggle('on', Number(el.dataset.i) === st.i));
@@ -1919,26 +1941,22 @@ function stPaint() {
 }
 // reads the story one sentence at a time, marking the sentence being read
 function stPlay(from) {
-  const st = S.st, s = stCur(); if (!st || !s || !esVoice) return;
+  const st = S.st, s = stCur(); if (!st || !s || !canSpeak()) return;
   stStop(); const tok = stTok; st.play = true;
+  warm(s.s.slice(from || 0).map(x => x.es));
   const go = i => {
     if (tok !== stTok || S.st !== st) return;
     if (i >= s.s.length) { st.play = false; st.heard = true; st.i = -1; stPaint(); return; }
     st.i = i; stPaint();
-    try {
-      const u = new SpeechSynthesisUtterance(sayClean(s.s[i].es)); u.voice = esVoice; u.lang = esVoice.lang; u.rate = st.slow ? 0.72 : 0.95;
-      u.onend = () => setTimeout(() => go(i + 1), 350);
-      u.onerror = () => { if (tok === stTok) { st.play = false; stPaint(); } };
-      stU = u; window.speechSynthesis.speak(u);
-    } catch (e) { st.play = false; stPaint(); }
+    sayP(s.s[i].es, st.slow).then(ok => { if (tok !== stTok || S.st !== st) return; if (ok) setTimeout(() => go(i + 1), 350); else { st.play = false; stPaint(); } });
   };
   go(from || 0);
 }
 function stOpen(id) {
   const s = storyList().find(x => x.id === id); if (!s) { toast('Esa historia ya no está.'); return; }
   leave();
-  S.st = { id, i: -1, play: false, slow: false, heard: false, hide: !!esVoice && !stDone(id), en: {}, ans: {}, qo: stQs(s).map(q => shuffle(q.o)) };
-  setView('historia');
+  S.st = { id, i: -1, play: false, slow: false, heard: false, hide: canSpeak() && !stDone(id), en: {}, ans: {}, qo: stQs(s).map(q => shuffle(q.o)) };
+  setView('historia'); warm(s.s.slice(0, 4).map(x => x.es));
 }
 function vHistorias() {
   const L = storyList();
@@ -1948,7 +1966,7 @@ ${L.length ? `<ul class="stl">${L.map(s => { const d = (S.g.hs || {})[s.id]; ret
 }
 function vHistoria() {
   const st = S.st, s = stCur(); if (!s) return vHistorias();
-  const sp = !!esVoice, hide = st.hide && sp, qs = stQs(s), all = qs.length > 0 && qs.every((q, i) => st.ans[i] != null), okN = qs.filter((q, i) => st.ans[i] === q.a).length;
+  const sp = canSpeak(), hide = st.hide && sp, qs = stQs(s), all = qs.length > 0 && qs.every((q, i) => st.ans[i] != null), okN = qs.filter((q, i) => st.ans[i] === q.a).length;
   const head = `<div class="run-top"><button class="ib" data-act="sthome" aria-label="Volver a las historias">${IC.x}</button><span class="count">Historia · ${esc(dLabel(s.lesson || s.id))}</span></div>`;
   const top = `<section class="sec"><h1 lang="es">${esc(s.title)}</h1>${s.en ? `<p class="lede" lang="en">${esc(s.en)}</p>` : ''}</section>`;
   const ctrl = sp ? `<div class="st-ctrl"><button class="btn${st.play ? ' ghost' : ' gold'}" data-act="stplay" id="stp">${st.play ? IC.stop + 'Parar' : IC.play + (st.heard ? 'Otra vez' : 'Escuchar')}</button><button class="btn ghost sm" data-act="stslow" aria-pressed="${st.slow ? 'true' : 'false'}">Despacio</button><button class="btn ghost sm" data-act="sthide">${hide ? 'Ver texto' : 'Ocultar'}</button></div><p class="hint">${hide ? 'Primero escucha sin leer. Cuando quieras, toca «Ver texto».' : 'Toca una frase para oírla y ver qué significa.'}</p>` : '<p class="hint">Toca una frase para ver qué significa.</p>';
@@ -2273,7 +2291,7 @@ function mergeGame(r) {
   if (r.hw && typeof r.hw === 'object') for (const k in r.hw) { if (r.hw[k]) g.hw[k] = 1; }
   if (newer) {
     if (typeof r.fz === 'number') g.fz = clamp(Math.round(r.fz), 0, 2); if (GOALS.indexOf(r.goal) >= 0) g.goal = r.goal; if (r.snd != null) g.snd = r.snd ? 1 : 0; if (r.auto != null) g.auto = r.auto ? 1 : 0;
-    if (typeof r.ritmo === 'number') g.ritmo = clamp(Math.round(r.ritmo), -1, PACE.length - 1); if (VFOCUS[r.vfocus]) g.vfocus = r.vfocus;
+    if (typeof r.ritmo === 'number') g.ritmo = clamp(Math.round(r.ritmo), -1, PACE.length - 1); if (VOCES[r.voz]) g.voz = r.voz; if (VFOCUS[r.vfocus]) g.vfocus = r.vfocus;
     if (r.hwd && typeof r.hwd === 'object') for (const k in r.hwd) { if (typeof r.hwd[k] === 'string') g.hwd[k] = r.hwd[k]; }
     g.t = r.t;
   }
@@ -2388,6 +2406,7 @@ const act = {
   hint() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const el = $('#ans'), v = el ? el.value : ''; r.ui.hint = true; render(); const e2 = $('#ans'); if (e2 && v) e2.value = v; },
   focus(b) { const v = b.dataset.v; if (v !== 'fallos' && !CAT[v]) return; S.sheet = null; startSession(v); },
   cofre() { openChest(); },
+  voz(b) { const v = b.dataset.v; if (!VOCES[v]) return; S.g.voz = v; S.g.t = Date.now(); persist(); speak(v === 'tel' ? 'Hola. Esta es la voz de tu teléfono.' : 'Hola. Soy tu voz para practicar español.'); renderSheet(); },
   pace(b) { const v = Number(b.dataset.v); if (!(v >= -1 && v < PACE.length)) return; S.g.ritmo = v; S.g.t = Date.now(); persist(); renderSheet(); if (!S.run) { const y = window.scrollY; render(); window.scrollTo(0, y); } },
   vbf(b) { const vb = S.vb; if (!vb || vb.st !== 'ready' || !VFOCUS[b.dataset.v]) return; vb.focus = b.dataset.v; render(); },
   vbgo() {
@@ -2410,7 +2429,7 @@ const act = {
   sthide() { const st = S.st; if (!st) return; st.hide = !st.hide; keep(); },
   sts(b) {
     const st = S.st, s = stCur(); if (!st || !s) return; const i = Number(b.dataset.i), x = s.s[i]; if (!x) return;
-    stStop(); st.i = i; if (esVoice) speak(x.es, st.slow); if (!(st.hide && esVoice)) st.en[i] = !st.en[i]; keep();
+    stStop(); st.i = i; if (canSpeak()) speak(x.es, st.slow); if (!(st.hide && canSpeak())) st.en[i] = !st.en[i]; keep();
   },
   stq(b) {
     const st = S.st, s = stCur(); if (!st || !s) return; const qi = Number(b.dataset.q), q = stQs(s)[qi]; if (!q || st.ans[qi] != null) return;
@@ -2495,7 +2514,7 @@ function boot() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp };
+  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }

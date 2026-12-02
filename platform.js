@@ -6,7 +6,8 @@
      db         the trainer's documents, kept in your own backend (config.js) behind a passphrase,
                 with a copy on the device so it opens and saves with no signal
      dictation  the browser's speech recognition, where the browser has one
-     tts        not provided: the trainer falls back to the phone's own Spanish voice
+     tts        natural Spanish voices (Gemini) through the backend's voz function, kept on the phone
+                once heard; the trainer falls back to the phone's own voice when they are not set up
      sample     corrections and screenshot import, through the same backend
 */
 (() => {
@@ -206,7 +207,77 @@
     };
   }
 
-  const caps = { db: () => (CFG.api ? signedIn.then(() => db) : null), dictation, sample, tts: () => null };
+  /* ---------- tts: natural voices from the backend's voz function (needs GEMINI_API_KEY set on it) ---------- */
+  function tts() {
+    const url = CFG.voz || (CFG.api ? CFG.api.replace(/trainer\/?$/, 'voz') : '');
+    if (!url || url === CFG.api || !window.fetch || !window.caches || !(window.crypto && crypto.subtle) || typeof Audio === 'undefined') return null;
+    const au = new Audio(); au.preload = 'auto';
+    try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { /* older browsers */ }
+    // phones play sound only after a tap: a silent moment on the first tap lets later sentences play
+    const silent = () => { const n = 400, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
+      w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); };
+    let unlocked = false;
+    const unlock = () => { if (unlocked || cur) return; unlocked = true; try { au.src = silent(); const p = au.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } };
+    ['pointerdown', 'touchend', 'keydown'].forEach(k => document.addEventListener(k, unlock, { once: true, capture: true }));
+    // sentences heard once stay on the phone (this cache is not one the service worker clears)
+    const CACHE = 'voz-es-v1', mem = new Map(), inflight = new Map(), queue = []; let off = 0, busy = 0, lastErr = '';
+    const hash = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
+    const slot = () => new Promise(res => { if (busy < 2) { busy++; res(); } else queue.push(res); });
+    const free = () => { const n = queue.shift(); if (n) n(); else busy--; };
+    function audio(text, voice) {
+      const k = voice + '|' + text; if (mem.has(k)) return Promise.resolve(mem.get(k));
+      if (inflight.has(k)) return inflight.get(k);
+      const p = (async () => {
+        const key = new Request(location.origin + '/__voz/' + voice + '/' + await hash(k)), cache = await caches.open(CACHE);
+        let res = await cache.match(key);
+        if (!res) {
+          if (Date.now() < off) throw fail('unavailable');
+          await slot();
+          try {
+            let r; try { r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ text, voice }) }); } catch (e) { throw fail('offline'); }
+            if (!r.ok) {
+              let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
+              const code = (j && j.error) || 'http'; lastErr = code;
+              // not set up yet, or signed out: stop asking for a while; busy: a short pause
+              if (code === 'no_key' || r.status === 401) off = Date.now() + 10 * 60e3; else if (r.status === 429) off = Date.now() + 15e3;
+              throw fail(code);
+            }
+            lastErr = ''; res = r; try { await cache.put(key, res.clone()); } catch (e) { /* storage full: still plays */ }
+          } finally { free(); }
+        }
+        const src = URL.createObjectURL(await res.blob()); mem.set(k, src);
+        if (mem.size > 60) { const [k0, s0] = mem.entries().next().value; mem.delete(k0); if (s0 !== au.src) URL.revokeObjectURL(s0); } // keep memory small; the cache still has it
+        return src;
+      })();
+      inflight.set(k, p); p.then(() => inflight.delete(k), () => inflight.delete(k));
+      return p;
+    }
+    let cur = null; // ends the sentence playing now
+    const stop = () => { try { au.pause(); } catch (e) { /* ignore */ } if (cur) { const c = cur; cur = null; c(); } };
+    return {
+      // resolves when the sentence has been read out; rejects when it cannot be played soon (the trainer then uses the phone's voice)
+      speak: (text, opts) => new Promise((resolve, reject) => {
+        const voice = (opts && opts.voice) || 'Kore', rate = (opts && opts.rate) || 1; stop();
+        let done = false; const end = () => { if (!done) { done = true; resolve(); } }, bad = e => { if (!done) { done = true; reject(e); } };
+        const timer = setTimeout(() => bad(fail('slow')), 4500);
+        audio(String(text || ''), voice).then(src => {
+          if (done) return; clearTimeout(timer);
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+          const mine = () => { if (cur === mine) cur = null; end(); }; cur = mine;
+          au.onended = mine; au.onerror = () => { if (cur === mine) cur = null; bad(fail('play')); };
+          au.src = src; au.playbackRate = rate;
+          const p = au.play(); if (p && p.catch) p.catch(e => { if (cur === mine) cur = null; bad(fail('play', e && e.name)); });
+        }, e => { clearTimeout(timer); bad(e); });
+      }),
+      // fetch sentences that are about to be read so they play at once
+      state: () => (Date.now() < off ? lastErr : ''),
+      prefetch: (texts, voice) => { (texts || []).filter(Boolean).slice(0, 14).forEach(t => audio(String(t), voice || 'Kore').catch(() => {})); },
+      stop
+    };
+  }
+
+  const caps = { db: () => (CFG.api ? signedIn.then(() => db) : null), dictation, sample, tts: () => (CFG.api ? signedIn.then(tts) : null) };
   window.claude = { use: async name => (caps[name] ? caps[name]() : null) };
 
   /* ---------- installable, and usable with no signal ---------- */
