@@ -421,6 +421,33 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 .seg4 button[aria-pressed="true"] { background: var(--blue); border-color: var(--blue); color: #fff; }
 .seg4 button span { display: block; margin-top: 3px; font-weight: 500; font-size: 12px; color: var(--ink2); }
 .seg4 button[aria-pressed="true"] span { color: #fff; }
+
+/* daily challenges and the chest */
+.dia .meta-row + .meta-row { margin-top: -4px; }
+.dia .meta-row .up { color: var(--ink); font-weight: 700; }
+.dia .retos { margin-top: 4px; padding-top: 14px; border-top: 2px solid var(--clay); }
+.retos ul { display: grid; gap: 8px; margin-top: 10px; }
+.rt-c { font: 700 13px/1 var(--f-b); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.retos .rt { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 6px 10px; width: 100%; padding: 10px 12px; border: 2px solid var(--clay2); border-radius: 14px; background: var(--card); color: var(--ink); text-align: left; font: 600 15px/1.25 var(--f-b); box-shadow: 0 3px 0 var(--clay2); transition: transform .06s ease, box-shadow .06s ease; }
+.retos button.rt:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--clay2); }
+.retos .rt > i { grid-row: span 2; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-l); color: var(--blue); font-style: normal; }
+.retos .rt > i svg { width: 18px; height: 18px; }
+.retos li.ok .rt { border-color: transparent; background: var(--bg); box-shadow: none; color: var(--ink2); }
+.retos li.ok .rt > i { background: var(--gold); color: var(--on-gold); }
+.retos li.new .rt > i { animation: pop .5s cubic-bezier(.2, .8, .2, 1.4) both; }
+.rt-t em { display: inline-block; margin-left: 6px; padding: 3px 6px; border-radius: 6px; background: var(--gold-l); color: var(--near-t); font: 800 11px/1 var(--f-b); font-style: normal; vertical-align: 1px; }
+.rt-n { font: 700 13px/1 var(--f-b); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.rt-bar { grid-column: 2 / -1; height: 6px; border-radius: 999px; background: var(--clay); overflow: hidden; }
+.rt-bar b { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--gold); }
+.chest { width: 100%; margin-top: 12px; }
+.chest svg { width: 22px; height: 22px; }
+.chest-note, .chest-done { display: flex; align-items: center; gap: 10px; margin-top: 12px; font-size: 14px; line-height: 1.35; color: var(--ink2); }
+.chest-note svg, .chest-done svg { flex: none; width: 22px; height: 22px; color: var(--gold-d); }
+.chest-done { padding: 10px 12px; border-radius: 12px; background: var(--gold-l); color: var(--ink); }
+.fb-reto { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; padding: 8px 10px; border-radius: 10px; background: var(--gold-l); color: var(--ink); font-weight: 700; animation: pop .4s ease both; }
+.fb-reto svg { flex: none; width: 18px; height: 18px; color: var(--gold-d); }
+.combo.hot { color: var(--gold-d); }
+.combo.hot svg { filter: drop-shadow(0 0 5px rgba(255, 183, 3, .75)); }
 .vbq { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
 .vbq .sent { font-size: 23px; }
 .cheat { font-size: 14.5px; }
@@ -555,6 +582,7 @@ const IC = {
   verb: svg('<path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L19.500 9"/><path d="M19.500 4.500V9H15"/><path d="M19.500 12a7.500 7.500 0 0 1-13 5.100L4.500 15"/><path d="M4.500 19.500V15H9"/>'),
   book: svg('<path d="M12 6.500C10 5 7.500 4.500 4 4.500v13c3.500 0 6 .5 8 2c2-1.500 4.500-2 8-2v-13c-3.500 0-6 .5-8 2z"/><path d="M12 6.500v13"/>'),
   target: svg('<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><path d="M12 12h.01"/>'),
+  gift: svg('<rect x="3.5" y="8" width="17" height="4.5" rx="1.2"/><path d="M5 12.5V20h14v-7.5M12 8v12M12 8C10.5 4.8 6.8 4.3 6.8 6.6C6.8 8 9.2 8 12 8zM12 8c1.5-3.2 5.2-3.7 5.2-1.4C17.2 8 14.8 8 12 8z"/>'),
   pen: svg('<path d="M4 20l4.200-1L19 8.200a2.100 2.100 0 0 0-3-3L5.200 15.800z"/><path d="M14.500 6.700l2.800 2.800"/>'),
   play: svg('<path d="M8 5.500v13l10.500-6.500z"/>', { fill: 1 }),
   stop: svg('<rect x="6.500" y="6.500" width="11" height="11" rx="2"/>', { fill: 1 }),
@@ -952,8 +980,8 @@ const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york',
 
 /* ---------- state ---------- */
 const LS = 'mk-es-trainer-v1';
-/* hs: stories done, hw: homework done, hwd: homework drafts, vbest: verb sprint record, ritmo: index into PACE or -1 for automatic (the older field pace defaulted to Normal, so it is read only for a faster choice), boostDay: the coach plan already applied */
-const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, ritmo: -1, boostDay: '' });
+/* hs: stories done, hw: homework done, hwd: homework drafts, vbest: verb sprint record, ritmo: index into PACE or -1 for automatic (the older field pace defaulted to Normal, so it is read only for a faster choice), boostDay: the coach plan already applied, ch: chests opened */
+const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, ritmo: -1, boostDay: '', ch: 0 });
 const newImp = () => ({ st: 'idle', files: [], text: '', res: null, err: '', msg: '', open: false });
 /* errs: what you answered when you got something wrong, for the coach; coach: the plan the lesson sync writes from it */
 const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], stories: [], errs: [], errsDirty: false, coach: null, g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, vb: null, st: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
@@ -1315,21 +1343,24 @@ function resolve(res, info) {
   let again = false;
   if (root) {
     if (res !== 'ok') logErr(c, it.type, info && (info.given != null ? info.given : info.pick), res);
-    const g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early' });
+    const wasTough = tough(c.id), g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early' });
     if (res === 'ok' && g.b1 > g.b0) r.ups.push({ id: c.id, b: g.b1 });
     rec(c.cat, res === 'ok'); r.n1++; if (res === 'ok') r.ok1++;
+    if (res === 'ok' && wasTough) { const dd = today(); dd.tg = (dd.tg || 0) + 1; } // for the challenge on your hardest items
   }
   let xp = 0;
-  if (res === 'ok') { r.combo++; r.best = Math.max(r.best, r.combo); xp = (it.kind === 'retry' ? 4 : XPB[it.type] || 8) + (r.combo >= 2 ? Math.min(r.combo - 1, 5) : 0); r.pts++; }
+  if (res === 'ok') { r.combo++; r.best = Math.max(r.best, r.combo); const dd = today(); if (r.combo > (dd.cb || 0)) dd.cb = r.combo; xp = (it.kind === 'retry' ? 4 : XPB[it.type] || 8) + (r.combo >= 2 ? Math.min(r.combo - 1, 5) : 0); r.pts++; }
   else {
     r.combo = 0; if (res === 'near') xp = 3;
     const n = r.tries[c.id] || 0;
     if (n < 2) { r.tries[c.id] = n + 1; again = true; r.q.splice(Math.min(r.q.length, r.i + 4), 0, { c, type: retryType(c), kind: 'retry' }); } else r.pts++;
   }
   if (xp) { addXP(xp); r.xp += xp; }
-  r.fb = Object.assign({ res, xp, again, head: res === 'ok' ? pick(CHEER) : res === 'near' ? 'Casi' : 'Así se dice' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
+  const five = res === 'ok' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
+  r.fb = Object.assign({ res, xp, again, head: res === 'ok' ? (five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
   persist(); render();
-  sfx(res); buzz(res === 'ok' ? 12 : [18, 50, 18]);
+  sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
+  if (five || nr.length) celebrate(false, 45);
   if (S.g.auto && canSpeak() && it.type !== 'genero') speak(sayOf(c));
 }
 function advance() {
@@ -1347,10 +1378,11 @@ function finish() {
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion');
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
+  const nr = retoTick();
   const st = streakLen(); let gotFz = false;
   if (firstToday && st > 0 && st % 7 === 0 && S.g.fz < 2) { S.g.fz++; gotFz = true; }
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
-  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && !isAuto() && S.g.ritmo < 2, focus: r.focus };
+  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && !isAuto() && S.g.ritmo < 2, focus: r.focus, retos: (r.retos || []).concat(nr) };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!S.done.level);
 }
 function leave() {
@@ -1363,22 +1395,22 @@ function leave() {
 
 /* ---------- sound, touch, confetti ---------- */
 let AC = null;
-function sfx(k) {
+function sfx(k, up) {
   if (!S.g.snd) return;
   try {
     const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return;
     AC = AC || new Ctx(); if (AC.state === 'suspended') AC.resume();
-    const t = AC.currentTime, seq = { ok: [[660, 0, .09], [880, .08, .15]], near: [[520, 0, .1], [520, .13, .1]], no: [[233, 0, .15], [185, .12, .2]], tap: [[440, 0, .05]], fin: [[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .28]], lvl: [[392, 0, .12], [523, .1, .12], [659, .2, .12], [784, .3, .12], [1047, .42, .36]] }[k] || [];
-    seq.forEach(s => { const o = AC.createOscillator(), g = AC.createGain(); o.type = k === 'no' ? 'triangle' : 'sine'; o.frequency.value = s[0]; g.gain.setValueAtTime(0.0001, t + s[1]); g.gain.exponentialRampToValueAtTime(k === 'tap' ? .04 : .13, t + s[1] + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + s[1] + s[2]); o.connect(g); g.connect(AC.destination); o.start(t + s[1]); o.stop(t + s[1] + s[2] + .03); });
+    const t = AC.currentTime, seq = { ok: [[660, 0, .09], [880, .08, .15]], near: [[520, 0, .1], [520, .13, .1]], no: [[233, 0, .15], [185, .12, .2]], tap: [[440, 0, .05]], reto: [[784, 0, .1], [988, .09, .1], [1175, .18, .1], [1568, .27, .3]], fin: [[523, 0, .12], [659, .1, .12], [784, .2, .12], [1047, .3, .28]], lvl: [[392, 0, .12], [523, .1, .12], [659, .2, .12], [784, .3, .12], [1047, .42, .36]] }[k] || [];
+    seq.forEach(s => { const o = AC.createOscillator(), g = AC.createGain(); o.type = k === 'no' ? 'triangle' : 'sine'; o.frequency.value = s[0] * Math.pow(2, (up || 0) / 12); g.gain.setValueAtTime(0.0001, t + s[1]); g.gain.exponentialRampToValueAtTime(k === 'tap' ? .04 : .13, t + s[1] + .015); g.gain.exponentialRampToValueAtTime(0.0001, t + s[1] + s[2]); o.connect(g); g.connect(AC.destination); o.start(t + s[1]); o.stop(t + s[1] + s[2] + .03); });
   } catch (e) { /* no audio here */ }
 }
 const buzz = p => { try { if (S.g.snd && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* ignore */ } };
-function celebrate(big) {
+function celebrate(big, n) {
   try {
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cv = $('#fx'), ctx = cv && cv.getContext ? cv.getContext('2d') : null; if (!ctx) return;
     const W = cv.width = window.innerWidth, H = cv.height = window.innerHeight, cols = ['#1F4FE0', '#FFB703', '#f47230', '#00b894', '#ee7fac', '#9887ef'], ps = [];
-    for (let i = 0; i < (big ? 150 : 90); i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .5, y: H * .3, vx: (Math.random() - .5) * 10, vy: -Math.random() * 10 - 3, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pick(cols) });
+    for (let i = 0; i < (n || (big ? 150 : 90)); i++) ps.push({ x: W / 2 + (Math.random() - .5) * W * .5, y: H * .3, vx: (Math.random() - .5) * 10, vy: -Math.random() * 10 - 3, s: 5 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: pick(cols) });
     cv.hidden = false; const t0 = performance.now();
     const tick = now => {
       const t = now - t0; ctx.clearRect(0, 0, W, H);
@@ -1410,6 +1442,64 @@ function speak(text, slow) {
 const DOW = () => (new Date().getDay() + 6) % 7;
 const bonusMode = () => ['habla', 'verbos', 'historias', 'sprint', 'verbos', 'sonidos', 'habla'][DOW()];
 const modeXP = (k, n) => n * (bonusMode() === k ? 2 : 1);
+/* ---------- daily challenges: your session, your weak spot, and the double-XP mode; all three open a chest ---------- */
+const spGoal = () => clamp(Math.round((S.best || 0) * 0.8), 12, 30);
+const catGoal = c => (c === 'art' ? 10 : 5);
+const RETO = {
+  ses: { t: () => 'Termina una sesión', n: () => 1, cur: d => d.ses || 0, ic: 'play', at: () => 'data-act="start"' },
+  cat: { t: c => 'Acierta ' + catGoal(c) + ' de ' + CAT[c].n.toLowerCase(), n: catGoal, cur: (d, c) => ((d.a || {})[c] || [0])[0], ic: 'target', at: c => `data-act="focus" data-v="${c}"` },
+  tough: { t: () => 'Acierta 3 de lo que más te cuesta', n: () => 3, cur: d => d.tg || 0, ic: 'target', at: () => 'data-act="focus" data-v="fallos"' },
+  combo: { t: () => 'Consigue 8 seguidas en una sesión', n: () => 8, cur: d => d.cb || 0, ic: 'fire', at: () => 'data-act="start"' },
+  nuevos: { t: () => 'Estrena 5 azulejos nuevos', n: () => 5, cur: d => (d.nc || 0) + (d.nt || 0) + (d.nv || 0), ic: 'plus', at: () => 'data-act="start"' },
+  verbos: { t: () => 'Sprint de verbos: 10 aciertos', n: () => 10, cur: d => d.vbs || 0, ic: 'verb', at: () => 'data-act="mode" data-b="verbos"' },
+  sprint: { t: () => 'Sprint de género: ' + spGoal() + ' aciertos', n: spGoal, cur: d => d.sp || 0, ic: 'dash', at: () => 'data-act="mode" data-b="sprint"' },
+  historia: { t: () => 'Escucha una historia', n: () => 1, cur: d => ((d.bl || {}).historia ? 1 : 0), ic: 'book', at: () => 'data-act="mode" data-b="historias"' },
+  habla: { t: () => 'Habla un minuto en voz alta', n: () => 1, cur: d => ((d.bl || {}).habla ? 1 : 0), ic: 'mic', at: () => 'data-act="mode" data-b="habla"' },
+  sonidos: { t: () => 'Practica la j y la r', n: () => 1, cur: d => ((d.bl || {}).sonidos ? 1 : 0), ic: 'wave', at: () => 'data-act="mode" data-b="sonidos"' }
+};
+/* chosen once a day and kept: the second alternates between your weak category and your hardest items */
+function retoKeys() {
+  const d = today(), ok = id => { const p = String(id).split(':'); return !!RETO[p[0]] && (p[0] !== 'cat' || !!CAT[p[1]]); };
+  if (Array.isArray(d.rs) && d.rs.length === 3 && d.rs.every(ok)) return d.rs;
+  const bm = bonusMode(), nTough = Object.keys(S.srs).filter(id => (S.srs[id].w || 0) >= 2).length;
+  const two = dayNum() % 2 && nTough >= 3 ? 'tough' : 'cat:' + (focusCats()[0] || 'art');
+  const three = bm === 'historias' ? (storyList().length ? 'historia' : 'nuevos') : RETO[bm] ? bm : 'combo';
+  d.rs = ['ses', two, three]; return d.rs;
+}
+function retos() {
+  const keys = retoKeys(), d = S.days[dayKey()] || {}, bm = bonusMode();
+  return keys.map(id => { const p = id.split(':'), k = p[0], c = p[1], R = RETO[k], n = R.n(c), cur = Math.min(n, Number(R.cur(d, c)) || 0); return { id, k, c, txt: R.t(c), n, cur, done: cur >= n, ic: R.ic, at: R.at(c), x2: k === bm || (k === 'historia' && bm === 'historias') }; });
+}
+/* the challenges finished since the last look, so the app can say so once */
+function retoTick() {
+  const d = today(); if (!Array.isArray(d.rt)) d.rt = [];
+  const nw = retos().filter(x => x.done && d.rt.indexOf(x.id) < 0); nw.forEach(x => d.rt.push(x.id)); return nw;
+}
+function retoRow(x, fresh) {
+  const inner = `<i>${x.done ? IC.check : IC[x.ic]}</i><span class="rt-t">${esc(x.txt)}${x.x2 && !x.done ? '<em>×2 XP</em>' : ''}</span><span class="rt-n">${x.done ? 'Hecho' : x.n > 1 ? x.cur + '/' + x.n : ''}</span>${x.n > 1 && !x.done ? `<span class="rt-bar"><b style="width:${Math.round(100 * x.cur / x.n)}%"></b></span>` : ''}`;
+  return `<li class="${x.done ? 'ok' : ''}${fresh ? ' new' : ''}">${x.done ? `<div class="rt">${inner}</div>` : `<button class="rt" ${x.at}>${inner}</button>`}</li>`;
+}
+function chestHtml(R) {
+  const d = S.days[dayKey()] || {}, k = (S.g.ch || 0) + 1;
+  if (d.chest) return `<p class="chest-done">${IC.gift}<span>Cofre abierto: <b>+${d.chest} XP</b>${d.chf ? ' y un comodín' : ''}. Mañana, tres retos nuevos.</span></p>`;
+  if (R.every(x => x.done)) return `<button class="btn gold chest" data-act="cofre">${IC.gift}Abrir el cofre</button>`;
+  return `<p class="chest-note">${IC.gift}<span>Completa los tres y abre el cofre${k % 5 === 0 ? ': este trae un comodín' : ''}.</span></p>`;
+}
+function retosHtml(fresh) {
+  const R = retos(), k = R.filter(x => x.done).length, nw = new Set((fresh || []).map(x => x.id));
+  return `<div class="retos"><div class="sec-h"><h2>Retos de hoy</h2><span class="rt-c">${k} de ${R.length}</span></div><ul>${R.map(x => retoRow(x, nw.has(x.id))).join('')}</ul>${chestHtml(R)}</div>`;
+}
+/* the chest: 25 to 75 XP, and every fifth one a comodín (or 100 XP more when you already hold two) */
+function openChest() {
+  const d = today(); if (d.chest || !retos().every(x => x.done)) return;
+  const k = (S.g.ch || 0) + 1; let xp = pick([25, 25, 30, 30, 40, 40, 50, 75]), fz = 0;
+  if (k % 5 === 0) { if ((S.g.fz || 0) < 2) { S.g.fz = (S.g.fz || 0) + 1; fz = 1; } else xp += 100; }
+  d.chest = xp; if (fz) d.chf = 1; S.g.ch = k; S.g.t = Date.now(); addXP(xp); persist();
+  sfx('lvl'); buzz([20, 40, 20, 40, 60]); celebrate(true);
+  const y = window.scrollY; render(); window.scrollTo(0, y);
+}
+/* XP this week against the same days of last week */
+function weekXP() { const t = dayNum(); let a = 0, b = 0; for (let i = 0; i <= DOW(); i++) { a += (S.days[dayKey(t - i)] || {}).xp || 0; b += (S.days[dayKey(t - 7 - i)] || {}).xp || 0; } return { a, b }; }
 function topBar() {
   const st = streakLen(), on = activeReal(dayNum());
   return `<span class="brand">${IC.logo}Entrenador</span><span class="pills"><button class="pill fire${on ? '' : ' off'}" data-act="sheet" data-k="racha" aria-label="Racha: ${plural(st, 'día', 'días')}">${IC.fire}${st}</button><span class="pill xp" role="img" aria-label="${S.g.xp} puntos de experiencia">${IC.bolt}${S.g.xp}</span><button class="ib" data-act="sheet" data-k="ajustes" aria-label="Ajustes">${IC.gear}</button></span>`;
@@ -1438,24 +1528,22 @@ function eta() {
   return ['Dos', 'Dos', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho'][n ? clamp(Math.round(s / n / 60), 2, 8) : 3] + ' minutos.';
 }
 function vHoy() {
-  const p = plan(), d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), L = allLessons()[0], now = new Date();
+  const p = plan(), d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
   const nRev = p.rev.length, nNew = p.today, has = nRev + nNew > 0, ses = d.ses || 0, bon = bonusMode();
   const more = Math.max(0, nRev - SES), h1 = !has ? 'Todo al día' : nRev ? plural(Math.min(nRev, SES), 'azulejo por repasar', 'azulejos por repasar') : plural(nNew, 'azulejo nuevo', 'azulejos nuevos');
   const sub = !has ? 'Nada pendiente. Haz una ronda libre o habla un minuto.' : eta() + (more ? ' Quedan ' + more + ' más para otra ronda.' : nRev && nNew ? ' Y ' + plural(nNew, 'nuevo', 'nuevos') + ' de tus clases.' : nRev ? ' Antes de que se apaguen.' : ' Salen de tus últimas clases.');
-  const lc = L ? CARDS.filter(c => cardDate(c) === L.date) : [], wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
+  const wx = weekXP(), wd = wx.b ? Math.round(100 * (wx.a - wx.b) / wx.b) : null, nx = lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
   const ex = (k, ic, t, s) => `<button class="ex${bon === k ? ' bonus' : ''}" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span>${bon === k ? '<em>Hoy vale doble</em>' : ''}</button>`;
   return `<section class="hero">
-<div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>de ${goal} XP</span></div></div>
+<div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${h1}</h1><p class="sub">${sub}</p></div>
 <button class="btn gold" data-act="start" id="go">${ses ? 'Otra ronda' : 'Empezar'}</button></section>
-<section class="card sec">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p></section>
+<section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>Esta semana <b>${wx.a} XP</b></span>${wd == null ? '' : `<span class="${wd >= 0 ? 'up' : ''}">${wd > 0 ? wd + '% más que la pasada' : wd < 0 ? -wd + '% menos que la pasada' : 'Igual que la pasada'}</span>`}</p>${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
 ${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
-<section class="card sec"><div class="sec-h"><h2>Tu mosaico</h2><a class="link" href="#mosaico">Verlo entero</a></div>${miniWall()}<p class="hint"><b>${n[3]}</b> de ${CARDS.length} dominados. Cada azulejo es una corrección o una palabra de tus clases.</p></section>
 <section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('refuerzo', IC.target, 'Refuerzo', wk ? esc(CAT[wk.cat].s) + (wk.pct != null ? ' · ' + wk.pct + '%' : '') : 'Tus fallos')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}</section>
-<section class="card lvl"><div class="lvl-h"><b>Nivel ${lv.n} · ${esc(lv.name)}</b><span>${S.g.xp - lv.lo} de ${lv.hi - lv.lo} XP</span></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div></section>
-${L ? `<section class="card sec"><div class="sec-h"><h2>Última clase</h2><a class="link" href="#clases">Ver clases</a></div><p><b>${esc(dLabel(L.date))}</b> · ${esc(L.title || 'Clase')}</p>${lc.length ? `<p class="hint">${plural(lc.length, 'azulejo', 'azulejos')} de esta clase, ${lc.filter(c => !S.srs[c.id]).length} sin estrenar.</p>` : ''}</section>` : ''}`;
+<section class="card sec"><div class="sec-h"><h2>Nivel ${lv.n} · ${esc(lv.name)}</h2><a class="link" href="#mosaico">Tu mosaico</a></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div><p class="hint">${lv.hi - S.g.xp} XP para ${esc(nx)}. <b>${n[3]}</b> de ${CARDS.length} azulejos dominados.</p>${miniWall()}</section>`;
 }
 
 /* the coach's plan: what to lean on this week, how it is going, and what to ask Olga */
@@ -1508,13 +1596,13 @@ function fbPanel(it, fb) {
   const sub = c.t === 'gap' ? c.en : c.q;
   const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? markedFull(c) : esc(c.a);
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
 }
 function vSesion() {
   const r = S.run; if (!r) return vHoy();
   const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, fb = r.fb, done = r.st === 'fb', parts = c.t === 'gap' ? c.s.split('___') : ['', ''];
-  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
+  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}${r.combo >= 5 ? ' hot' : ''}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
   const hard = ((S.srs[c.id] || {}).w || 0) >= 3;
   const tag = it.kind === 'retry' ? 'Otra vez' : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
   const qh = `<div class="q-h"><h2>${esc(ASK[t])}</h2><span class="chip cat-${c.cat}">${esc(tag)}</span></div>`;
@@ -1552,7 +1640,7 @@ function vFin() {
     const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
     const miss = d.miss && d.miss.length ? (d.kind === 'verbos' ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">Vuelven mañana en tu sesión, para escribirlas.</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
-    return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+    return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1);
   return `<section class="fin"><p class="eyebrow">${d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
@@ -1563,7 +1651,8 @@ ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu
 ${d.capHit ? `<p class="note">Hoy ya estrenaste todos los azulejos nuevos de tu ritmo. Quedan ${d.fresh} sin estrenar: <button class="link" data-act="sheet" data-k="ajustes">sube el ritmo</button> si quieres más cada día.</p>` : ''}
 ${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div><p class="hint">Mañana: ${plural(d.tomorrow, 'azulejo', 'azulejos')} por repasar.${d.fresh > 0 ? ' Quedan ' + plural(d.fresh, 'nuevo', 'nuevos') + ' de tus clases.' : ''}</p></div>` : ''}
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
-<div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${xpT} de ${S.g.goal} XP</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
+<div class="card sec">${retosHtml(d.retos)}</div>
+<div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
 <div class="row">${pct >= 1 ? '<button class="btn ghost" data-act="start">Otra ronda</button><button class="btn" data-act="home" id="go">Listo</button>' : '<button class="btn ghost" data-act="home">Listo</button><button class="btn gold" data-act="start" id="go">Otra ronda</button>'}</div></section>`;
 }
 function countUp() {
@@ -2108,7 +2197,7 @@ function render() {
   if (S.view === 'mosaico') wireViz();
   if (S.view === 'fin') countUp();
 }
-function setView(v) { if (v !== 'fin') { const cv = $('#fx'); if (cv) cv.hidden = true; } S.view = v; S.sheet = null; render(); window.scrollTo(0, 0); }
+function setView(v) { if (v !== 'fin') { const cv = $('#fx'); if (cv) cv.hidden = true; } else if (S.done && !S.done.rk) { S.done.rk = 1; S.done.retos = (S.done.retos || []).concat(retoTick()); } S.view = v; S.sheet = null; render(); window.scrollTo(0, 0); }
 function soft() {
   if (S.sheet) return;
   const it = $('#imp-text'), fr = $('#f-right'), fc = $('#f-cue');
@@ -2164,7 +2253,7 @@ function mergeGame(r) {
   g.xp = Math.max(g.xp || 0, Number(r.xp) || 0);
   const un = new Set(g.un); (Array.isArray(r.un) ? r.un : []).forEach(x => { if (typeof x === 'string') un.add(x); }); g.un = EXPR.map(x => x.id).filter(id => un.has(id));
   if (r.fzd && typeof r.fzd === 'object') for (const k in r.fzd) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) g.fzd[k] = 1; }
-  g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0);
+  g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0); g.ch = Math.max(g.ch || 0, Number(r.ch) || 0);
   if (typeof r.boostDay === 'string' && r.boostDay > (g.boostDay || '')) g.boostDay = r.boostDay;
   ['hs', 'hw', 'hwd'].forEach(k => { if (!g[k] || typeof g[k] !== 'object') g[k] = {}; });
   if (r.hs && typeof r.hs === 'object') for (const k in r.hs) { const a = r.hs[k], b = g.hs[k]; if (a && typeof a === 'object' && (!b || (a.sc || 0) > (b.sc || 0))) g.hs[k] = a; }
@@ -2285,6 +2374,7 @@ const act = {
   dsay(b) { const r = S.run; if (r && r.q[r.i]) speak(sayOf(r.q[r.i].c), !!b.dataset.slow); },
   hint() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const el = $('#ans'), v = el ? el.value : ''; r.ui.hint = true; render(); const e2 = $('#ans'); if (e2 && v) e2.value = v; },
   focus(b) { const v = b.dataset.v; if (v !== 'fallos' && !CAT[v]) return; S.sheet = null; startSession(v); },
+  cofre() { openChest(); },
   pace(b) { const v = Number(b.dataset.v); if (!(v >= -1 && v < PACE.length)) return; S.g.ritmo = v; S.g.t = Date.now(); persist(); renderSheet(); if (!S.run) { const y = window.scrollY; render(); window.scrollTo(0, y); } },
   vbf(b) { const vb = S.vb; if (!vb || vb.st !== 'ready' || !VFOCUS[b.dataset.v]) return; vb.focus = b.dataset.v; render(); },
   vbgo() {
@@ -2392,7 +2482,7 @@ function boot() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost };
+  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP };
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
