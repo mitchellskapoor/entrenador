@@ -448,6 +448,9 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 .fb-reto svg { flex: none; width: 18px; height: 18px; color: var(--gold-d); }
 .combo.hot { color: var(--gold-d); }
 .combo.hot svg { filter: drop-shadow(0 0 5px rgba(255, 183, 3, .75)); }
+.seg3.four { grid-template-columns: repeat(2, 1fr); }
+.goal-up { padding: 8px 10px; border-radius: 12px; background: var(--gold-l); color: var(--ink); }
+.goal-up .link { font-weight: 800; }
 .vbq { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
 .vbq .sent { font-size: 23px; }
 .cheat { font-size: 14.5px; }
@@ -969,7 +972,7 @@ const capsMul = p => ({ c: Math.round(CAPS.c * p), t: Math.round(CAPS.t * p), v:
 const capsFor = i => capsMul(PACE[i] || 1);
 const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, dictado: 16, traducir: 22 };
 const LEVELS = ['Turista', 'Viajero', 'Estudiante', 'Residente', 'Vecino', 'Parroquiano', 'Tertuliano', 'Castizo', 'Casi nativo', 'Bilingüe', 'Catedrático', 'Académico'];
-const LVXP = [0, 100, 400, 900, 1600, 2600, 4000, 6000, 8500, 12000, 16000, 21000], GOALS = [100, 200, 400];
+const LVXP = [0, 100, 400, 900, 1600, 2600, 4000, 6000, 8500, 12000, 16000, 21000], GOALS = [100, 200, 400, 800];
 const need = n => (n < LVXP.length ? LVXP[n] : LVXP[LVXP.length - 1] + (n - LVXP.length + 1) * 6000);
 const levelOf = xp => { let n = 1; while (xp >= need(n)) n++; return { n, name: LEVELS[Math.min(n, LEVELS.length) - 1], lo: need(n - 1), hi: need(n) }; };
 const KIND = { elegir: 'Elige', genero: '¿El o la?', vchoose: 'Elige', vflip: 'Recuerda', ordenar: 'Ordena', vbuild: 'Ordena', escribir: 'Escribe', vtype: 'Escribe', caza: 'Caza el error', dictado: 'Dictado', traducir: 'Traduce' };
@@ -986,7 +989,9 @@ const newImp = () => ({ st: 'idle', files: [], text: '', res: null, err: '', msg
 /* errs: what you answered when you got something wrong, for the coach; coach: the plan the lesson sync writes from it */
 const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], stories: [], errs: [], errsDirty: false, coach: null, g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, vb: null, st: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
 const isAuto = () => !(S.g.ritmo >= 0 && S.g.ritmo < PACE.length);
-const capsNow = () => (isAuto() ? capsMul(autoPace().m) : capsFor(S.g.ritmo));
+/* from the second round of the day, each round adds 4 new tiles (up to 12) while first answers stay at 75% or better and reviews are not piling up */
+function roundBonus() { const d = S.days[dayKey()] || {}, ses = d.ses || 0; return ses >= 2 && (d.sn || 0) >= 10 && d.s1 / d.sn >= 0.75 && dueOn(dayNum() + 1) <= 60 ? Math.min(3, ses - 1) : 0; }
+const capsNow = () => { const c = isAuto() ? capsMul(autoPace().m) : capsFor(S.g.ritmo), k = roundBonus(); return k ? { c: c.c + 2 * k, t: c.t + k, v: c.v + k, vb: c.vb + k } : c; };
 let CARDS = [], IDX = {}, CARDSET = new Set(), db = null, esVoice = null, lastSync = 0, syncing = false;
 
 function validCard(c) {
@@ -1056,7 +1061,7 @@ function persist() {
 /* a wrong or nearly-right answer, kept so the lesson sync can see your patterns and write practice for them */
 function logErr(c, ty, given, res) {
   if (!c || !c.id) return;
-  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
+  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(['dictado', 'traducir', 'ordenar', 'vbuild'].indexOf(ty) >= 0 ? full(c) : c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
   if (c.vb || c.id.indexOf('g:') === 0) e.s = full(c).slice(0, 180); // these sentences are built on the fly, so keep the one he saw
   S.errs.push(e); if (S.errs.length > 360) S.errs = S.errs.slice(-300); S.errsDirty = true;
 }
@@ -1332,7 +1337,7 @@ function prepItem() {
 function startSession(focus) {
   leave(); const q = focus ? buildFocus(focus) : buildSession();
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
-  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null };
+  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0 };
   sfx('tap'); prepItem(); setView('sesion');
 }
 function resolve(res, info) {
@@ -1374,16 +1379,18 @@ function unlockNext() {
   S.g.un.push(x.id); d.un = (d.un || 0) + 1; S.g.t = Date.now(); rebuild(); return x;
 }
 function finish() {
+  const rb0 = roundBonus();
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1;
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion');
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
-  const nr = retoTick();
+  const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
+  const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0, more = 4 * Math.max(0, roundBonus() - rb0);
   const st = streakLen(); let gotFz = false;
   if (firstToday && st > 0 && st % 7 === 0 && S.g.fz < 2) { S.g.fz++; gotFz = true; }
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
-  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && !isAuto() && S.g.ritmo < 2, focus: r.focus, retos: (r.retos || []).concat(nr) };
-  S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!S.done.level);
+  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && !isAuto() && S.g.ritmo < 2, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun, more };
+  S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
   if (S.sp && S.sp.iv) clearInterval(S.sp.iv);
@@ -1442,6 +1449,12 @@ function speak(text, slow) {
 const DOW = () => (new Date().getDay() + 6) % 7;
 const bonusMode = () => ['habla', 'verbos', 'historias', 'sprint', 'verbos', 'sonidos', 'habla'][DOW()];
 const modeXP = (k, n) => n * (bonusMode() === k ? 2 : 1);
+/* when your last two days passed a bigger goal with room to spare, offer it */
+function goalUp() {
+  const t = dayNum(), xs = []; for (let k = 1; k <= 7 && xs.length < 2; k++) { const d = S.days[dayKey(t - k)]; if (d && d.xp) xs.push(d.xp); }
+  if (xs.length < 2) return null; const lo = Math.min(xs[0], xs[1]), up = GOALS.filter(g => g > S.g.goal && g * 1.2 <= lo);
+  return up.length ? { g: up[up.length - 1], lo } : null;
+}
 /* ---------- daily challenges: your session, your weak spot, and the double-XP mode; all three open a chest ---------- */
 const spGoal = () => clamp(Math.round((S.best || 0) * 0.8), 12, 30);
 const catGoal = c => (c === 'art' ? 10 : 5);
@@ -1532,13 +1545,13 @@ function vHoy() {
   const nRev = p.rev.length, nNew = p.today, has = nRev + nNew > 0, ses = d.ses || 0, bon = bonusMode();
   const more = Math.max(0, nRev - SES), h1 = !has ? 'Todo al día' : nRev ? plural(Math.min(nRev, SES), 'azulejo por repasar', 'azulejos por repasar') : plural(nNew, 'azulejo nuevo', 'azulejos nuevos');
   const sub = !has ? 'Nada pendiente. Haz una ronda libre o habla un minuto.' : eta() + (more ? ' Quedan ' + more + ' más para otra ronda.' : nRev && nNew ? ' Y ' + plural(nNew, 'nuevo', 'nuevos') + ' de tus clases.' : nRev ? ' Antes de que se apaguen.' : ' Salen de tus últimas clases.');
-  const wx = weekXP(), wd = wx.b ? Math.round(100 * (wx.a - wx.b) / wx.b) : null, nx = lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
+  const gu = goalUp(), wx = weekXP(), wd = wx.b ? Math.round(100 * (wx.a - wx.b) / wx.b) : null, nx = lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
   const ex = (k, ic, t, s) => `<button class="ex${bon === k ? ' bonus' : ''}" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span>${bon === k ? '<em>Hoy vale doble</em>' : ''}</button>`;
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${h1}</h1><p class="sub">${sub}</p></div>
 <button class="btn gold" data-act="start" id="go">${ses ? 'Otra ronda' : 'Empezar'}</button></section>
-<section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>Esta semana <b>${wx.a} XP</b></span>${wd == null ? '' : `<span class="${wd >= 0 ? 'up' : ''}">${wd > 0 ? wd + '% más que la pasada' : wd < 0 ? -wd + '% menos que la pasada' : 'Igual que la pasada'}</span>`}</p>${retosHtml()}</section>
+<section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>Esta semana <b>${wx.a} XP</b></span>${wd == null ? '' : `<span class="${wd >= 0 ? 'up' : ''}">${wd > 0 ? wd + '% más que la pasada' : wd < 0 ? -wd + '% menos que la pasada' : 'Igual que la pasada'}</span>`}</p>${gu ? `<p class="meta-row goal-up"><span>Tus dos últimos días pasaron de ${gu.lo} XP.</span><button class="link" data-act="goal" data-v="${gu.g}">Meta: ${gu.g} XP</button></p>` : ''}${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
 ${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
@@ -1645,7 +1658,7 @@ function vFin() {
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1);
   return `<section class="fin"><p class="eyebrow">${d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
-${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}
+${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}${d.more ? `<p class="note">Ronda extra: ${d.more} azulejos nuevos más para hoy.</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
 ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
 ${d.capHit ? `<p class="note">Hoy ya estrenaste todos los azulejos nuevos de tu ritmo. Quedan ${d.fresh} sin estrenar: <button class="link" data-act="sheet" data-k="ajustes">sube el ritmo</button> si quieres más cada día.</p>` : ''}
@@ -1747,11 +1760,11 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   }
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
-    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + `<p class="lab">Meta diaria</p><div class="seg3">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
+    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
       + (() => {
-        const ap = autoPace(), ac = capsMul(ap.m), opt = (v, b, sub) => `<button data-act="pace" data-v="${v}" aria-pressed="${(isAuto() ? -1 : S.g.ritmo) === v ? 'true' : 'false'}">${b}<span>${sub}</span></button>`;
-        return `<p class="lab">Azulejos nuevos al día</p><div class="seg4">${opt(-1, 'Automático', 'hoy ' + (ac.c + ac.t + ac.v))}${[['Normal', 0], ['Rápido', 1], ['Máximo', 2]].map(x => { const c = capsFor(x[1]); return opt(x[1], x[0], (c.c + c.t + c.v) + ' al día'); }).join('')}</div>`
-          + `<p class="hint">${isAuto() ? 'Automático: ritmo ' + esc(ap.label.toLowerCase()) + '. ' + esc(ap.why) + ' ' : ''}Te quedan ${plural(plan().fresh, 'azulejo', 'azulejos')} sin estrenar. Más nuevos al día significa más repasos los días siguientes.</p>`;
+        const ap = autoPace(), ac = capsMul(ap.m), rk = roundBonus(), opt = (v, b, sub) => `<button data-act="pace" data-v="${v}" aria-pressed="${(isAuto() ? -1 : S.g.ritmo) === v ? 'true' : 'false'}">${b}<span>${sub}</span></button>`;
+        return `<p class="lab">Azulejos nuevos al día</p><div class="seg4">${opt(-1, 'Automático', 'hoy ' + (ac.c + ac.t + ac.v + 4 * rk))}${[['Normal', 0], ['Rápido', 1], ['Máximo', 2]].map(x => { const c = capsFor(x[1]); return opt(x[1], x[0], (c.c + c.t + c.v) + ' al día'); }).join('')}</div>`
+          + `<p class="hint">${isAuto() ? 'Automático: ritmo ' + esc(ap.label.toLowerCase()) + '. ' + esc(ap.why) + ' ' : ''}Te quedan ${plural(plan().fresh, 'azulejo', 'azulejos')} sin estrenar. Más nuevos al día significa más repasos los días siguientes. Desde la segunda ronda del día, cada ronda suma 4 nuevos más (hasta 12) si aciertas a la primera al menos el 75%.</p>`;
       })();
   }
   return '';
@@ -2482,7 +2495,7 @@ function boot() {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP };
+  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp };
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
