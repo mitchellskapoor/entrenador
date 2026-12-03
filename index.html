@@ -1624,7 +1624,7 @@ const poolHtml = (ui, done) => ui.pool.map(t => `<button class="tk${ui.placed.in
 const leaks = c => !!c.q && norm(c.q).split(' ').indexOf(norm(alts(c.a)[0] || '')) >= 0;
 function fbPanel(it, fb) {
   const c = it.c, res = fb.res;
-  const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : '';
+  const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : fb.note === 'orden' ? '<p class="fb-you">Las palabras son las correctas. Este es el orden más habitual.</p>' : '';
   const you = res !== 'ok' && fb.given ? `<p class="fb-you">Tú: <s lang="es">${esc(fb.given)}</s></p>` : '';
   const nil = c.t === 'gap' && c.a === '—' ? '<p class="fb-you">Ahí no va nada.</p>' : '';
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
@@ -2259,7 +2259,10 @@ function doCheck() {
   const r = S.run; if (!r || r.st !== 'ask') return; const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, el = $('#ans'), val = el ? el.value.trim() : '';
   if (t === 'ordenar' || t === 'vbuild') {
     if (!ui.placed.length) return; const got = ui.placed.map(id => ui.pool.find(x => x.id === id).w).join(' ');
-    return resolve(exact(got) === exact(ui.target.join(' ')) ? 'ok' : 'no', { given: got });
+    if (exact(got) === exact(ui.target.join(' '))) return resolve('ok', { given: got });
+    // the right words in another order: Spanish word order is flexible, so this is a near miss, not a mistake
+    const bag = x => exact(x).split(' ').sort().join(' '), same = bag(got) === bag(ui.target.join(' '));
+    return resolve(same ? 'near' : 'no', same ? { given: got, note: 'orden' } : { given: got });
   }
   if (!val) { if (el) el.focus(); return; }
   if (el) el.blur();

@@ -1,6 +1,6 @@
 /* Service worker: keeps the app shell on the phone so it opens with no signal.
    Bump VERSION whenever a shipped file changes; the next open picks up the new files. */
-const VERSION = 'v8';
+const VERSION = 'v9';
 const CACHE = 'mk-es-' + VERSION;
 const SHELL = ['./', 'index.html', 'config.js', 'platform.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 
