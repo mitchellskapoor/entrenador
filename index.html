@@ -264,6 +264,14 @@ textarea.inp { resize: vertical; font-size: 18px; font-weight: 500; }
 .flip { display: flex; flex-direction: column; gap: 12px; padding: 18px 16px; border-radius: 18px; background: var(--card); box-shadow: var(--shadow); }
 .flip .front { font: 600 22px/1.3 var(--f-b); }
 .flip .back { padding-top: 12px; border-top: 2px solid var(--line); font: 700 24px/1.3 var(--f-b); animation: rise .2s ease both; }
+/* Dilo: the sentence with its key word marked, a button to hear it again, three ratings side by side */
+.flip.dilo { flex-direction: row; align-items: flex-start; }
+.flip.dilo .back { flex: 1; min-width: 0; padding-top: 0; border-top: 0; overflow-wrap: anywhere; }
+.flip.dilo .back mark { background: var(--gold-l); color: inherit; padding: 0 .16em; border-radius: 6px; box-shadow: inset 0 -3px 0 var(--gold); }
+.flip.dilo .btn.ghost { flex: 0 0 auto; width: 52px; min-height: 48px; padding: 0; }
+.row.rate { flex-wrap: nowrap; }
+.row.rate > .btn { flex: 1 1 0; min-width: 0; padding: 12px 6px; font-size: 16px; line-height: 1.15; text-align: center; }
+.row.rate > .btn.nr:active { box-shadow: 0 1px 0 var(--near-t); }
 
 /* feedback panel */
 .fb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; max-height: 78%; overflow: auto; padding: 16px max(16px, env(safe-area-inset-left, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-right, 0px)); border-radius: 22px 22px 0 0; background: var(--card); box-shadow: 0 -10px 30px rgba(14, 26, 58, .16); animation: rise .22s cubic-bezier(.2, .8, .2, 1) both; }
@@ -950,6 +958,50 @@ function verbItem(id) {
   [V.pres, V.subj, V.indef, V.fut].forEach(L => L.forEach(x => { if (o.length < 3 && o.indexOf(x) < 0) o.push(x); }));
   return Object.assign(base, { s, a, o, why: vTip(inf, V, tn, lead), vh: inf, tab: tn === 'part' ? AUX.map(x => x + ' ' + V.part) : V[tn].slice(), pi: p });
 }
+/* every form in the verb tables by its loose spelling, so a wrong answer can be named: {inf, tn, p, form, ex}, ex when the accents match too.
+   tn is a tense key, 'part', or 'inf' for the infinitive; p is the person 0 to 5, or -1 when there is none (participle, infinitive, hay) */
+const TEN = { pres: 'present', subj: 'present subjunctive', indef: 'preterite', fut: 'future', part: 'past participle', inf: 'infinitive' };
+let FIDX = null;
+function formsOf(val) {
+  const n = norm(val == null ? '' : val), x = exact(val == null ? '' : val); if (!n || n.indexOf(' ') >= 0) return [];
+  if (!FIDX) {
+    FIDX = new Map(); const add = (form, inf, tn, p) => { const k = norm(form), L = FIDX.get(k) || []; L.push({ inf, tn, p, form }); FIDX.set(k, L); };
+    Object.keys(VERB).forEach(inf => { const V = VERB[inf]; add(inf, inf, 'inf', -1); ['pres', 'subj', 'indef', 'fut'].forEach(tn => V[tn].forEach((f, p) => add(f, inf, tn, p))); add(V.part, inf, 'part', -1); });
+    add('haber', 'haber', 'inf', -1); Object.keys(HAB).forEach(tn => add(HAB[tn].a, 'haber', tn, -1));
+  }
+  return (FIDX.get(n) || []).map(f => Object.assign({ ex: exact(f.form) === x }, f));
+}
+/* one English line that says what a wrong verb form is and what was wanted; '' when it cannot tell */
+function errName(c, val) {
+  if (!c || c.t !== 'gap' || val == null || !(c.vb || c.cat === 'subj' || c.cat === 'past')) return '';
+  val = String(val).trim(); if (!norm(val)) return '';
+  const T = c.a, own = formsOf(T), tg = c.vb ? { inf: c.inf, tn: c.tn, p: c.inf === 'haber' || c.tn === 'part' ? -1 : c.pi } : own.find(f => f.ex) || own[0];
+  if (!tg) return '';
+  let L = formsOf(val);
+  if (!L.length) return c.vb ? '«' + val + '» is not a form of ' + c.inf + '.' : '';
+  if (L.some(f => f.ex)) L = L.filter(f => f.ex);
+  const sc = f => (f.inf === tg.inf ? 4 : 0) + (f.tn === tg.tn ? 2 : 0) + (f.p === tg.p ? 1 : 0);
+  const say = f => {
+    const is = what => (f.ex ? '«' + val + '» is ' + what : '«' + val + '» looks like «' + f.form + '», ' + what) + '.';
+    if (f.tn === 'inf' && tg.tn !== 'inf') return is('the infinitive') + ' Here the verb must be conjugated: «' + T + '».';
+    if (f.inf !== tg.inf) return is('from ' + f.inf) + ' Here the verb is ' + tg.inf + ': «' + T + '».';
+    if (f.tn !== tg.tn) return is('the ' + TEN[f.tn] + ' of ' + f.inf) + ' Here you need the ' + TEN[tg.tn] + ': «' + T + '».';
+    if (f.p !== tg.p && f.p >= 0 && tg.p >= 0) return is('the ' + PERS[f.p] + ' form') + ' Here the subject is ' + PERS[tg.p] + ': «' + T + '».';
+    return '';
+  };
+  const best = Math.max.apply(null, L.map(sc)), top = L.filter(f => sc(f) === best).map(say);
+  return top.every(m => m === top[0]) ? top[0] : ''; // two readings that say different things: say nothing
+}
+/* the gender line of a noun: the ending rule it follows or breaks, or the group to learn it with (always the same group) */
+const GEND = [['ción', 1], ['sión', 1], ['dad', 1], ['tad', 1], ['tud', 1], ['umbre', 1], ['aje', 0], ['or', 0], ['a', 1], ['o', 0]];
+function genderWhy(w, fem) {
+  const head = w.split(' ')[0], own = fem ? FEM : MASC, art = fem ? 'la ' : 'el ', g = fem ? 'feminine' : 'masculine';
+  const like = (end, n) => own.filter(x => x !== w && x.split(' ')[0].slice(-end.length) === end).slice(0, n).map(x => art + x).join(', ');
+  const R = GEND.find(x => head.length > x[0].length && head.slice(-x[0].length) === x[0]);
+  if (!R) { const L = like(head.slice(-1), 3); return 'No rule for this ending: learn the group.' + (L ? ' Also ' + g + ': ' + L + '.' : ''); }
+  if (!!R[1] === fem) return 'Ends in -' + R[0] + ': ' + g + ', as usual.';
+  const L = like(R[0], 2); return 'Exception: ends in -' + R[0] + ' but is ' + g + '.' + (L ? ' Like: ' + L + '.' : '');
+}
 /* the order new verb items enter your sessions: the verbs from your lessons first */
 const VCUR = (() => {
   const first = ('servir:subj salir:subj hacer:subj haber:subj venir:subj dar:subj tener:subj ir:subj ser:subj estar:subj hacer:indef escribir:part perder:subj conocer:subj dormir:subj poder:subj saber:subj decir:subj ver:part hacer:part '
@@ -970,13 +1022,13 @@ const CAPS = { c: 6, t: 4, v: 6 }, SES = 14;
 const PACE = [1, 1.5, 2];
 const capsMul = p => ({ c: Math.round(CAPS.c * p), t: Math.round(CAPS.t * p), v: Math.round(CAPS.v * p), vb: Math.round(4 * p) });
 const capsFor = i => capsMul(PACE[i] || 1);
-const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, dictado: 16, traducir: 22 };
+const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, dictado: 16, decir: 16, traducir: 22 };
 const LEVELS = ['Turista', 'Viajero', 'Estudiante', 'Residente', 'Vecino', 'Parroquiano', 'Tertuliano', 'Castizo', 'Casi nativo', 'Bilingüe', 'Catedrático', 'Académico'];
 const LVXP = [0, 100, 400, 900, 1600, 2600, 4000, 6000, 8500, 12000, 16000, 21000], GOALS = [100, 200, 400, 800];
 const need = n => (n < LVXP.length ? LVXP[n] : LVXP[LVXP.length - 1] + (n - LVXP.length + 1) * 6000);
 const levelOf = xp => { let n = 1; while (xp >= need(n)) n++; return { n, name: LEVELS[Math.min(n, LEVELS.length) - 1], lo: need(n - 1), hi: need(n) }; };
-const KIND = { elegir: 'Elige', genero: '¿El o la?', vchoose: 'Elige', vflip: 'Recuerda', ordenar: 'Ordena', vbuild: 'Ordena', escribir: 'Escribe', vtype: 'Escribe', caza: 'Caza el error', dictado: 'Dictado', traducir: 'Traduce' };
-const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Cómo se dice?', vflip: 'Dilo en voz alta y comprueba', ordenar: 'Di esto en español', vbuild: 'Di esto en español', escribir: 'Escribe lo que falta', vtype: 'Escribe en español', caza: 'Una palabra falla. Tócala.', dictado: 'Escucha y escribe', traducir: 'Escribe la frase en español' };
+const KIND = { elegir: 'Elige', genero: '¿El o la?', vchoose: 'Elige', vflip: 'Recuerda', ordenar: 'Ordena', vbuild: 'Ordena', escribir: 'Escribe', vtype: 'Escribe', caza: 'Caza el error', dictado: 'Dictado', decir: 'Dilo', traducir: 'Traduce' };
+const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Cómo se dice?', vflip: 'Dilo en voz alta y comprueba', ordenar: 'Di esto en español', vbuild: 'Di esto en español', escribir: 'Escribe lo que falta', vtype: 'Escribe en español', caza: 'Una palabra falla. Tócala.', dictado: 'Escucha y escribe', decir: 'Dilo en español', traducir: 'Escribe la frase en español' };
 const CHEER = ['¡Bien!', '¡Eso es!', '¡Perfecto!', '¡Correcto!', '¡Muy bien!', '¡Genial!'];
 const TABS = ['hoy', 'mosaico', 'clases', 'frases'];
 const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york', 'georgia', 'acción', 'gracias', 'maría', 'mitchell', 'ramón']);
@@ -1015,7 +1067,7 @@ function rebuild() {
 }
 function item(id) {
   if (id.indexOf('v:') === 0) return verbItem(id);
-  if (id.indexOf('g:') === 0) { const w = id.slice(2); if (ALLN.indexOf(w) < 0) return null; const a = FEMSET.has(w) ? 'la' : 'el'; return { id, t: 'gap', cat: 'art', s: '___ ' + w, o: ['el', 'la'], a, why: 'Learn it with its article: ' + a + ' ' + w + '.', src: 'Sprint' }; }
+  if (id.indexOf('g:') === 0) { const w = id.slice(2); if (ALLN.indexOf(w) < 0) return null; const a = FEMSET.has(w) ? 'la' : 'el'; return { id, t: 'gap', cat: 'art', s: '___ ' + w, o: ['el', 'la'], a, why: genderWhy(w, a === 'la'), src: 'Sprint' }; }
   return IDX[id] || null;
 }
 function cardDate(c) {
@@ -1061,7 +1113,7 @@ function persist() {
 /* a wrong or nearly-right answer, kept so the lesson sync can see your patterns and write practice for them */
 function logErr(c, ty, given, res) {
   if (!c || !c.id) return;
-  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(['dictado', 'traducir', 'ordenar', 'vbuild'].indexOf(ty) >= 0 ? full(c) : c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
+  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(['dictado', 'decir', 'traducir', 'ordenar', 'vbuild'].indexOf(ty) >= 0 ? full(c) : c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
   if (c.vb || c.id.indexOf('g:') === 0) e.s = full(c).slice(0, 180); // these sentences are built on the fly, so keep the one he saw
   S.errs.push(e); if (S.errs.length > 360) S.errs = S.errs.slice(-300); S.errsDirty = true;
 }
@@ -1121,7 +1173,7 @@ function putLocal(list, x) { const i = list.findIndex(y => y && y.id === x.id); 
 /* ---------- memory ---------- */
 function grade(id, res, o) {
   const t = dayNum(), had = S.srs[id], e = had || { b: 0, s: 0, w: 0 }, first = !had, b0 = e.b || 0; o = o || {}; e.s = (e.s || 0) + 1;
-  if (res === 'ok') { if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w ? 1 : 2), 6); e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b]; }
+  if (res === 'ok') { if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w || o.one ? 1 : 2), 6); e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b]; }
   else { if (res === 'near') e.b = Math.max(b0, 1); else { e.w = (e.w || 0) + 1; e.b = Math.max(1, b0 - 2); } e.d = t + 1; }
   e.l = Date.now(); S.srs[id] = e; return { b0, b1: e.b };
 }
@@ -1200,10 +1252,10 @@ function typeFor(c, b) {
     // verbs: pick the form first, then type it from the cue alone
     if (c.vb) return b <= 0 ? 'elegir' : 'escribir';
     const aw = c.a === '—' ? 0 : words(c.a).length, n = words(full(c)).length, canType = aw >= 1 && aw <= 3, canBuild = !!c.en && n >= 3, canHunt = !!wrongOpt(c), canSay = !!c.en && n >= 3 && n <= 9, canDict = canSpeak() && n >= 4 && n <= 14;
-    // dictation takes every other turn at level 2 and every turn at level 4
-    const want = b <= 0 ? 'elegir' : b === 1 ? 'ordenar' : b === 2 ? ((hashId(c.id) + dayNum()) % 2 ? 'dictado' : 'escribir') : b === 3 ? 'caza' : b === 4 ? 'dictado' : 'traducir';
-    const order = { elegir: ['elegir'], ordenar: ['ordenar', 'escribir', 'caza'], escribir: ['escribir', 'caza', 'ordenar'], caza: ['caza', 'escribir', 'ordenar'], dictado: ['dictado', 'escribir', 'caza', 'ordenar'], traducir: ['traducir', 'caza', 'escribir', 'ordenar'] }[want];
-    const can = { elegir: true, ordenar: canBuild, escribir: canType, caza: canHunt, dictado: canDict, traducir: canSay };
+    // saying the sentence aloud takes every other turn at level 2 and every turn at level 4 (dictation is no longer scheduled)
+    const want = b <= 0 ? 'elegir' : b === 1 ? 'ordenar' : b === 2 ? ((hashId(c.id) + dayNum()) % 2 ? 'decir' : 'escribir') : b === 3 ? 'caza' : b === 4 ? 'decir' : 'traducir';
+    const order = { elegir: ['elegir'], ordenar: ['ordenar', 'escribir', 'caza'], escribir: ['escribir', 'caza', 'ordenar'], caza: ['caza', 'escribir', 'ordenar'], dictado: ['dictado', 'escribir', 'caza', 'ordenar'], decir: ['decir', 'escribir', 'caza', 'ordenar'], traducir: ['traducir', 'caza', 'escribir', 'ordenar'] }[want];
+    const can = { elegir: true, ordenar: canBuild, escribir: canType, caza: canHunt, dictado: canDict, decir: canDecir(c), traducir: canSay };
     return order.find(t => can[t]) || 'elegir';
   }
   const n = words(alts(c.a)[0] || c.a).length;
@@ -1215,12 +1267,21 @@ function typeFor(c, b) {
   }
   return b >= 1 && n >= 2 && n <= 9 ? 'vbuild' : 'vflip';
 }
+/* Dilo: a gap card with an English line and a sentence of 3 to 9 words can be said aloud from its meaning */
+const canDecir = c => !!c && c.t === 'gap' && !c.vb && !!c.en && words(full(c)).length >= 3 && words(full(c)).length <= 9;
 const retryType = c => { const k = kindOf(c); return k === 'gen' ? 'genero' : k === 'gap' ? 'elegir' : k === 'voc' && vocPool(c).length >= 3 ? 'vchoose' : 'vflip'; };
 
 /* ---------- checking ---------- */
 function checkText(input, list, o) {
   const n = norm(input), x = exact(input); o = o || {}; if (!n) return { res: 'no' };
   for (const a of list) if (x === exact(a)) return { res: 'ok' };
+  // a real word is never a typo: one of the card's wrong options (o.wrong), or with o.forms any other form in the verb tables
+  if (Array.isArray(o.wrong) && o.wrong.some(w => typeof w === 'string' && w !== '—' && norm(w) === n && list.every(a => exact(a) !== exact(w)))) return { res: 'no' };
+  const r = checkLoose(n, list, o); if (r.res === 'no' || !o.forms) return r;
+  const w = r.want || r.tilde; return formsOf(input).some(f => n !== norm(w) || (f.ex && exact(f.form) !== exact(w))) ? { res: 'no' } : r;
+}
+/* the accent, article and one-letter tolerances of checkText */
+function checkLoose(n, list, o) {
   for (const a of list) if (n === norm(a)) return o.strict ? { res: 'near', note: 'tilde', want: a } : { res: 'ok', tilde: a };
   if (o.art) for (const a of list) { const s = stripArt(a); if (s !== a && n === norm(s)) return { res: 'near', note: 'art', want: a }; }
   for (const a of list) { const m = norm(a); if (m.length >= 5 && lev1(n, m)) return { res: 'near', note: 'typo', want: a }; }
@@ -1330,7 +1391,7 @@ function prepItem() {
   else if (t === 'ordenar' || t === 'vbuild') { const b = buildSpec(c); ui = { target: b.target, pool: b.pool, placed: [] }; }
   else if (t === 'vtype') ui = { mask: boxOf(c.id) <= 1 ? maskOf(alts(c.a)[0] || c.a) : '' };
   else if (t === 'caza') ui = huntSpec(c);
-  else if (t === 'vflip') ui = { shown: false };
+  else if (t === 'vflip' || t === 'decir') ui = { shown: false };
   r.st = 'ask'; r.fb = null; r.ui = ui;
   warm(r.q.slice(r.i, r.i + 3).filter(x => x.type !== 'genero').map(x => sayOf(x.c)));
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
@@ -1349,7 +1410,7 @@ function resolve(res, info) {
   let again = false;
   if (root) {
     if (res !== 'ok') logErr(c, it.type, info && (info.given != null ? info.given : info.pick), res);
-    const wasTough = tough(c.id), g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early' });
+    const wasTough = tough(c.id), g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early', one: it.type === 'decir' || it.type === 'vflip' });
     if (res === 'ok' && g.b1 > g.b0) r.ups.push({ id: c.id, b: g.b1 });
     rec(c.cat, res === 'ok'); r.n1++; if (res === 'ok') r.ok1++;
     if (res === 'ok' && wasTough) { const dd = today(); dd.tg = (dd.tg || 0) + 1; } // for the challenge on your hardest items
@@ -1359,7 +1420,7 @@ function resolve(res, info) {
   else {
     r.combo = 0; if (res === 'near') xp = 3;
     const n = r.tries[c.id] || 0;
-    if (n < 2) { r.tries[c.id] = n + 1; again = true; r.q.splice(Math.min(r.q.length, r.i + 4), 0, { c, type: retryType(c), kind: 'retry' }); } else r.pts++;
+    if (n < 2) { r.tries[c.id] = n + 1; again = true; r.q.splice(Math.min(r.q.length, r.i + 4), 0, { c, type: it.type === 'decir' ? 'decir' : retryType(c), kind: 'retry' }); } else r.pts++;
   }
   if (xp) { addXP(xp); r.xp += xp; }
   const five = res === 'ok' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
@@ -1367,7 +1428,7 @@ function resolve(res, info) {
   persist(); render();
   sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
   if (five || nr.length) celebrate(false, 45);
-  if (S.g.auto && canSpeak() && it.type !== 'genero') speak(sayOf(c));
+  if (S.g.auto && canSpeak() && it.type !== 'genero' && it.type !== 'decir') speak(sayOf(c));
 }
 function advance() {
   const r = S.run; if (!r || r.st !== 'fb') return;
@@ -1626,12 +1687,16 @@ function fbPanel(it, fb) {
   const c = it.c, res = fb.res;
   const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : fb.note === 'orden' ? '<p class="fb-you">Las palabras son las correctas. Este es el orden más habitual.</p>' : '';
   const you = res !== 'ok' && fb.given ? `<p class="fb-you">Tú: <s lang="es">${esc(fb.given)}</s></p>` : '';
+  // the mistake by name: which form was given and which one was wanted, or the words missing and left over in a built sentence
+  const named = res !== 'ok' && fb.missAt == null && ['elegir', 'escribir', 'caza'].indexOf(it.type) >= 0 ? errName(c, fb.given != null ? fb.given : fb.pick) : '';
+  const qw = L => L.map(w => '«' + esc(w) + '»').join(', ');
+  const built = (fb.falta && fb.falta.length ? `<p class="fb-you">${fb.falta.length === 1 ? 'Te faltó' : 'Te faltaron'}: <span lang="es">${qw(fb.falta)}</span>.</p>` : '') + (fb.sobra && fb.sobra.length ? `<p class="fb-you">${fb.sobra.length === 1 ? 'Sobraba' : 'Sobraban'}: <span lang="es">${qw(fb.sobra)}</span>.</p>` : '');
   const nil = c.t === 'gap' && c.a === '—' ? '<p class="fb-you">Ahí no va nada.</p>' : '';
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
   const sub = c.t === 'gap' ? c.en : c.q;
   const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? markedFull(c) : esc(c.a);
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
 }
 function vSesion() {
@@ -1666,6 +1731,10 @@ function vSesion() {
     const rv = leaks(c);
     body = `<div class="flip">${c.q ? `<p class="front" lang="${rv ? 'es' : 'en'}">${esc(rv ? c.a : cueOf(c))}</p>` : `<p class="said">En clase dijiste:</p><p class="front" lang="es"><s>${esc(c.said)}</s></p>`}${ui.shown || done ? `<p class="back" lang="${rv ? 'en' : 'es'}">${esc(rv ? c.q : c.a)}</p>` : ''}</div>`
       + (done ? '' : ui.shown ? '<div class="row"><button class="btn no" data-act="self" data-v="0">Todavía no</button><button class="btn ok" data-act="self" data-v="1">La sabía</button></div>' : '<button class="btn" data-act="show" id="go">Mostrar</button>');
+  } else if (t === 'decir') {
+    // say the whole sentence from its meaning, then see it, hear it and rate yourself
+    body = enCue(c.en) + (ui.shown || done ? `<div class="flip dilo"><p class="back" lang="es">${markedFull(c)}</p>${!done && canSpeak() ? `<button class="btn ghost" data-act="dsay" aria-label="Escuchar otra vez">${IC.ear}</button>` : ''}</div>` : '<p class="hint">En voz alta, la frase entera. Luego compara.</p>')
+      + (done ? '' : ui.shown ? '<div class="row rate" role="group" aria-label="¿Cómo te salió?"><button class="btn no" data-act="self" data-v="0">No me salió</button><button class="btn nr" data-act="self" data-v="2">Casi</button><button class="btn ok" data-act="self" data-v="1">Lo dije bien</button></div>' : `<button class="btn" data-act="show" id="go">${canSpeak() ? 'Ver y escuchar' : 'Ver la frase'}</button>`);
   }
   return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${pista}${body}</section>` + (done ? fbPanel(it, fb) : '');
 }
@@ -2262,12 +2331,15 @@ function doCheck() {
     if (exact(got) === exact(ui.target.join(' '))) return resolve('ok', { given: got });
     // the right words in another order: Spanish word order is flexible, so this is a near miss, not a mistake
     const bag = x => exact(x).split(' ').sort().join(' '), same = bag(got) === bag(ui.target.join(' '));
-    return resolve(same ? 'near' : 'no', same ? { given: got, note: 'orden' } : { given: got });
+    if (same) return resolve('near', { given: got, note: 'orden' });
+    // name what was left out and what did not belong (tiles as words, counted, so a word used twice counts twice)
+    const left = ui.target.slice(), extra = []; ui.placed.forEach(id => { const w = ui.pool.find(x => x.id === id).w, k = left.findIndex(x => exact(x) === exact(w)); if (k >= 0) left.splice(k, 1); else extra.push(w); });
+    return resolve('no', { given: got, falta: left.slice(0, 3), sobra: extra.slice(0, 2) });
   }
   if (!val) { if (el) el.focus(); return; }
   if (el) el.blur();
   let res;
-  if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c) });
+  if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
   else if (t === 'vtype') res = checkText(val, alts(c.a), { art: true });
   else if (t === 'traducir') res = checkSentence(val, full(c));
   else if (t === 'dictado') { res = checkSentence(val, full(c)); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
@@ -2363,8 +2435,12 @@ const act = {
     if (j >= ui.start && j < ui.start + ui.len) { if (c.a === '—') return resolve('ok', {}); ui.step = 2; sfx('tap'); S.afterRender = () => { const a = $('#ans'); if (a) a.focus(); }; render(); }
     else resolve('no', { missAt: j, given: bare(ui.toks[j]) });
   },
-  show() { const r = S.run; if (!r || r.st !== 'ask') return; r.ui.shown = true; render(); },
-  self(b) { resolve(b.dataset.v === '1' ? 'ok' : 'no', {}); },
+  show() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const it = r.q[r.i]; r.ui.shown = true; render(); if (it.type === 'decir') speak(sayOf(it.c)); }, // inside the tap, so phones allow the sound
+  self(b) {
+    const r = S.run; if (!r || r.st !== 'ask') return; const it = r.q[r.i], v = b.dataset.v, res = v === '1' ? 'ok' : v === '2' && it.type === 'decir' ? 'near' : 'no';
+    if (it.type === 'decir' && it.kind !== 'retry' && it.kind !== 'new2') { const d = today(), k = Array.isArray(d.dk) ? d.dk : (d.dk = [0, 0]); k[1] = (k[1] || 0) + 1; if (res === 'ok') k[0] = (k[0] || 0) + 1; } // sentences said aloud today: [said well, total]
+    resolve(res, {});
+  },
   go() { advance(); },
   say(b) { speak(b.dataset.v, !!b.dataset.slow); },
   sheet(b) { S.sheet = { k: b.dataset.k, id: b.dataset.id }; renderSheet(); const x = $('#sheet .ib'); if (x) x.focus({ preventScroll: true }); },
@@ -2518,6 +2594,7 @@ function boot() {
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
   if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
+  if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
