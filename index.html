@@ -183,9 +183,6 @@ main { display: flex; flex-direction: column; gap: 18px; outline: none; }
 .ex svg { width: 26px; height: 26px; color: var(--blue); }
 .ex b { font: 700 16px/1.1 var(--f-d); }
 .ex span { font-size: 12.5px; line-height: 1.25; color: var(--ink2); }
-.ex.bonus { border-color: var(--gold); box-shadow: 0 4px 0 var(--gold-d); background: var(--gold-l); }
-.ex.bonus svg { color: var(--gold-d); }
-.ex em { font: 700 11px/1 var(--f-b); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--near-t); }
 @media (max-width: 380px) { .extras { grid-template-columns: 1fr 1fr; } .ex { min-height: 92px; } }
 
 /* memory wall */
@@ -443,7 +440,6 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 .retos li.ok .rt { border-color: transparent; background: var(--bg); box-shadow: none; color: var(--ink2); }
 .retos li.ok .rt > i { background: var(--gold); color: var(--on-gold); }
 .retos li.new .rt > i { animation: pop .5s cubic-bezier(.2, .8, .2, 1.4) both; }
-.rt-t em { display: inline-block; margin-left: 6px; padding: 3px 6px; border-radius: 6px; background: var(--gold-l); color: var(--near-t); font: 800 11px/1 var(--f-b); font-style: normal; vertical-align: 1px; }
 .rt-n { font: 700 13px/1 var(--f-b); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .rt-bar { grid-column: 2 / -1; height: 6px; border-radius: 999px; background: var(--clay); overflow: hidden; }
 .rt-bar b { display: block; height: 100%; min-width: 4px; border-radius: 999px; background: var(--gold); }
@@ -1112,7 +1108,8 @@ function syncOf(y) {
   if (!y || typeof y !== 'object') return null;
   const isD = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k), day = isD(y.day) ? y.day : '', read = isD(y.scheduleRead) ? y.scheduleRead : isD(y.read) ? y.read : day, old = Date.now() - 3 * DAY;
   const list = Array.isArray(y.upcoming) ? y.upcoming.map(x => x && x.start) : Array.isArray(y.up) ? y.up : [];
-  const up = list.filter(s => typeof s === 'string' && Number.isFinite(Date.parse(s)) && Date.parse(s) > old).sort((a, b) => Date.parse(a) - Date.parse(b)).slice(0, 8);
+  // a start is a full time with its zone: a date alone or a time without one would land at the wrong hour
+  const up = list.filter(s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/.test(s) && Number.isFinite(Date.parse(s)) && Date.parse(s) > old).sort((a, b) => Date.parse(a) - Date.parse(b)).slice(0, 8);
   return day || read ? { day, preply: typeof y.preply === 'string' ? y.preply : '', up, read } : null;
 }
 const pend = {}, busy = {}, waiting = {};
@@ -1200,23 +1197,26 @@ function tierOf(c, fc, bs) {
   if (c.k === 'tema' || c.k === 'refuerzo' || c.vb) return fc.indexOf(c.cat) >= 0 ? 2 : 3;
   return 1;
 }
-/* which dose the next tap starts: 'warm' (the warm-up) when a class starts within 14 hours, none was done today and there are four things to
-   warm up with, even after today's dose; then, with no session finished today, 'ease' (six due tiles, nothing new) after two or more days away,
-   or 'post' (the normal dose, opening with the new lesson) when the newest lesson is at most two days old and has tiles not yet started; else 'norm' */
-function doseKind() {
+/* which dose the next tap starts: 'warm' (the warm-up) when a class starts within 14 hours, no warm-up was done for it and there are four
+   things to warm up with, even after today's dose (noWarm: skip this, for "Termina tu dosis de hoy"); then, while today's dose is not done
+   (a warm-up alone does not do it), 'ease' (six due tiles, nothing new) after two or more days away, or 'post' (the normal dose, opening with
+   the new lesson) when the newest lesson is at most two days old and has tiles not yet started; else 'norm' */
+function doseKind(noWarm) {
   const d = S.days[dayKey()] || {}, cx = classCtx(), t = dayNum();
-  if (cx && cx.soon && !cx.warmed && buildWarm().length >= 4) return 'warm';
-  if ((d.ses || 0) > 0) return 'norm';
+  if (!noWarm && cx && cx.soon && !cx.warmed && buildWarm().length >= 4) return 'warm';
+  if ((d.bl && d.bl.dosis) || ((d.ses || 0) > 0 && !d.wu)) return 'norm'; // the dose is done, or a session finished on a day with no warm-up
   for (let i = 0; i <= 150; i++) { if (activeReal(t - i)) { if (i >= 3) return 'ease'; break; } }
   return cx && cx.les && newLeft() > 0 && CARDS.some(c => !S.srs[c.id] && cardDate(c) === cx.les) ? 'post' : 'norm';
 }
 /* the class calendar of the last sync, trusted for ten days after it was read. next: the next class start (ms) or null; soon: within 14 hours;
-   warmed: a warm-up was done today, or, for a class later today, yesterday evening (so it is not offered again after midnight);
+   warmed: a warm-up was finished in the 14 hours before the next class (wu holds its time; a plain 1 counts for its own day only), so one
+   done last night still counts after midnight, and one done before this morning's class does not count for tomorrow's;
    les: the newest lesson's date when it is at most two days old. null with no calendar, or an old one: then every hero is the normal one */
 function classCtx() {
   const y = S.sync, t = dayNum(); if (!y || !Array.isArray(y.up) || !y.up.length || !/^\d{4}-\d{2}-\d{2}$/.test(y.read || '') || t - keyNum(y.read) > 10) return null;
   const now = Date.now(), next = y.up.map(s => Date.parse(s)).filter(ms => ms > now).sort((a, b) => a - b)[0], L = allLessons()[0], ago = L ? t - keyNum(L.date) : -1;
-  const wu = n => !!(S.days[dayKey(n)] || {}).wu, warmed = wu(t) || (next != null && dayNum(next) === t && wu(t - 1));
+  const wu = n => { const w = (S.days[dayKey(n)] || {}).wu; return typeof w === 'number' && w > 1 ? next != null && w >= next - 14 * 36e5 && w <= now : n === t && !!w; };
+  const warmed = wu(t) || wu(t - 1);
   return { next: next == null ? null : next, soon: next != null && next - now <= 14 * 36e5, warmed, les: ago >= 0 && ago <= 2 ? L.date : '' };
 }
 /* "Clase mañana a las 8:00." with the time in the phone's own time zone */
@@ -1482,8 +1482,8 @@ function prepItem() {
   warm(r.q.slice(r.i, r.i + 3).filter(x => x.type !== 'genero').map(x => sayOf(x.c)));
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
-function startSession(focus) {
-  leave(); const kind = focus ? '' : doseKind(), q = focus ? buildFocus(focus) : buildSession(kind);
+function startSession(focus, dose) {
+  leave(); const kind = focus ? '' : doseKind(dose), q =focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm' };
   const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
@@ -1532,8 +1532,9 @@ function unlockNext() {
 function finish() {
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
+  if (d.st == null) d.st = 1; // started before midnight: without st this day would read as an older version's, where any finished session was the dose
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus && !r.warm) markDone('dosis'); // a focus round or a warm-up is not the day's dose
-  if (r.warm) d.wu = 1; // the warm-up before a class is done for today
+  if (r.warm) d.wu = Date.now(); // when the warm-up was done, so it counts for the next class only (classCtx)
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
   const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
   const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0;
@@ -1542,7 +1543,7 @@ function finish() {
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
   d.dv = p2.rev.filter(c => p2.tier(c) <= 3).length; // class material still due after this session: the backlog that matters
   const nt = tally(); d.fu = nt[2] + nt[3]; // tiles at box 3 or above, so home can show the change over a week
-  S.done = { kind: 'sesion', warm: !!r.warm,xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
+  S.done = { kind: 'sesion', warm: !!r.warm, xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
@@ -1639,7 +1640,7 @@ function goalUp() {
 const spGoal = () => clamp(Math.round((S.best || 0) * 0.8), 12, 30);
 const catGoal = c => (c === 'art' ? 10 : 5);
 const RETO = {
-  ses: { t: () => 'Termina tu dosis de hoy', n: () => 1, cur: d => ((d.bl || {}).dosis || ((d.ses || 0) > 0 && d.st == null) ? 1 : 0), ic: 'play', at: () => 'data-act="start"' },
+  ses: { t: () => 'Termina tu dosis de hoy', n: () => 1, cur: d => ((d.bl || {}).dosis || ((d.ses || 0) > 0 && d.st == null) ? 1 : 0), ic: 'play', at: () => 'data-act="start" data-v="dose"' }, // the dose, never the warm-up
   cat: { t: c => 'Acierta ' + catGoal(c) + ' de ' + CAT[c].n.toLowerCase(), n: catGoal, cur: (d, c) => ((d.a || {})[c] || [0])[0], ic: 'target', at: c => `data-act="focus" data-v="${c}"` },
   tough: { t: () => 'Acierta 3 de lo que más te cuesta', n: () => 3, cur: d => d.tg || 0, ic: 'target', at: () => 'data-act="focus" data-v="fallos"' },
   combo: { t: () => 'Consigue 8 seguidas en una sesión', n: () => 8, cur: d => d.cb || 0, ic: 'fire', at: () => 'data-act="start"' },
@@ -1660,8 +1661,8 @@ function retoKeys() {
   d.rs = ['ses', two]; return d.rs;
 }
 function retos() {
-  const keys = retoKeys(), d = S.days[dayKey()] || {}, bm = bonusMode();
-  return keys.map(id => { const p = id.split(':'), k = p[0], c = p[1], R = RETO[k], n = R.n(c), cur = Math.min(n, Number(R.cur(d, c)) || 0); return { id, k, c, txt: R.t(c), n, cur, done: cur >= n, ic: R.ic, at: R.at(c), x2: k === bm || (k === 'historia' && bm === 'historias') }; });
+  const keys = retoKeys(), d = S.days[dayKey()] || {};
+  return keys.map(id => { const p = id.split(':'), k = p[0], c = p[1], R = RETO[k], n = R.n(c), cur = Math.min(n, Number(R.cur(d, c)) || 0); return { id, k, c, txt: R.t(c), n, cur, done: cur >= n, ic: R.ic, at: R.at(c) }; });
 }
 /* the challenges finished since the last look, so the app can say so once */
 function retoTick() {
@@ -1669,7 +1670,7 @@ function retoTick() {
   const nw = retos().filter(x => x.done && d.rt.indexOf(x.id) < 0); nw.forEach(x => d.rt.push(x.id)); return nw;
 }
 function retoRow(x, fresh) {
-  const inner = `<i>${x.done ? IC.check : IC[x.ic]}</i><span class="rt-t">${esc(x.txt)}${x.x2 && !x.done ? '<em>×2 XP</em>' : ''}</span><span class="rt-n">${x.done ? 'Hecho' : x.n > 1 ? x.cur + '/' + x.n : ''}</span>${x.n > 1 && !x.done ? `<span class="rt-bar"><b style="width:${Math.round(100 * x.cur / x.n)}%"></b></span>` : ''}`;
+  const inner = `<i>${x.done ? IC.check : IC[x.ic]}</i><span class="rt-t">${esc(x.txt)}</span><span class="rt-n">${x.done ? 'Hecho' : x.n > 1 ? x.cur + '/' + x.n : ''}</span>${x.n > 1 && !x.done ? `<span class="rt-bar"><b style="width:${Math.round(100 * x.cur / x.n)}%"></b></span>` : ''}`;
   return `<li class="${x.done ? 'ok' : ''}${fresh ? ' new' : ''}">${x.done ? `<div class="rt">${inner}</div>` : `<button class="rt" ${x.at}>${inner}</button>`}</li>`;
 }
 function chestHtml(R) {
@@ -1727,15 +1728,17 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
    on a day recorded by an older version, which has no st, any finished session was) */
 function heroText(d) {
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
-  if (kind === 'warm') { const n = buildWarm().length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases en voz alta, ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
-  if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.', btn: 'Otra ronda', ghost: true };
-  const q = buildSession(kind).filter(x => x.kind !== 'new2'), n = q.length, tiles = (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos');
-  if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.', btn: 'Empezar' };
-  if (kind === 'ease') return { h1: 'Vuelta suave', sub: tiles + ', ' + eta(n) + ' minutos. Lo demás espera.', btn: 'Empezar' };
-  // after a class: said only when the dose really starts something of that lesson
-  if (kind === 'post' && q.some(x => x.kind === 'new' && cardDate(x.c) === cx.les)) return { h1: 'Tu clase del ' + dLabel(cx.les) + ' ya está aquí', sub: tiles + ', unos ' + eta(n) + ' minutos. Estrenas lo de esa clase.', btn: 'Empezar' };
+  // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
+  if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
   // a class within 14 hours, no warm-up done for it and yet none offered (fewer than four things to warm up with): at least say when the class is
-  const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2), soon = cx && cx.soon && !cx.warmed ? ' ' + classAt(cx.next) : '';
+  const soon = cx && cx.soon && !cx.warmed ? ' ' + classAt(cx.next) : '';
+  if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: (ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.') + soon, btn: 'Otra ronda', ghost: true };
+  const q = buildSession(kind).filter(x => x.kind !== 'new2'), n = q.length, tiles = (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos');
+  if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.' + soon, btn: 'Empezar' };
+  if (kind === 'ease') return { h1: 'Vuelta suave', sub: tiles + ', ' + eta(n) + ' minutos. Lo demás espera.' + soon, btn: 'Empezar' };
+  // after a class: said only when the dose really starts something of that lesson
+  if (kind === 'post' && q.some(x => x.kind === 'new' && cardDate(x.c) === cx.les)) return { h1: 'Tu clase del ' + dLabel(cx.les) + ' ya está aquí', sub: tiles + ', unos ' + eta(n) + ' minutos. Estrenas lo de esa clase.' + soon, btn: 'Empezar' };
+  const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2);
   return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (mine ? ' Primero, tus frases de clase.' : '') + soon, btn: 'Empezar' };
 }
 function vHoy() {
@@ -1951,7 +1954,7 @@ function calendar() {
 }
 function vMosaico() {
   const n = tally(), G = groupCards(), st = streakLen(), parked = plan().parked;
-  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: entran cuando haya hueco.</p>` : ''}</section>
+  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: ${parked === 1 ? 'entra' : 'entran'} cuando haya hueco.</p>` : ''}</section>
 ${toughHtml()}
 ${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><span>${plural(g.cards.filter(c => strong(c.id) >= 2).length, 'fuerte', 'fuertes')} de ${g.cards.length}</span></div><div class="wall">${g.cards.map(c => tileHtml(c.id)).join('')}</div></section>`).join('')}
 <section class="card sec"><h2>Velocidad al hablar</h2>${speedChart()}</section>
@@ -2544,7 +2547,7 @@ function initCaps() {
 
 /* ---------- actions ---------- */
 const act = {
-  start() { startSession(); },
+  start(b) { startSession(null, !!(b && b.dataset && b.dataset.v === 'dose')); }, // data-v="dose": the dose even when a warm-up is on offer
   home() { leave(); setView('hoy'); },
   quit() {
     const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
