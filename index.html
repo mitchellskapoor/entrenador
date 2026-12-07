@@ -1026,7 +1026,8 @@ const LVERBS = new Set('servir salir hacer haber venir dar perder conocer dormir
 
 /* game numbers */
 const IV = [0, 1, 3, 7, 14, 30, 60];
-const CAPS = { c: 6, t: 4, v: 6 }, SES = 14;
+/* the daily dose: ten tiles, and at most six new tiles a day across every round */
+const CAPS = { c: 6, t: 4, v: 6 }, DOSE = 10, NEW_DAY = 6;
 /* how many new tiles a day: Normal, Rápido, Máximo; pace -1 is automatic */
 const PACE = [1, 1.5, 2];
 const capsMul = p => ({ c: Math.round(CAPS.c * p), t: Math.round(CAPS.t * p), v: Math.round(CAPS.v * p), vb: Math.round(4 * p) });
@@ -1043,16 +1044,16 @@ const TABS = ['hoy', 'mosaico', 'clases', 'frases'];
 const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york', 'georgia', 'acción', 'gracias', 'maría', 'mitchell', 'ramón']);
 
 /* ---------- state ---------- */
-const LS = 'mk-es-trainer-v1';
+const LS = 'mk-es-trainer-v1', CARDS_LS = 'mk-es-cards-v1'; // CARDS_LS: this device's copy of the backend cards
 /* hs: stories done, hw: homework done, hwd: homework drafts, vbest: verb sprint record, ritmo: index into PACE or -1 for automatic (the older field pace defaulted to Normal, so it is read only for a faster choice), boostDay: the coach plan already applied, ch: chests opened */
 const newG = () => ({ xp: 0, fz: 1, fzd: {}, un: [], goal: GOALS[0], snd: 1, auto: 1, t: 0, vbest: 0, vfocus: 'subj', hs: {}, hw: {}, hwd: {}, ritmo: -1, boostDay: '', ch: 0, voz: 'Kore' });
 const newImp = () => ({ st: 'idle', files: [], text: '', res: null, err: '', msg: '', open: false });
 /* errs: what you answered when you got something wrong, for the coach; coach: the plan the lesson sync writes from it */
 const S = { srs: {}, days: {}, local: [], remote: [], attempts: [], lesLocal: [], lesRemote: [], stories: [], errs: [], errsDirty: false, coach: null, g: newG(), imp: newImp(), best: 0, view: 'hoy', run: null, sp: null, h: null, snd: null, vb: null, st: null, done: null, sheet: null, hOff: 0, note: '', sync: null, flash: '', afterRender: null, caps: { db: null, sample: null, dict: null, tts: null, img: null } };
-const isAuto = () => !(S.g.ritmo >= 0 && S.g.ritmo < PACE.length);
-/* from the second round of the day, each round adds 4 new tiles (up to 12) while first answers stay at 75% or better and reviews are not piling up */
-function roundBonus() { const d = S.days[dayKey()] || {}, ses = d.ses || 0; return ses >= 2 && (d.sn || 0) >= 10 && d.s1 / d.sn >= 0.75 && dueOn(dayNum() + 1) <= 60 ? Math.min(3, ses - 1) : 0; }
-const capsNow = () => { const c = isAuto() ? capsMul(autoPace().m) : capsFor(S.g.ritmo), k = roundBonus(); return k ? { c: c.c + 2 * k, t: c.t + k, v: c.v + k, vb: c.vb + k } : c; };
+/* extra rounds no longer bring extra new tiles; both names stay for the test hook */
+function roundBonus() { return 0; }
+const capsNow = () => ({ c: NEW_DAY, t: NEW_DAY, v: NEW_DAY, vb: 1 });
+const newLeft = () => { const d = S.days[dayKey()] || {}; return Math.max(0, NEW_DAY - ((d.nc || 0) + (d.nt || 0) + (d.nv || 0))); };
 let CARDS = [], IDX = {}, CARDSET = new Set(), db = null, esVoice = null, lastSync = 0, syncing = false;
 
 function validCard(c) {
@@ -1098,20 +1099,24 @@ function loadLocal() {
       if (j.g && typeof j.g === 'object') { S.g = Object.assign(newG(), j.g); if (typeof j.g.ritmo !== 'number' && (j.g.pace === 1 || j.g.pace === 2)) S.g.ritmo = j.g.pace; delete S.g.pace; if (!Array.isArray(S.g.un)) S.g.un = []; ['fzd', 'hs', 'hw', 'hwd'].forEach(k => { if (!S.g[k] || typeof S.g[k] !== 'object') S.g[k] = {}; }); }
     }
   } catch (e) { /* storage may be missing */ }
+  // the class cards of the last sync, so the first session of the day has them even before the backend answers (deleted-card markers kept)
+  try { const rc = JSON.parse(localStorage.getItem(CARDS_LS) || '[]'); if (Array.isArray(rc)) S.remote = rc.filter(c => c && (c.off || validCard(c))); } catch (e) { /* no cached cards */ }
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
 function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ srs: S.srs, days: S.days, cards: S.local, attempts: S.attempts, best: S.best, lessons: S.lesLocal.slice(0, 80), stories: S.stories.slice(0, 80), errs: S.errs.slice(-300), coach: S.coach, g: S.g })); } catch (e) { /* ignore */ } }
-const pend = {}, busy = {};
+const pend = {}, busy = {}, waiting = {};
 function push(path, make) {
   if (!db) return; pend[path] = make; if (busy[path]) return; busy[path] = true;
   const go = async () => {
-    const m = pend[path]; delete pend[path];
+    delete waiting[path]; const m = pend[path]; delete pend[path];
     try { await db.doc(path).set(m()); } catch (e) { /* stays on this device */ }
-    if (pend[path]) setTimeout(go, 2000); else busy[path] = false;
+    if (pend[path]) waiting[path] = { h: setTimeout(go, document.visibilityState === 'hidden' ? 0 : 2000), go }; else busy[path] = false;
   };
-  setTimeout(go, 2000);
+  waiting[path] = { h: setTimeout(go, 2000), go };
 }
+/* the app is being hidden or closed: hand over at once what was waiting for the 2-second timer */
+function pushNow() { Object.keys(waiting).forEach(p => { const w = waiting[p]; clearTimeout(w.h); w.go(); }); }
 function persist() {
   saveLocal(); if (!db) return;
   push('state/srs', () => ({ items: S.srs, updated: Date.now() }));
@@ -1132,7 +1137,9 @@ function today() { const k = dayKey(); const d = S.days[k] || (S.days[k] = { a: 
 function rec(cat, ok) { const d = today(); const x = d.a[cat] || (d.a[cat] = [0, 0]); x[1]++; if (ok) x[0]++; }
 function markDone(k) { today().bl[k] = 1; }
 function acc(cat, n) { let c = 0, t = 0; const t0 = dayNum(); for (let i = 0; i < n; i++) { const d = S.days[dayKey(t0 - i)]; if (d && d.a && d.a[cat]) { c += d.a[cat][0]; t += d.a[cat][1]; } } return t ? { pct: Math.round(100 * c / t), t } : null; }
-const activeReal = n => { const d = S.days[dayKey(n)]; return !!(d && d.bl && Object.keys(d.bl).length); };
+/* first answers given on day n, in any mode; five of them make the day count, however it ended */
+const nAns = n => { const d = S.days[dayKey(n)]; return d && d.a ? Object.keys(d.a).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) : 0; };
+const activeReal = n => { const d = S.days[dayKey(n)]; return !!d && ((d.bl && Object.keys(d.bl).length > 0) || nAns(n) >= 5); };
 const frozen = n => !!S.g.fzd[dayKey(n)];
 const active = n => activeReal(n) || frozen(n);
 function streakLen() { let n = 0, t = dayNum(); if (!active(t)) t--; while (active(t)) { if (activeReal(t)) n++; t--; } return n; }
@@ -1174,6 +1181,21 @@ function applyBoost() {
   S.g.boostDay = P.day; persist();
 }
 const tough = id => ((S.srs[id] || {}).w || 0) >= 2;
+/* value tier, asked first when lower: 0 the coach asked for it, 1 your own class sentences and corrections, 2 drills and verb forms in a focus category,
+   3 other drills and verb forms, 4 vocabulary, 5 gender nouns and built-in practice. fc: focusCats(), bs: Set of boostIds(), both computed once by the caller */
+function tierOf(c, fc, bs) {
+  if (bs.has(c.id)) return 0;
+  if (c.id.indexOf('g:') === 0 || (!CARDSET.has(c.id) && !c.vb)) return 5;
+  if (c.t === 'flash' && c.q) return 4;
+  if (c.k === 'tema' || c.k === 'refuerzo' || c.vb) return fc.indexOf(c.cat) >= 0 ? 2 : 3;
+  return 1;
+}
+/* which dose the next tap starts: 'ease' (six due tiles, nothing new) after two or more days away with no finished session today, else 'norm' */
+function doseKind() {
+  const t = dayNum(); if (((S.days[dayKey()] || {}).ses || 0) > 0) return 'norm';
+  for (let i = 0; i <= 150; i++) { if (activeReal(t - i)) return i >= 3 ? 'ease' : 'norm'; }
+  return 'norm';
+}
 function lastWpm() { const t = dayNum(); for (let i = 0; i < 150; i++) { const d = S.days[dayKey(t - i)]; if (d && d.wpm) return { wpm: d.wpm, key: dayKey(t - i) }; } return null; }
 function mergeById(lists) { const m = new Map(); lists.forEach(list => (list || []).forEach(x => { if (x && typeof x.id === 'string' && !x.off) m.set(x.id, x); })); return Array.from(m.values()); }
 function allLessons() { return mergeById([LESSONS0, S.lesLocal, S.lesRemote]).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.date || '')).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)); }
@@ -1182,6 +1204,7 @@ function putLocal(list, x) { const i = list.findIndex(y => y && y.id === x.id); 
 /* ---------- memory ---------- */
 function grade(id, res, o) {
   const t = dayNum(), had = S.srs[id], e = had || { b: 0, s: 0, w: 0 }, first = !had, b0 = e.b || 0; o = o || {}; e.s = (e.s || 0) + 1;
+  if (had && e.d > t && res === 'ok') o = Object.assign({}, o, { early: true }); // right before it is due: no promotion
   if (res === 'ok') { if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w || o.one ? 1 : 2), 6); e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b]; }
   else { if (res === 'near') e.b = Math.max(b0, 1); else { e.w = (e.w || 0) + 1; e.b = Math.max(1, b0 - 2); } e.d = t + 1; }
   e.l = Date.now(); S.srs[id] = e; return { b0, b1: e.b };
@@ -1254,8 +1277,10 @@ function huntSpec(c) {
   const w = wrongOpt(c), i = c.s.indexOf('___'), pre = c.s.slice(0, i), toks = words(c.s.replace('___', w)), nPre = words(pre).length;
   return { toks, start: pre.length > 0 && !/\s$/.test(pre) ? nPre - 1 : nPre, len: words(w).length, wrong: w, step: 1 };
 }
+/* answered, and never right yet: keeps the first, easiest format until it is (a miss never leads to a harder exercise) */
+const neverRight = id => { const e = S.srs[id]; return !!e && (e.s || 0) > 0 && (e.s || 0) <= (e.w || 0); };
 function typeFor(c, b) {
-  b = b == null ? boxOf(c.id) : b; const k = kindOf(c);
+  b = b == null ? (neverRight(c.id) ? 0 : boxOf(c.id)) : b; const k = kindOf(c);
   if (k === 'gen') return 'genero';
   if (k === 'gap') {
     // verbs: pick the form first, then type it from the cue alone
@@ -1306,23 +1331,22 @@ function checkSentence(input, target) {
 
 /* ---------- what to practice ---------- */
 function plan() {
-  const t = dayNum(), rev = [], neu = [];
+  const t = dayNum(), rev = [], neu = [], fc = focusCats(), bs = new Set(boostIds()), tv = new Map();
+  const tier = c => { let v = tv.get(c.id); if (v == null) { v = tierOf(c, fc, bs); tv.set(c.id, v); } return v; };
   for (const c of CARDS) { const e = S.srs[c.id]; if (!e) neu.push(c); else if (e.d <= t) rev.push(c); }
   for (const id in S.srs) { if (CARDSET.has(id)) continue; if (S.srs[id].d <= t) { const it = item(id); if (it) rev.push(it); } }
-  rev.sort((a, b) => (S.srs[a.id].d - S.srs[b.id].d) || ((S.srs[a.id].b || 0) - (S.srs[b.id].b || 0)));
-  const fresh = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; }, byNew = (a, b) => fresh(b) - fresh(a);
-  // new tiles the coach asked for first, then the coach's drills for your mistakes, then your weak kinds, then the newest
-  const fc = focusCats(), bs = new Set(boostIds()), rank = c => (bs.has(c.id) ? 0 : c.k === 'refuerzo' ? 1 : fc.indexOf(c.cat) >= 0 ? 2 : 3);
-  neu.sort((a, b) => (rank(a) - rank(b)) || byNew(a, b));
+  // reviews by value, then lowest box (a 1-day tile five days late is more at risk than a 7-day one), then the oldest due date
+  rev.sort((a, b) => (tier(a) - tier(b)) || ((S.srs[a.id].b || 0) - (S.srs[b.id].b || 0)) || (S.srs[a.id].d - S.srs[b.id].d));
+  const fresh = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; }, byNew = (a, b) => (tier(a) - tier(b)) || (fresh(b) - fresh(a));
+  const age = c => { const f = fresh(c); return f ? t - f : 1e9; }; // no date counts as old
+  // new tiles. A: what the coach asked for and your own corrections, newest first, never parked. B: drills of your focus up to 21 days old,
+  // one new verb form in your focus tense (one a day: capsNow().vb), then other drills and vocabulary up to 10 days old. The rest is parked: kept, not offered in the dose.
+  const A = neu.filter(c => tier(c) <= 1).sort(byNew), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat && ((S.days[dayKey()] || {}).nvb || 0) < capsNow().vb ? verbPick(1, null, vcat) : [];
+  const B = neu.filter(c => tier(c) === 2 && age(c) <= 21).sort(byNew).concat(vb, neu.filter(c => (tier(c) === 3 || tier(c) === 4) && age(c) <= 10).sort(byNew));
+  const open = A.length + B.length - vb.length, nNew = Math.min(newLeft(), clamp(DOSE - rev.length, 2, 4), A.length + B.length);
   const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
-  neu.forEach(c => q[newClass(c)].push(c));
-  return { rev, q, left, fresh: neu.length, today: Math.min(q.c.length, left.c) + Math.min(q.t.length, left.t) + Math.min(q.v.length, left.v) };
-}
-function bankPick(n) {
-  const unseen = BANK.filter(x => !S.srs[x.id]), out = []; if (!unseen.length || n <= 0) return out;
-  const score = cat => { const a = acc(cat, 14); return a ? a.pct : 60; }, cats = ['prep', 'art', 'estar', 'subj', 'past'].sort((a, b) => score(a) - score(b));
-  for (let i = 0; out.length < n && i < 30; i++) { const cat = cats[i % cats.length], pool = unseen.filter(x => (x.cat === cat || (cat === 'art' && x.cat === 'other')) && out.indexOf(x) < 0); if (pool.length) out.push(pick(pool)); }
-  return out;
+  A.concat(B).forEach(c => { if (!c.vb) q[newClass(c)].push(c); });
+  return { rev, q, left, fresh: open, today: nNew, A, B, parked: neu.length - open, tier };
 }
 function verbPick(n, skip, cat) {
   const out = []; if (n <= 0) return out;
@@ -1360,32 +1384,39 @@ function arrange(items) {
   return out;
 }
 function buildSession() {
-  const p = plan(), first = [], slots = clamp(SES - p.rev.length, 3, SES - 1), cost = { c: 2, t: 1, v: 1 }, pat = ['c', 'v', 't', 'v', 'c', 'v', 't', 'c', 'v', 't', 'v', 'c'], left = Object.assign({}, p.left), news = [];
-  let used = 0;
-  for (let i = 0; i < 24 && used < slots; i++) { const k = pat[i % pat.length]; if (!p.q[k].length || left[k] <= 0 || used + cost[k] > slots) continue; news.push(p.q[k].shift()); left[k]--; used += cost[k]; }
-  const nRev = Math.min(p.rev.length, SES - used);
-  p.rev.slice(0, nRev).forEach(c => first.push({ c, type: typeFor(c), kind: 'rev' }));
-  news.forEach(c => first.push({ c, type: typeFor(c, 0), kind: 'new' }));
-  let n = nRev + used;
-  if (n < 11) bankPick(Math.min(3, 11 - n)).forEach(c => { first.push({ c, type: 'elegir', kind: 'bank' }); n++; });
-  // two new verb forms a session, within the day's verb allowance
-  const vleft = Math.max(0, capsNow().vb - ((S.days[dayKey()] || {}).nvb || 0));
-  if (vleft > 0 && n < 16) verbPick(Math.min(2, vleft, 16 - n), new Set(first.map(x => x.c.id))).forEach(c => { first.push({ c, type: 'elegir', kind: 'verb' }); n++; });
-  // and two of your shakiest items from the kinds of mistake you are working on, even before they are due
-  const fc = focusCats();
-  if (fc.length && n < 17) {
-    const inS = new Set(first.map(x => x.c.id)), t = dayNum();
+  const p = plan(), ease = doseKind() === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
+  const put = (c, type, kind) => { first.push({ c, type, kind }); inS.add(c.id); };
+  // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry
+  if (!ease) {
+    const A = p.A.slice(), B = p.B.slice();
+    for (let i = 0; i < p.today; i++) { const L = i % 2 ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
+  }
+  // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
+  // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
+  // (in a comeback the easy ones first), those included, so a comeback with few easy tiles due is still a dose of six, never "nothing pending".
+  const R = size - first.length, cap = [R - 3, 2, 1], got = [0, 0, 0], grp = c => clamp(p.tier(c) - 3, 0, 2), hard = c => ease && (neverRight(c.id) || tough(c.id));
+  for (const c of p.rev) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
+  for (const any of ease ? [false, true] : [true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !hard(c))) put(c, typeFor(c), 'rev'); }
+  // still short: two of your shakiest items from the kinds of mistake you are working on, even before they are due; then other tiles not yet due
+  const fc = focusCats(), t = dayNum();
+  if (!ease && fc.length && first.length < size) {
     CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean))
       .filter(c => !inS.has(c.id) && S.srs[c.id] && S.srs[c.id].d > t && fc.indexOf(c.cat) >= 0 && boxOf(c.id) <= 3)
       .sort((a, b) => ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)))
-      .slice(0, Math.min(2, 17 - n)).forEach(c => { first.push({ c, type: typeFor(c), kind: 'early' }); n++; });
+      .slice(0, Math.min(2, size - first.length)).forEach(c => put(c, typeFor(c), 'early'));
   }
-  if (n < 8) earlyPick(8 - n, new Set(first.map(x => x.c.id))).forEach(c => first.push({ c, type: typeFor(c), kind: 'early' }));
+  // padded to the full dose (never with hard tiles in a comeback), so a dose has its ten first tries whenever ten tiles exist
+  if (first.length < size) earlyPick(1e4, inS).filter(c => !hard(c)).slice(0, size - first.length).forEach(c => put(c, typeFor(c), 'early'));
+  // easy first (arrange opens with vocabulary) and easy last: a quick tile moves to the end when the last one is class material
+  const ord = arrange(first), last = ord.length - 1;
+  if (last > 0 && p.tier(ord[last].c) <= 3) for (let j = last - 1; j >= 0; j--) { if (p.tier(ord[j].c) >= 4) { const x = ord[j]; ord[j] = ord[last]; ord[last] = x; break; } }
+  // a second pass for new class cards, your own first, while first tries and second passes stay within 12 steps (15 prompts with three retries)
+  const two = new Set(ord.filter(it => it.kind === 'new' && newClass(it.c) === 'c' && typeFor(it.c, 1) !== it.type).sort((a, b) => p.tier(a.c) - p.tier(b.c)).slice(0, Math.max(0, 12 - ord.length)).map(it => it.c.id));
   const q = [], wait = [];
-  arrange(first).forEach(it => {
+  ord.forEach(it => {
     while (wait.length && wait[0].at <= q.length) q.push(wait.shift().it);
     q.push(it);
-    if (it.kind === 'new' && newClass(it.c) === 'c') { const t2 = typeFor(it.c, 1); if (t2 !== it.type) wait.push({ at: q.length + 4, it: { c: it.c, type: t2, kind: 'new2' } }); }
+    if (it.kind === 'new' && two.has(it.c.id)) wait.push({ at: q.length + 4, it: { c: it.c, type: typeFor(it.c, 1), kind: 'new2' } });
   });
   wait.forEach(w => q.push(w.it));
   return q;
@@ -1409,6 +1440,8 @@ function startSession(focus) {
   leave(); const q = focus ? buildFocus(focus) : buildSession();
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0 };
+  const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
+  S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   sfx('tap'); prepItem(); setView('sesion');
 }
 function resolve(res, info) {
@@ -1422,6 +1455,7 @@ function resolve(res, info) {
     const wasTough = tough(c.id), g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early', one: it.type === 'decir' || it.type === 'vflip' });
     if (res === 'ok' && g.b1 > g.b0) r.ups.push({ id: c.id, b: g.b1 });
     rec(c.cat, res === 'ok'); r.n1++; if (res === 'ok') r.ok1++;
+    if (r.own && r.own.has(c.id)) { const dd = today(), o = Array.isArray(dd.own) && dd.own.length === 2 ? dd.own : (dd.own = [0, 0]); o[1]++; if (res === 'ok') o[0]++; }
     if (res === 'ok' && wasTough) { const dd = today(); dd.tg = (dd.tg || 0) + 1; } // for the challenge on your hardest items
   }
   let xp = 0;
@@ -1429,7 +1463,7 @@ function resolve(res, info) {
   else {
     r.combo = 0; if (res === 'near') xp = 3;
     const n = r.tries[c.id] || 0;
-    if (n < 2) { r.tries[c.id] = n + 1; again = true; r.q.splice(Math.min(r.q.length, r.i + 4), 0, { c, type: it.type === 'decir' ? 'decir' : retryType(c), kind: 'retry' }); } else r.pts++;
+    if (n < 1 && (r.nre || 0) < 3) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; r.q.splice(Math.min(r.q.length, r.i + 4), 0, { c, type: it.type === 'decir' ? 'decir' : retryType(c), kind: 'retry' }); } else r.pts++;
   }
   if (xp) { addXP(xp); r.xp += xp; }
   const five = res === 'ok' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
@@ -1450,17 +1484,17 @@ function unlockNext() {
   S.g.un.push(x.id); d.un = (d.un || 0) + 1; S.g.t = Date.now(); rebuild(); return x;
 }
 function finish() {
-  const rb0 = roundBonus();
-  const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1;
+  const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
-  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion');
+  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus) markDone('dosis'); // a focus round is not the day's dose
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
   const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
-  const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0, more = 4 * Math.max(0, roundBonus() - rb0);
+  const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0;
   const st = streakLen(); let gotFz = false;
   if (firstToday && st > 0 && st % 7 === 0 && S.g.fz < 2) { S.g.fz++; gotFz = true; }
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
-  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, tomorrow: dueOn(dayNum() + 1), goalMet: (d.xp || 0) >= S.g.goal, fresh: p2.fresh, capHit: p2.fresh > 0 && p2.today === 0 && !isAuto() && S.g.ritmo < 2, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun, more };
+  d.dv = p2.rev.filter(c => p2.tier(c) <= 3).length; // class material still due after this session: the backlog that matters
+  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
@@ -1468,6 +1502,7 @@ function leave() {
   if (S.vb && S.vb.iv) clearInterval(S.vb.iv);
   if (S.st) stStop();
   if (S.h) { clearInterval(S.h.iv); if (S.h.write) hwSave(S.h); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
+  try { hush(); } catch (e) { /* no speech to stop */ } // no sentence keeps talking after you leave
   S.run = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null;
 }
 
@@ -1513,7 +1548,7 @@ const canSpeak = () => !!S.caps.tts || !!esVoice;
 const VOCES = { Kore: 'Natural · mujer', Aoede: 'Natural · mujer 2', Charon: 'Natural · hombre', tel: 'Del teléfono · sin conexión' };
 const vozOn = () => !!(S.caps.tts && S.caps.tts.prefetch) && S.g.voz !== 'tel';
 const vozName = () => (VOCES[S.g.voz] && S.g.voz !== 'tel' ? S.g.voz : 'Kore');
-let sayTok = 0;
+let sayTok = 0, ttsOpen = 0; // ttsOpen: natural-voice sentences asked for and not yet ended (loading or playing)
 function deviceSay(text, slow) {
   return new Promise(res => {
     if (!esVoice) { res(false); return; }
@@ -1524,11 +1559,16 @@ function deviceSay(text, slow) {
 function sayP(text, slow) {
   text = sayClean(text); if (!text) return Promise.resolve(false);
   const tok = ++sayTok;
-  if (vozOn()) return S.caps.tts.speak(text, { voice: vozName(), rate: slow ? 0.8 : 1 }).then(() => true, e => { if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } return tok === sayTok ? deviceSay(text, slow) : false; });
+  if (vozOn()) { ttsOpen++; const shut = () => { ttsOpen = Math.max(0, ttsOpen - 1); }; return S.caps.tts.speak(text, { voice: vozName(), rate: slow ? 0.8 : 1 }).then(() => { shut(); return true; }, e => { shut(); if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } return tok === sayTok ? deviceSay(text, slow) : false; }); }
   return deviceSay(text, slow);
 }
 function speak(text, slow) { sayP(text, slow); }
-function hush() { sayTok++; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (S.caps.tts && S.caps.tts.stop) S.caps.tts.stop(); }
+function hush() {
+  const tok = ++sayTok, tts = S.caps.tts; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  if (!(tts && tts.stop)) return; tts.stop();
+  // the natural voice's stop() ends only the sentence playing now; one still loading would start when its sound arrives (up to 4.5 s): stop that one too
+  if (ttsOpen > 0) { let k = 0; const iv = setInterval(() => { if (tok !== sayTok || !ttsOpen || S.caps.tts !== tts || ++k > 25) { clearInterval(iv); return; } tts.stop(); }, 200); }
+}
 function vozRow() {
   if (!(S.caps.tts && S.caps.tts.prefetch)) return '';
   const cur = VOCES[S.g.voz] ? S.g.voz : 'Kore', st = S.caps.tts.state ? S.caps.tts.state() : '';
@@ -1607,7 +1647,7 @@ function openChest() {
 function weekXP() { const t = dayNum(); let a = 0, b = 0; for (let i = 0; i <= DOW(); i++) { a += (S.days[dayKey(t - i)] || {}).xp || 0; b += (S.days[dayKey(t - 7 - i)] || {}).xp || 0; } return { a, b }; }
 function topBar() {
   const st = streakLen(), on = activeReal(dayNum());
-  return `<span class="brand">${IC.logo}Entrenador</span><span class="pills"><button class="pill fire${on ? '' : ' off'}" data-act="sheet" data-k="racha" aria-label="Racha: ${plural(st, 'día', 'días')}">${IC.fire}${st}</button><span class="pill xp" role="img" aria-label="${S.g.xp} puntos de experiencia">${IC.bolt}${S.g.xp}</span><button class="ib" data-act="sheet" data-k="ajustes" aria-label="Ajustes">${IC.gear}</button></span>`;
+  return `<span class="brand">${IC.logo}Entrenador</span><span class="pills"><button class="pill fire${on ? '' : ' off'}" data-act="sheet" data-k="racha" aria-label="Racha: ${plural(st, 'día', 'días')}">${IC.fire}${st || ''}</button><span class="pill xp" role="img" aria-label="${S.g.xp} puntos de experiencia">${IC.bolt}${S.g.xp}</span><button class="ib" data-act="sheet" data-k="ajustes" aria-label="Ajustes">${IC.gear}</button></span>`;
 }
 function ringSvg(pct) { const R = 52, C = 2 * Math.PI * R; return `<svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="${R}"/><circle class="pr" cx="60" cy="60" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - clamp(pct, 0, 1))).toFixed(1)}"/></svg>`; }
 function weekStrip() {
@@ -1627,23 +1667,36 @@ const txtIn = (cls, done, val) => `<input class="${cls}" id="ans" type="text" au
 function speedBar(w) { return `<div class="spd" role="img" aria-label="${w} palabras por minuto; la marca es 90"><div class="track"><i style="width:${clamp(w / 120 * 100, 3, 100)}%"></i><u style="left:75%"></u></div><span class="hint"><b>${w}</b> ppm</span></div>`; }
 
 /* ---------- home ---------- */
-function eta() {
-  let s = 0, n = 0; const t = dayNum();
-  for (let i = 0; i < 14; i++) { const d = S.days[dayKey(t - i)]; if (d && d.dur && d.ses) { s += d.dur; n += d.ses; } }
-  return ['Dos', 'Dos', 'Dos', 'Tres', 'Cuatro', 'Cinco', 'Seis', 'Siete', 'Ocho'][n ? clamp(Math.round(s / n / 60), 2, 8) : 3] + ' minutos.';
+const NUMW = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince'];
+const numW = n => NUMW[n] || String(n), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* minutes for a dose of n tiles, at about 18 seconds a tile, as a word */
+const eta = n => numW(Math.max(2, Math.round(n * 18 / 60)));
+/* days that count this week (Monday to today) and in the whole of last week */
+function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for (let k = mon; k <= t; k++) if (activeReal(k)) a++; for (let k = mon - 7; k < mon; k++) if (activeReal(k)) b++; return { a, b }; }
+/* the hero: what the next tap starts, from the same builder the tap uses. "Hecho por hoy" once a dose is finished (a focus round is not one;
+   on a day recorded by an older version, which has no st, any finished session was) */
+function heroText(d) {
+  const ses = d.ses || 0;
+  if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.', btn: 'Otra ronda', ghost: true };
+  const q = buildSession().filter(x => x.kind !== 'new2'), n = q.length;
+  if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.', btn: 'Empezar' };
+  if (doseKind() === 'ease') return { h1: 'Vuelta suave', sub: (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos') + ', ' + eta(n) + ' minutos. Lo demás espera.', btn: 'Empezar' };
+  const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2);
+  return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (mine ? ' Primero, tus frases de clase.' : ''), btn: 'Empezar' };
 }
 function vHoy() {
-  const p = plan(), d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
-  const nRev = p.rev.length, nNew = p.today, has = nRev + nNew > 0, ses = d.ses || 0, bon = bonusMode();
-  const more = Math.max(0, nRev - SES), h1 = !has ? 'Todo al día' : nRev ? plural(Math.min(nRev, SES), 'azulejo por repasar', 'azulejos por repasar') : plural(nNew, 'azulejo nuevo', 'azulejos nuevos');
-  const sub = !has ? 'Nada pendiente. Haz una ronda libre o habla un minuto.' : eta() + (more ? ' Quedan ' + more + ' más para otra ronda.' : nRev && nNew ? ' Y ' + plural(nNew, 'nuevo', 'nuevos') + ' de tus clases.' : nRev ? ' Antes de que se apaguen.' : ' Salen de tus últimas clases.');
-  const gu = goalUp(), wx = weekXP(), wd = wx.b ? Math.round(100 * (wx.a - wx.b) / wx.b) : null, nx = lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
+  const d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
+  const bon = bonusMode(), hero = heroText(d), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
+  const more = left5 === 5 ? '' : plural(left5, 'respuesta más', 'respuestas más');
+  const row1 = st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Con ' + (more || '5 respuestas') + ', hoy cuenta.'}` : 'Racha nueva: con ' + (more || 'cinco respuestas') + ', hoy cuenta.';
+  const row2 = wkd.a >= 5 ? `Semana cumplida: <b>${plural(wkd.a, 'día', 'días')}</b>` : !wkd.a && wkd.b ? `Semana nueva. La pasada: <b>${plural(wkd.b, 'día', 'días')}</b>.` : `Esta semana: <b>${wkd.a} de 5 días</b>`;
+  const nx =lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
   const ex = (k, ic, t, s) => `<button class="ex${bon === k ? ' bonus' : ''}" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span>${bon === k ? '<em>Hoy vale doble</em>' : ''}</button>`;
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
-<div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${h1}</h1><p class="sub">${sub}</p></div>
-<button class="btn gold" data-act="start" id="go">${ses ? 'Otra ronda' : 'Empezar'}</button></section>
-<section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Hoy falta tu sesión.'}` : 'Empieza tu racha hoy.'}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>Esta semana <b>${wx.a} XP</b></span>${wd == null ? '' : `<span class="${wd >= 0 ? 'up' : ''}">${wd > 0 ? wd + '% más que la pasada' : wd < 0 ? -wd + '% menos que la pasada' : 'Igual que la pasada'}</span>`}</p>${gu ? `<p class="meta-row goal-up"><span>Tus dos últimos días pasaron de ${gu.lo} XP.</span><button class="link" data-act="goal" data-v="${gu.g}">Meta: ${gu.g} XP</button></p>` : ''}${retosHtml()}</section>
+<div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
+<button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="start" id="go">${esc(hero.btn)}</button></section>
+<section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
 ${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
@@ -1759,15 +1812,14 @@ function vFin() {
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1);
   return `<section class="fin"><p class="eyebrow">${d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
-${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}${d.more ? `<p class="note">Ronda extra: ${d.more} azulejos nuevos más para hoy.</p>` : ''}
+${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
 ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
-${d.capHit ? `<p class="note">Hoy ya estrenaste todos los azulejos nuevos de tu ritmo. Quedan ${d.fresh} sin estrenar: <button class="link" data-act="sheet" data-k="ajustes">sube el ritmo</button> si quieres más cada día.</p>` : ''}
-${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div><p class="hint">Mañana: ${plural(d.tomorrow, 'azulejo', 'azulejos')} por repasar.${d.fresh > 0 ? ' Quedan ' + plural(d.fresh, 'nuevo', 'nuevos') + ' de tus clases.' : ''}</p></div>` : ''}
+${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div><p class="hint">Mañana, otra dosis.</p></div>` : ''}
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
 <div class="card sec">${retosHtml(d.retos)}</div>
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
-<div class="row">${pct >= 1 ? '<button class="btn ghost" data-act="start">Otra ronda</button><button class="btn" data-act="home" id="go">Listo</button>' : '<button class="btn ghost" data-act="home">Listo</button><button class="btn gold" data-act="start" id="go">Otra ronda</button>'}</div></section>`;
+<div class="row"><button class="btn ghost" data-act="start">Otra ronda</button><button class="btn" data-act="home" id="go">Listo</button></div></section>`;
 }
 function countUp() {
   const el = $('#xpn'); if (!el || el.dataset.done) return; el.dataset.done = '1';
@@ -1857,16 +1909,12 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   }
   if (s.k === 'racha') {
     const st = streakLen();
-    return head('Tu racha') + `<p class="big-res">${st}<small>${st === 1 ? 'día' : 'días'}</small></p><p class="lede">Una sesión al día mantiene la racha. Con tres minutos basta.</p><div class="card sec">${calendar()}</div><p class="lede"><b>${plural(S.g.fz, 'comodín', 'comodines')}.</b> Si un día fallas, un comodín salva la racha. Ganas otro cada siete días seguidos, hasta dos.</p>`;
+    return head('Tu racha') + `<p class="big-res">${st}<small>${st === 1 ? 'día' : 'días'}</small></p><p class="lede">Cinco respuestas en cualquier ejercicio y el día cuenta. Una dosis entera son unos tres minutos.</p><div class="card sec">${calendar()}</div><p class="lede"><b>${plural(S.g.fz, 'comodín', 'comodines')}.</b> Si un día fallas, un comodín salva la racha. Ganas otro cada siete días seguidos, hasta dos.</p>`;
   }
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
-    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. La racha solo pide una sesión al día.</p>`
-      + (() => {
-        const ap = autoPace(), ac = capsMul(ap.m), rk = roundBonus(), opt = (v, b, sub) => `<button data-act="pace" data-v="${v}" aria-pressed="${(isAuto() ? -1 : S.g.ritmo) === v ? 'true' : 'false'}">${b}<span>${sub}</span></button>`;
-        return `<p class="lab">Azulejos nuevos al día</p><div class="seg4">${opt(-1, 'Automático', 'hoy ' + (ac.c + ac.t + ac.v + 4 * rk))}${[['Normal', 0], ['Rápido', 1], ['Máximo', 2]].map(x => { const c = capsFor(x[1]); return opt(x[1], x[0], (c.c + c.t + c.v) + ' al día'); }).join('')}</div>`
-          + `<p class="hint">${isAuto() ? 'Automático: ritmo ' + esc(ap.label.toLowerCase()) + '. ' + esc(ap.why) + ' ' : ''}Te quedan ${plural(plan().fresh, 'azulejo', 'azulejos')} sin estrenar. Más nuevos al día significa más repasos los días siguientes. Desde la segunda ronda del día, cada ronda suma 4 nuevos más (hasta 12) si aciertas a la primera al menos el 75%.</p>`;
-      })();
+    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. Para la racha bastan cinco respuestas al día.</p>`
+      + '<p class="hint">Azulejos nuevos: dos por dosis, hasta seis al día. Entran más cuando quedan pocos repasos.</p>';
   }
   return '';
 }
@@ -2307,7 +2355,7 @@ function render() {
   if (S.view === 'mosaico') wireViz();
   if (S.view === 'fin') countUp();
 }
-function setView(v) { if (v !== 'fin') { const cv = $('#fx'); if (cv) cv.hidden = true; } else if (S.done && !S.done.rk) { S.done.rk = 1; S.done.retos = (S.done.retos || []).concat(retoTick()); } S.view = v; S.sheet = null; render(); window.scrollTo(0, 0); }
+function setView(v) { if (v !== 'fin') { const cv = $('#fx'); if (cv) cv.hidden = true; } else if (S.done && !S.done.rk) { S.done.rk = 1; S.done.retos = (S.done.retos || []).concat(retoTick()); } S.view = v; S.sheet = null; render(); window.scrollTo(0, 0); if (v === 'hoy' && db && !syncing && Date.now() - lastSync > 6e4) syncDown(); }
 function soft() {
   if (S.sheet) return;
   const it = $('#imp-text'), fr = $('#f-right'), fc = $('#f-cue');
@@ -2402,7 +2450,7 @@ async function syncDown() {
   if (res.some(Boolean)) { S.note = ''; lastSync = Date.now(); }
   const rows = q => q.docs.map(d => Object.assign({}, d.data(), { id: d.id }));
   try {
-    if (res[0]) S.remote = rows(res[0]);
+    if (res[0]) { S.remote = rows(res[0]); try { localStorage.setItem(CARDS_LS, JSON.stringify(S.remote)); } catch (e) { /* storage full: next start waits for the sync */ } }
     if (res[1] && res[1].exists) mergeSrs((res[1].data() || {}).items);
     if (res[2] && res[2].exists) mergeStats(res[2].data() || {});
     if (res[3]) {
@@ -2434,7 +2482,12 @@ function initCaps() {
 const act = {
   start() { startSession(); },
   home() { leave(); setView('hoy'); },
-  quit() { const part = S.run && S.run.n1 > 0 && !activeReal(dayNum()); leave(); if (part) S.flash = 'Guardado. Termina una sesión para sumar el día a tu racha.'; setView('hoy'); },
+  quit() {
+    const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
+    const k = Math.max(0, 5 - nAns(dayNum())); leave();
+    if (part) S.flash = activeReal(dayNum()) || !k ? 'Guardado. Hoy ya cuenta.' : 'Guardado. Con ' + plural(k, 'respuesta más', 'respuestas más') + ', hoy cuenta.';
+    setView('hoy');
+  },
   mode(b) { startMode(b.dataset.b); },
   pick(b) { const r = S.run; if (!r || r.st !== 'ask') return; const c = r.q[r.i].c, v = b.dataset.v; resolve(v === c.a ? 'ok' : 'no', { pick: v }); },
   tile(b) { const r = S.run; if (!r || r.st !== 'ask' || !r.ui.pool) return; const id = Number(b.dataset.i); if (r.ui.placed.indexOf(id) < 0) { r.ui.placed.push(id); sfx('tap'); paintBuild(); } },
@@ -2600,11 +2653,16 @@ function boot() {
   render();
   try { if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.addEventListener('voiceschanged', () => { const had = !!esVoice; loadVoices(); if (!had && esVoice) soft(); }); } } catch (e) { /* no system voice */ }
   initCaps();
+  setTimeout(() => { if (db && window.mkIdle() && S.view === 'hoy') syncDown(); }, 8000); // a second read, for a lesson the first one was too early for
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
+  // hidden or closing: send what is waiting for the upload timer. Captured on window, so it is queued before platform.js flushes on the same event
+  window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); }, true);
+  window.addEventListener('pagehide', pushNow);
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
   if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
+  if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
