@@ -1270,8 +1270,8 @@ function plan() {
   const fresh = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; }, byNew = (a, b) => (tier(a) - tier(b)) || (fresh(b) - fresh(a));
   const age = c => { const f = fresh(c); return f ? t - f : 1e9; }; // no date counts as old
   // new tiles. A: what the coach asked for and your own corrections, newest first, never parked. B: drills of your focus up to 21 days old,
-  // one new verb form in your focus tense, then other drills and vocabulary up to 10 days old. The rest is parked: kept, not offered in the dose.
-  const A = neu.filter(c => tier(c) <= 1).sort(byNew), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat ? verbPick(1, null, vcat) : [];
+  // one new verb form in your focus tense (one a day: capsNow().vb), then other drills and vocabulary up to 10 days old. The rest is parked: kept, not offered in the dose.
+  const A = neu.filter(c => tier(c) <= 1).sort(byNew), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat && ((S.days[dayKey()] || {}).nvb || 0) < capsNow().vb ? verbPick(1, null, vcat) : [];
   const B = neu.filter(c => tier(c) === 2 && age(c) <= 21).sort(byNew).concat(vb, neu.filter(c => (tier(c) === 3 || tier(c) === 4) && age(c) <= 10).sort(byNew));
   const open = A.length + B.length - vb.length, nNew = Math.min(newLeft(), clamp(DOSE - rev.length, 2, 4), A.length + B.length);
   const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
@@ -1322,10 +1322,11 @@ function buildSession() {
     for (let i = 0; i < p.today; i++) { const L = i % 2 ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
-  // a comeback dose leaves out what you have never got right and what you missed twice (back tomorrow). Second pass: the rest in order.
+  // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
+  // (in a comeback the easy ones first), those included, so a comeback with few easy tiles due is still a dose of six, never "nothing pending".
   const R = size - first.length, cap = [R - 3, 2, 1], got = [0, 0, 0], grp = c => clamp(p.tier(c) - 3, 0, 2), hard = c => ease && (neverRight(c.id) || tough(c.id));
   for (const c of p.rev) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
-  for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && !hard(c)) put(c, typeFor(c), 'rev'); }
+  for (const any of ease ? [false, true] : [true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !hard(c))) put(c, typeFor(c), 'rev'); }
   // still short: two of your shakiest items from the kinds of mistake you are working on, even before they are due; then other tiles not yet due
   const fc = focusCats(), t = dayNum();
   if (!ease && fc.length && first.length < size) {
@@ -1334,15 +1335,18 @@ function buildSession() {
       .sort((a, b) => ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)))
       .slice(0, Math.min(2, size - first.length)).forEach(c => put(c, typeFor(c), 'early'));
   }
-  const pad = Math.min(8, size); if (first.length < pad) earlyPick(1e4, inS).filter(c => !hard(c)).slice(0, pad - first.length).forEach(c => put(c, typeFor(c), 'early'));
+  // padded to the full dose (never with hard tiles in a comeback), so a dose has its ten first tries whenever ten tiles exist
+  if (first.length < size) earlyPick(1e4, inS).filter(c => !hard(c)).slice(0, size - first.length).forEach(c => put(c, typeFor(c), 'early'));
   // easy first (arrange opens with vocabulary) and easy last: a quick tile moves to the end when the last one is class material
   const ord = arrange(first), last = ord.length - 1;
   if (last > 0 && p.tier(ord[last].c) <= 3) for (let j = last - 1; j >= 0; j--) { if (p.tier(ord[j].c) >= 4) { const x = ord[j]; ord[j] = ord[last]; ord[last] = x; break; } }
+  // a second pass for new class cards, your own first, while first tries and second passes stay within 12 steps (15 prompts with three retries)
+  const two = new Set(ord.filter(it => it.kind === 'new' && newClass(it.c) === 'c' && typeFor(it.c, 1) !== it.type).sort((a, b) => p.tier(a.c) - p.tier(b.c)).slice(0, Math.max(0, 12 - ord.length)).map(it => it.c.id));
   const q = [], wait = [];
   ord.forEach(it => {
     while (wait.length && wait[0].at <= q.length) q.push(wait.shift().it);
     q.push(it);
-    if (it.kind === 'new' && newClass(it.c) === 'c') { const t2 = typeFor(it.c, 1); if (t2 !== it.type) wait.push({ at: q.length + 4, it: { c: it.c, type: t2, kind: 'new2' } }); }
+    if (it.kind === 'new' && two.has(it.c.id)) wait.push({ at: q.length + 4, it: { c: it.c, type: typeFor(it.c, 1), kind: 'new2' } });
   });
   wait.forEach(w => q.push(w.it));
   return q;
@@ -1366,7 +1370,7 @@ function startSession(focus) {
   leave(); const q = focus ? buildFocus(focus) : buildSession();
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0 };
-  const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (d.st || 0) + 1; // sessions started, against sessions finished
+  const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   sfx('tap'); prepItem(); setView('sesion');
 }
@@ -1412,7 +1416,7 @@ function unlockNext() {
 function finish() {
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
-  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion');
+  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus) markDone('dosis'); // a focus round is not the day's dose
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
   const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
   const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0;
@@ -1474,7 +1478,7 @@ const canSpeak = () => !!S.caps.tts || !!esVoice;
 const VOCES = { Kore: 'Natural · mujer', Aoede: 'Natural · mujer 2', Charon: 'Natural · hombre', tel: 'Del teléfono · sin conexión' };
 const vozOn = () => !!(S.caps.tts && S.caps.tts.prefetch) && S.g.voz !== 'tel';
 const vozName = () => (VOCES[S.g.voz] && S.g.voz !== 'tel' ? S.g.voz : 'Kore');
-let sayTok = 0;
+let sayTok = 0, ttsOpen = 0; // ttsOpen: natural-voice sentences asked for and not yet ended (loading or playing)
 function deviceSay(text, slow) {
   return new Promise(res => {
     if (!esVoice) { res(false); return; }
@@ -1485,11 +1489,16 @@ function deviceSay(text, slow) {
 function sayP(text, slow) {
   text = sayClean(text); if (!text) return Promise.resolve(false);
   const tok = ++sayTok;
-  if (vozOn()) return S.caps.tts.speak(text, { voice: vozName(), rate: slow ? 0.8 : 1 }).then(() => true, e => { if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } return tok === sayTok ? deviceSay(text, slow) : false; });
+  if (vozOn()) { ttsOpen++; const shut = () => { ttsOpen = Math.max(0, ttsOpen - 1); }; return S.caps.tts.speak(text, { voice: vozName(), rate: slow ? 0.8 : 1 }).then(() => { shut(); return true; }, e => { shut(); if (e && e.code === 'not_granted') { S.caps.tts = null; soft(); } return tok === sayTok ? deviceSay(text, slow) : false; }); }
   return deviceSay(text, slow);
 }
 function speak(text, slow) { sayP(text, slow); }
-function hush() { sayTok++; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ } if (S.caps.tts && S.caps.tts.stop) S.caps.tts.stop(); }
+function hush() {
+  const tok = ++sayTok, tts = S.caps.tts; try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  if (!(tts && tts.stop)) return; tts.stop();
+  // the natural voice's stop() ends only the sentence playing now; one still loading would start when its sound arrives (up to 4.5 s): stop that one too
+  if (ttsOpen > 0) { let k = 0; const iv = setInterval(() => { if (tok !== sayTok || !ttsOpen || S.caps.tts !== tts || ++k > 25) { clearInterval(iv); return; } tts.stop(); }, 200); }
+}
 function vozRow() {
   if (!(S.caps.tts && S.caps.tts.prefetch)) return '';
   const cur = VOCES[S.g.voz] ? S.g.voz : 'Kore', st = S.caps.tts.state ? S.caps.tts.state() : '';
@@ -1594,9 +1603,11 @@ const numW = n => NUMW[n] || String(n), cap1 = s => s.charAt(0).toUpperCase() + 
 const eta = n => numW(Math.max(2, Math.round(n * 18 / 60)));
 /* days that count this week (Monday to today) and in the whole of last week */
 function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for (let k = mon; k <= t; k++) if (activeReal(k)) a++; for (let k = mon - 7; k < mon; k++) if (activeReal(k)) b++; return { a, b }; }
-/* the hero: what the next tap starts, from the same builder the tap uses */
-function heroText(ses) {
-  if (ses > 0) return { h1: 'Hecho por hoy', sub: ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.', btn: 'Otra ronda', ghost: true };
+/* the hero: what the next tap starts, from the same builder the tap uses. "Hecho por hoy" once a dose is finished (a focus round is not one;
+   on a day recorded by an older version, which has no st, any finished session was) */
+function heroText(d) {
+  const ses = d.ses || 0;
+  if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.', btn: 'Otra ronda', ghost: true };
   const q = buildSession().filter(x => x.kind !== 'new2'), n = q.length;
   if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.', btn: 'Empezar' };
   if (doseKind() === 'ease') return { h1: 'Vuelta suave', sub: (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos') + ', ' + eta(n) + ' minutos. Lo demás espera.', btn: 'Empezar' };
@@ -1605,7 +1616,7 @@ function heroText(ses) {
 }
 function vHoy() {
   const d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
-  const ses = d.ses || 0, bon = bonusMode(), hero = heroText(ses), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
+  const bon = bonusMode(), hero = heroText(d), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
   const more = left5 === 5 ? '' : plural(left5, 'respuesta más', 'respuestas más');
   const row1 = st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Con ' + (more || '5 respuestas') + ', hoy cuenta.'}` : 'Racha nueva: con ' + (more || 'cinco respuestas') + ', hoy cuenta.';
   const row2 = wkd.a >= 5 ? `Semana cumplida: <b>${plural(wkd.a, 'día', 'días')}</b>` : !wkd.a && wkd.b ? `Semana nueva. La pasada: <b>${plural(wkd.b, 'día', 'días')}</b>.` : `Esta semana: <b>${wkd.a} de 5 días</b>`;
