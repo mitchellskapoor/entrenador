@@ -1097,6 +1097,7 @@ function loadLocal() {
       S.lesLocal = Array.isArray(j.lessons) ? j.lessons : []; S.stories = Array.isArray(j.stories) ? j.stories : [];
       S.errs = Array.isArray(j.errs) ? j.errs : []; S.coach = j.coach && typeof j.coach === 'object' ? j.coach : null;
       if (j.g && typeof j.g === 'object') { S.g = Object.assign(newG(), j.g); if (typeof j.g.ritmo !== 'number' && (j.g.pace === 1 || j.g.pace === 2)) S.g.ritmo = j.g.pace; delete S.g.pace; if (!Array.isArray(S.g.un)) S.g.un = []; ['fzd', 'hs', 'hw', 'hwd'].forEach(k => { if (!S.g[k] || typeof S.g[k] !== 'object') S.g[k] = {}; }); }
+      S.sync = syncOf(j.sync); // the last sync note and class calendar, so the hero knows about the next class offline
     }
   } catch (e) { /* storage may be missing */ }
   // the class cards of the last sync, so the first session of the day has them even before the backend answers (deleted-card markers kept)
@@ -1104,7 +1105,16 @@ function loadLocal() {
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
-function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ srs: S.srs, days: S.days, cards: S.local, attempts: S.attempts, best: S.best, lessons: S.lesLocal.slice(0, 80), stories: S.stories.slice(0, 80), errs: S.errs.slice(-300), coach: S.coach, g: S.g })); } catch (e) { /* ignore */ } }
+function saveLocal() { try { localStorage.setItem(LS, JSON.stringify({ srs: S.srs, days: S.days, cards: S.local, attempts: S.attempts, best: S.best, lessons: S.lesLocal.slice(0, 80), stories: S.stories.slice(0, 80), errs: S.errs.slice(-300), coach: S.coach, g: S.g, sync: S.sync })); } catch (e) { /* ignore */ } }
+/* the sync note (sync/last, or the copy saved here) checked field by field: day and read are dates, up holds at most 8 class start times
+   (ISO strings with an offset) that are not long over, soonest first. read: when the calendar was read (scheduleRead, else day). null when there is nothing usable */
+function syncOf(y) {
+  if (!y || typeof y !== 'object') return null;
+  const isD = k => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k), day = isD(y.day) ? y.day : '', read = isD(y.scheduleRead) ? y.scheduleRead : isD(y.read) ? y.read : day, old = Date.now() - 3 * DAY;
+  const list = Array.isArray(y.upcoming) ? y.upcoming.map(x => x && x.start) : Array.isArray(y.up) ? y.up : [];
+  const up = list.filter(s => typeof s === 'string' && Number.isFinite(Date.parse(s)) && Date.parse(s) > old).sort((a, b) => Date.parse(a) - Date.parse(b)).slice(0, 8);
+  return day || read ? { day, preply: typeof y.preply === 'string' ? y.preply : '', up, read } : null;
+}
 const pend = {}, busy = {}, waiting = {};
 function push(path, make) {
   if (!db) return; pend[path] = make; if (busy[path]) return; busy[path] = true;
@@ -1190,11 +1200,44 @@ function tierOf(c, fc, bs) {
   if (c.k === 'tema' || c.k === 'refuerzo' || c.vb) return fc.indexOf(c.cat) >= 0 ? 2 : 3;
   return 1;
 }
-/* which dose the next tap starts: 'ease' (six due tiles, nothing new) after two or more days away with no finished session today, else 'norm' */
+/* which dose the next tap starts: 'warm' (the warm-up) when a class starts within 14 hours, none was done today and there are four things to
+   warm up with, even after today's dose; then, with no session finished today, 'ease' (six due tiles, nothing new) after two or more days away,
+   or 'post' (the normal dose, opening with the new lesson) when the newest lesson is at most two days old and has tiles not yet started; else 'norm' */
 function doseKind() {
-  const t = dayNum(); if (((S.days[dayKey()] || {}).ses || 0) > 0) return 'norm';
-  for (let i = 0; i <= 150; i++) { if (activeReal(t - i)) return i >= 3 ? 'ease' : 'norm'; }
-  return 'norm';
+  const d = S.days[dayKey()] || {}, cx = classCtx(), t = dayNum();
+  if (cx && cx.soon && !cx.warmed && buildWarm().length >= 4) return 'warm';
+  if ((d.ses || 0) > 0) return 'norm';
+  for (let i = 0; i <= 150; i++) { if (activeReal(t - i)) { if (i >= 3) return 'ease'; break; } }
+  return cx && cx.les && newLeft() > 0 && CARDS.some(c => !S.srs[c.id] && cardDate(c) === cx.les) ? 'post' : 'norm';
+}
+/* the class calendar of the last sync, trusted for ten days after it was read. next: the next class start (ms) or null; soon: within 14 hours;
+   warmed: a warm-up was done today, or, for a class later today, yesterday evening (so it is not offered again after midnight);
+   les: the newest lesson's date when it is at most two days old. null with no calendar, or an old one: then every hero is the normal one */
+function classCtx() {
+  const y = S.sync, t = dayNum(); if (!y || !Array.isArray(y.up) || !y.up.length || !/^\d{4}-\d{2}-\d{2}$/.test(y.read || '') || t - keyNum(y.read) > 10) return null;
+  const now = Date.now(), next = y.up.map(s => Date.parse(s)).filter(ms => ms > now).sort((a, b) => a - b)[0], L = allLessons()[0], ago = L ? t - keyNum(L.date) : -1;
+  const wu = n => !!(S.days[dayKey(n)] || {}).wu, warmed = wu(t) || (next != null && dayNum(next) === t && wu(t - 1));
+  return { next: next == null ? null : next, soon: next != null && next - now <= 14 * 36e5, warmed, les: ago >= 0 && ago <= 2 ? L.date : '' };
+}
+/* "Clase mañana a las 8:00." with the time in the phone's own time zone */
+const classAt = ms => { const n = dayNum(ms) - dayNum(); return 'Clase ' + (n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'el ' + dLabel(dayKey(dayNum(ms)))) + ' a las ' + new Date(ms).toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }) + '.'; };
+/* the warm-up before a class: up to six things the class will touch, in this order and without repeats: what the coach asked for, your own
+   corrections from the two newest lessons that have any (newest first), items of a focus category missed twice or more, topic drills of the
+   newest lesson in a focus category. A tile not started yet comes in new (two at most, within the day's limit); a seen sentence is said aloud.
+   Gender nouns stay out: an el/la tap is not a sentence to say, and the dose and the sprint review them */
+function buildWarm() {
+  const fc = focusCats(), bs = new Set(boostIds()), t = dayNum(), out = [], have = new Set(); let nw = Math.min(2, newLeft());
+  const add = c => {
+    if (out.length >= 6 || !c || have.has(c.id) || c.id.indexOf('g:') === 0) return; const e = S.srs[c.id];
+    if (!e) { if (nw <= 0 || !CARDSET.has(c.id)) return; nw--; have.add(c.id); out.push({ c, type: typeFor(c, 0), kind: 'new' }); return; }
+    have.add(c.id); out.push({ c, type: c.t === 'gap' && canDecir(c) ? 'decir' : c.t === 'flash' && !c.q ? 'vflip' : typeFor(c), kind: e.d <= t ? 'rev' : 'early' });
+  };
+  bs.forEach(id => add(item(id)));
+  const mine = CARDS.filter(c => cardDate(c) && tierOf(c, fc, bs) === 1), two = Array.from(new Set(mine.map(cardDate))).sort().reverse().slice(0, 2);
+  two.forEach(k => mine.filter(c => cardDate(c) === k).forEach(add));
+  CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean)).filter(c => fc.indexOf(c.cat) >= 0 && tough(c.id)).sort((a, b) => (S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)).forEach(add);
+  const L = allLessons()[0]; if (L) CARDS.filter(c => c.k === 'tema' && cardDate(c) === L.date && fc.indexOf(c.cat) >= 0).forEach(add);
+  return out;
 }
 function lastWpm() { const t = dayNum(); for (let i = 0; i < 150; i++) { const d = S.days[dayKey(t - i)]; if (d && d.wpm) return { wpm: d.wpm, key: dayKey(t - i) }; } return null; }
 function mergeById(lists) { const m = new Map(); lists.forEach(list => (list || []).forEach(x => { if (x && typeof x.id === 'string' && !x.off) m.set(x.id, x); })); return Array.from(m.values()); }
@@ -1366,7 +1409,7 @@ function buildFocus(cat) {
   seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
   const out = seen.slice(0, 9).map(c => ({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' })), have = () => new Set(out.map(x => x.c.id));
   if (!fallos) {
-    CARDS.filter(c => !S.srs[c.id] && c.cat === cat).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length))).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' }));
+    CARDS.filter(c => !S.srs[c.id] && c.cat === cat).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length), newLeft())).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' })); // within the day's new-tile limit
     if (cat === 'subj' || cat === 'past') verbPick(Math.min(3, Math.max(0, 13 - out.length)), have(), cat).forEach(c => out.push({ c, type: 'elegir', kind: 'verb' }));
     BANK.filter(x => !S.srs[x.id] && x.cat === cat).slice(0, Math.max(0, Math.min(2, 12 - out.length))).forEach(c => out.push({ c, type: 'elegir', kind: 'bank' }));
   }
@@ -1383,12 +1426,15 @@ function arrange(items) {
   for (let i = 0; i < out.length - 1; i++) { if (key(out[i]) !== key(out[i + 1])) continue; for (let j = i + 2; j < out.length; j++) { if (key(out[j]) !== key(out[i])) { const x = out[i + 1]; out[i + 1] = out[j]; out[j] = x; break; } } }
   return out;
 }
-function buildSession() {
-  const p = plan(), ease = doseKind() === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
+function buildSession(kind) {
+  kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
+  const p = plan(), ease = kind === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
   const put = (c, type, kind) => { first.push({ c, type, kind }); inS.add(c.id); };
   // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry
   if (!ease) {
-    const A = p.A.slice(), B = p.B.slice();
+    const A = p.A.slice(), B = p.B.slice(), les = kind === 'post' ? (classCtx() || {}).les : '', up = (L, i) => { if (i > 0) L.unshift(L.splice(i, 1)[0]); return i >= 0; };
+    // after a class, the first tile from list B is one of that lesson (or, when B has none, the first from list A)
+    if (les && !up(B, B.findIndex(c => cardDate(c) === les))) up(A, A.findIndex(c => cardDate(c) === les));
     for (let i = 0; i < p.today; i++) { const L = i % 2 ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
@@ -1437,9 +1483,9 @@ function prepItem() {
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
 function startSession(focus) {
-  leave(); const q = focus ? buildFocus(focus) : buildSession();
+  leave(); const kind = focus ? '' : doseKind(), q = focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
-  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0 };
+  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm' };
   const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   sfx('tap'); prepItem(); setView('sesion');
@@ -1486,7 +1532,8 @@ function unlockNext() {
 function finish() {
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
-  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus) markDone('dosis'); // a focus round is not the day's dose
+  addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus && !r.warm) markDone('dosis'); // a focus round or a warm-up is not the day's dose
+  if (r.warm) d.wu = 1; // the warm-up before a class is done for today
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
   const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
   const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0;
@@ -1494,7 +1541,8 @@ function finish() {
   if (firstToday && st > 0 && st % 7 === 0 && S.g.fz < 2) { S.g.fz++; gotFz = true; }
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
   d.dv = p2.rev.filter(c => p2.tier(c) <= 3).length; // class material still due after this session: the backlog that matters
-  S.done = { kind: 'sesion', xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
+  const nt = tally(); d.fu = nt[2] + nt[3]; // tiles at box 3 or above, so home can show the change over a week
+  S.done = { kind: 'sesion', warm: !!r.warm,xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
@@ -1579,7 +1627,7 @@ function warm(list) { if (vozOn()) S.caps.tts.prefetch(list.map(sayClean).filter
 
 /* ---------- shared pieces ---------- */
 const DOW = () => (new Date().getDay() + 6) % 7;
-const bonusMode = () => ['habla', 'verbos', 'historias', 'sprint', 'verbos', 'sonidos', 'habla'][DOW()];
+const bonusMode = () => ''; // no mode is worth double any more (it pushed the gender sprint); modeXP stays for its callers
 const modeXP = (k, n) => n * (bonusMode() === k ? 2 : 1);
 /* when your last two days passed a bigger goal with room to spare, offer it */
 function goalUp() {
@@ -1587,11 +1635,11 @@ function goalUp() {
   if (xs.length < 2) return null; const lo = Math.min(xs[0], xs[1]), up = GOALS.filter(g => g > S.g.goal && g * 1.2 <= lo);
   return up.length ? { g: up[up.length - 1], lo } : null;
 }
-/* ---------- daily challenges: your session, your weak spot, and the double-XP mode; all three open a chest ---------- */
+/* ---------- daily challenges: your dose and your weak spot; both open a chest ---------- */
 const spGoal = () => clamp(Math.round((S.best || 0) * 0.8), 12, 30);
 const catGoal = c => (c === 'art' ? 10 : 5);
 const RETO = {
-  ses: { t: () => 'Termina una sesión', n: () => 1, cur: d => d.ses || 0, ic: 'play', at: () => 'data-act="start"' },
+  ses: { t: () => 'Termina tu dosis de hoy', n: () => 1, cur: d => ((d.bl || {}).dosis || ((d.ses || 0) > 0 && d.st == null) ? 1 : 0), ic: 'play', at: () => 'data-act="start"' },
   cat: { t: c => 'Acierta ' + catGoal(c) + ' de ' + CAT[c].n.toLowerCase(), n: catGoal, cur: (d, c) => ((d.a || {})[c] || [0])[0], ic: 'target', at: c => `data-act="focus" data-v="${c}"` },
   tough: { t: () => 'Acierta 3 de lo que más te cuesta', n: () => 3, cur: d => d.tg || 0, ic: 'target', at: () => 'data-act="focus" data-v="fallos"' },
   combo: { t: () => 'Consigue 8 seguidas en una sesión', n: () => 8, cur: d => d.cb || 0, ic: 'fire', at: () => 'data-act="start"' },
@@ -1602,14 +1650,14 @@ const RETO = {
   habla: { t: () => 'Habla un minuto en voz alta', n: () => 1, cur: d => ((d.bl || {}).habla ? 1 : 0), ic: 'mic', at: () => 'data-act="mode" data-b="habla"' },
   sonidos: { t: () => 'Practica la j y la r', n: () => 1, cur: d => ((d.bl || {}).sonidos ? 1 : 0), ic: 'wave', at: () => 'data-act="mode" data-b="sonidos"' }
 };
-/* chosen once a day and kept: the second alternates between your weak category and your hardest items */
+/* chosen once a day and kept: the dose, then your focus category or (on odd days) your hardest items. A list of three saved by an older
+   version stays valid for its day */
 function retoKeys() {
   const d = today(), ok = id => { const p = String(id).split(':'); return !!RETO[p[0]] && (p[0] !== 'cat' || !!CAT[p[1]]); };
-  if (Array.isArray(d.rs) && d.rs.length === 3 && d.rs.every(ok)) return d.rs;
-  const bm = bonusMode(), nTough = Object.keys(S.srs).filter(id => (S.srs[id].w || 0) >= 2).length;
-  const two = dayNum() % 2 && nTough >= 3 ? 'tough' : 'cat:' + (focusCats()[0] || 'art');
-  const three = bm === 'historias' ? (storyList().length ? 'historia' : 'nuevos') : RETO[bm] ? bm : 'combo';
-  d.rs = ['ses', two, three]; return d.rs;
+  if (Array.isArray(d.rs) && (d.rs.length === 2 || d.rs.length === 3) && d.rs.every(ok)) return d.rs;
+  const nTough = Object.keys(S.srs).filter(id => (S.srs[id].w || 0) >= 2).length;
+  const two = dayNum() % 2 && nTough >= 3 ? 'tough' : 'cat:' + (focusCats()[0] || 'prep');
+  d.rs = ['ses', two]; return d.rs;
 }
 function retos() {
   const keys = retoKeys(), d = S.days[dayKey()] || {}, bm = bonusMode();
@@ -1626,9 +1674,9 @@ function retoRow(x, fresh) {
 }
 function chestHtml(R) {
   const d = S.days[dayKey()] || {}, k = (S.g.ch || 0) + 1;
-  if (d.chest) return `<p class="chest-done">${IC.gift}<span>Cofre abierto: <b>+${d.chest} XP</b>${d.chf ? ' y un comodín' : ''}. Mañana, tres retos nuevos.</span></p>`;
+  if (d.chest) return `<p class="chest-done">${IC.gift}<span>Cofre abierto: <b>+${d.chest} XP</b>${d.chf ? ' y un comodín' : ''}. Mañana, retos nuevos.</span></p>`;
   if (R.every(x => x.done)) return `<button class="btn gold chest" data-act="cofre">${IC.gift}Abrir el cofre</button>`;
-  return `<p class="chest-note">${IC.gift}<span>Completa los tres y abre el cofre${k % 5 === 0 ? ': este trae un comodín' : ''}.</span></p>`;
+  return `<p class="chest-note">${IC.gift}<span>Completa ${R.length === 2 ? 'los dos' : 'los tres'} y abre el cofre${k % 5 === 0 ? ': este trae un comodín' : ''}.</span></p>`;
 }
 function retosHtml(fresh) {
   const R = retos(), k = R.filter(x => x.done).length, nw = new Set((fresh || []).map(x => x.id));
@@ -1669,6 +1717,8 @@ function speedBar(w) { return `<div class="spd" role="img" aria-label="${w} pala
 /* ---------- home ---------- */
 const NUMW = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince'];
 const numW = n => NUMW[n] || String(n), cap1 = s => s.charAt(0).toUpperCase() + s.slice(1);
+/* plural() with the number in bold, for counts inside a line of text: "<b>5</b> fuertes" */
+const bPlural = (n, one, many) => plural(n, one, many).replace(/^-?\d+/, m => '<b>' + m + '</b>');
 /* minutes for a dose of n tiles, at about 18 seconds a tile, as a word */
 const eta = n => numW(Math.max(2, Math.round(n * 18 / 60)));
 /* days that count this week (Monday to today) and in the whole of last week */
@@ -1676,22 +1726,28 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
 /* the hero: what the next tap starts, from the same builder the tap uses. "Hecho por hoy" once a dose is finished (a focus round is not one;
    on a day recorded by an older version, which has no st, any finished session was) */
 function heroText(d) {
-  const ses = d.ses || 0;
+  const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
+  if (kind === 'warm') { const n = buildWarm().length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases en voz alta, ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
   if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.', btn: 'Otra ronda', ghost: true };
-  const q = buildSession().filter(x => x.kind !== 'new2'), n = q.length;
+  const q = buildSession(kind).filter(x => x.kind !== 'new2'), n = q.length, tiles = (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos');
   if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.', btn: 'Empezar' };
-  if (doseKind() === 'ease') return { h1: 'Vuelta suave', sub: (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos') + ', ' + eta(n) + ' minutos. Lo demás espera.', btn: 'Empezar' };
-  const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2);
-  return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (mine ? ' Primero, tus frases de clase.' : ''), btn: 'Empezar' };
+  if (kind === 'ease') return { h1: 'Vuelta suave', sub: tiles + ', ' + eta(n) + ' minutos. Lo demás espera.', btn: 'Empezar' };
+  // after a class: said only when the dose really starts something of that lesson
+  if (kind === 'post' && q.some(x => x.kind === 'new' && cardDate(x.c) === cx.les)) return { h1: 'Tu clase del ' + dLabel(cx.les) + ' ya está aquí', sub: tiles + ', unos ' + eta(n) + ' minutos. Estrenas lo de esa clase.', btn: 'Empezar' };
+  // a class within 14 hours, no warm-up done for it and yet none offered (fewer than four things to warm up with): at least say when the class is
+  const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2), soon = cx && cx.soon && !cx.warmed ? ' ' + classAt(cx.next) : '';
+  return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (mine ? ' Primero, tus frases de clase.' : '') + soon, btn: 'Empezar' };
 }
 function vHoy() {
   const d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
-  const bon = bonusMode(), hero = heroText(d), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
+  const hero = heroText(d), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
   const more = left5 === 5 ? '' : plural(left5, 'respuesta más', 'respuestas más');
   const row1 = st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Con ' + (more || '5 respuestas') + ', hoy cuenta.'}` : 'Racha nueva: con ' + (more || 'cinco respuestas') + ', hoy cuenta.';
   const row2 = wkd.a >= 5 ? `Semana cumplida: <b>${plural(wkd.a, 'día', 'días')}</b>` : !wkd.a && wkd.b ? `Semana nueva. La pasada: <b>${plural(wkd.b, 'día', 'días')}</b>.` : `Esta semana: <b>${wkd.a} de 5 días</b>`;
-  const nx =lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), wk = weakCat() || (focusCats()[0] ? { cat: focusCats()[0], pct: (acc(focusCats()[0], 14) || {}).pct } : null), stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
-  const ex = (k, ic, t, s) => `<button class="ex${bon === k ? ' bonus' : ''}" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span>${bon === k ? '<em>Hoy vale doble</em>' : ''}</button>`;
+  const nx =lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), rf = focusCats()[0], rfp = rf ? (acc(rf, 14) || {}).pct : null, stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
+  const ex = (k, ic, t, s) => `<button class="ex" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span></button>`;
+  // progress that moves: tiles in play and tiles at box 3 or above, with the change since a session finished a week or more ago
+  const live = n[1] + n[2] + n[3], fu = n[2] + n[3], wk1 = [7, 8, 9, 10, 11, 12, 13, 14].map(i => (S.days[dayKey(dayNum() - i)] || {}).fu).find(x => typeof x === 'number' && x >= 0), up7 = wk1 != null && fu > wk1 ? ' (+' + (fu - wk1) + ' en una semana)' : '';
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
@@ -1700,8 +1756,8 @@ function vHoy() {
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
 ${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
-<section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('refuerzo', IC.target, 'Refuerzo', wk ? esc(CAT[wk.cat].s) + (wk.pct != null ? ' · ' + wk.pct + '%' : '') : 'Tus fallos')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}</section>
-<section class="card sec"><div class="sec-h"><h2>Nivel ${lv.n} · ${esc(lv.name)}</h2><a class="link" href="#mosaico">Tu mosaico</a></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div><p class="hint">${lv.hi - S.g.xp} XP para ${esc(nx)}. <b>${n[3]}</b> de ${CARDS.length} azulejos dominados.</p>${miniWall()}</section>`;
+<section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('refuerzo', IC.target, 'Refuerzo', rf ? esc(CAT[rf].s) + (rfp != null ? ' · ' + rfp + '%' : '') : 'Tus fallos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}</section>
+<section class="card sec"><div class="sec-h"><h2>Nivel ${lv.n} · ${esc(lv.name)}</h2><a class="link" href="#mosaico">Tu mosaico</a></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div><p class="hint">${lv.hi - S.g.xp} XP para ${esc(nx)}. ${bPlural(live, 'azulejo en marcha', 'azulejos en marcha')} · ${bPlural(fu, 'fuerte', 'fuertes')}${up7}</p>${miniWall()}</section>`;
 }
 
 /* the coach's plan: what to lean on this week, how it is going, and what to ask Olga */
@@ -1809,8 +1865,8 @@ function vFin() {
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
     return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
-  const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1);
-  return `<section class="fin"><p class="eyebrow">${d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
+  const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
+  return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
 ${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
@@ -1819,7 +1875,15 @@ ${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
 <div class="card sec">${retosHtml(d.retos)}</div>
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
-<div class="row"><button class="btn ghost" data-act="start">Otra ronda</button><button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+${ask.length ? `<div class="card sec"><h2>Para preguntar en clase</h2><ul lang="es">${ask.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+${d.warm ? aulaCard() : ''}
+<div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : '<button class="btn ghost" data-act="start">Otra ronda</button>'}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+}
+/* sentences to say in class instead of switching to English: one a day, after the warm-up */
+const AULA = ['¿Cómo se dice esto en español?', '¿Qué significa esa palabra?', '¿Puedes repetirlo, por favor?', 'Más despacio, por favor.', 'No he entendido la última parte.', '¿Me puedes dar un ejemplo?', '¿Está bien dicho así?', '¿Qué diferencia hay entre las dos?', '¿Cómo se escribe?', 'Déjame pensar un momento.', 'No me acuerdo de la palabra.', 'Lo que quiero decir es que…', '¿Puedo decirlo de otra manera?', '¿Por qué va en subjuntivo aquí?', '¿Es masculino o femenino?', 'Espera, lo intento otra vez.'];
+function aulaCard() {
+  const s = AULA[dayNum() % AULA.length];
+  return `<div class="card unlock aula"><p class="eyebrow">Hoy, en español</p><p class="hint">Dilo así en clase, sin pasar al inglés:</p><p class="es" lang="es">${esc(s)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(s)}">Escuchar</button>` : ''}</div>`;
 }
 function countUp() {
   const el = $('#xpn'); if (!el || el.dataset.done) return; el.dataset.done = '1';
@@ -1886,10 +1950,10 @@ function calendar() {
   return `<div class="cal-h" aria-hidden="true">${DIA1.map(l => `<span>${l}</span>`).join('')}</div><div class="cal" role="img" aria-label="Días con práctica en las últimas cinco semanas">${cells.join('')}</div>`;
 }
 function vMosaico() {
-  const n = tally(), G = groupCards(), st = streakLen();
-  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[3]} de ${CARDS.length} dominados</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}</section>
+  const n = tally(), G = groupCards(), st = streakLen(), parked = plan().parked;
+  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: entran cuando haya hueco.</p>` : ''}</section>
 ${toughHtml()}
-${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><span>${g.cards.filter(c => strong(c.id) === 3).length} de ${g.cards.length}</span></div><div class="wall">${g.cards.map(c => tileHtml(c.id)).join('')}</div></section>`).join('')}
+${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><span>${plural(g.cards.filter(c => strong(c.id) >= 2).length, 'fuerte', 'fuertes')} de ${g.cards.length}</span></div><div class="wall">${g.cards.map(c => tileHtml(c.id)).join('')}</div></section>`).join('')}
 <section class="card sec"><h2>Velocidad al hablar</h2>${speedChart()}</section>
 <section class="card sec"><h2>Aciertos por tipo</h2><p class="hint">Últimos 14 días, primera respuesta.</p><div class="meters">${CATS.map(meter).join('')}</div></section>
 <section class="card sec"><h2>Constancia</h2><p class="hint">${st ? 'Racha de ' + plural(st, 'día', 'días') + '.' : 'Sin racha todavía.'} Mejor sprint: ${plural(S.best, 'acierto', 'aciertos')}.</p>${calendar()}</section>
@@ -1927,7 +1991,7 @@ function renderSheet() {
 /* ---------- lessons ---------- */
 function lessonRow(l) {
   const fx = Array.isArray(l.fixes) ? l.fixes : [], pr = (Array.isArray(l.pron) ? l.pron : []).filter(p => p && typeof p.score === 'number' && p.score < 50), cards = CARDS.filter(c => cardDate(c) === l.date);
-  const meta = [typeof l.share === 'number' ? `Hablaste el <b>${l.share}%</b>` : '', typeof l.words === 'number' ? `<b>${l.words}</b> palabras` : '', cards.length ? `<b>${cards.filter(c => strong(c.id) === 3).length}</b> de ${cards.length} azulejos dominados` : ''].filter(Boolean);
+  const meta = [typeof l.share === 'number' ? `Hablaste el <b>${l.share}%</b>` : '', typeof l.words === 'number' ? `<b>${l.words}</b> palabras` : '', cards.length ? `<b>${cards.filter(c => S.srs[c.id]).length}</b> de ${cards.length} ${cards.length === 1 ? 'visto' : 'vistos'} · ${bPlural(cards.filter(c => strong(c.id) >= 2).length, 'fuerte', 'fuertes')}` : ''].filter(Boolean);
   return `<li class="card"><div class="les-h"><b>${esc(l.title || 'Clase')}</b><span>${esc(dLabel(l.date))}</span></div>${typeof l.wpm === 'number' ? speedBar(l.wpm) : ''}${meta.length ? `<p class="les-m">${meta.map(x => `<span>${x}</span>`).join('')}</p>` : ''}
 ${Array.isArray(l.topics) && l.topics.length ? `<div class="topics">${l.topics.slice(0, 4).map(t => `<span class="chip plain">${esc(t)}</span>`).join('')}</div>` : ''}
 ${fx.map(f => `<p class="fixl" lang="es"><s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${f.why ? `<span class="why" lang="en">${esc(f.why)}</span>` : ''}</p>`).join('')}
@@ -1949,7 +2013,7 @@ function vClases() {
   else if (im.st === 'ready') imp = `${impPreview(im.res)}<div class="row"><button class="btn ghost" data-act="impdrop">Descartar</button><button class="btn" data-act="impsave" id="go">Guardar</button></div>`;
   else if (!can) imp = '<p class="lede">Aquí Claude no puede leer capturas. Mándalas a Claude en el chat y él las añade.</p>';
   else imp = `${S.caps.img ? `<div class="field"><label for="imp-files">Capturas de Preply</label><input type="file" id="imp-files" accept="image/*" multiple><p class="hint">${im.files.length ? plural(im.files.length, 'captura elegida', 'capturas elegidas') + '.' : 'Las pestañas Feedback, Progress y Vocabulary de Lesson Insights.'}</p></div>` : ''}<div class="field"><label for="imp-text">${S.caps.img ? 'O pega el texto' : 'Pega el texto de Lesson Insights'}</label><textarea class="inp" id="imp-text" rows="4" autocomplete="off"></textarea></div>${im.err ? `<p class="note" role="status">${esc(im.err)}</p>` : ''}<button class="btn" data-act="impread">Leer con Claude</button>`;
-  return `<section class="sec"><p class="eyebrow">Clases</p><h1>${plural(L.length, 'clase registrada', 'clases registradas')}</h1><p class="lede">Las clases nuevas llegan solas después de cada clase, si tu ordenador está encendido. Desde el móvil, añade una aquí con capturas de pantalla.</p>${sy ? `<p class="hint" id="sync">Última sincronización automática: ${esc(dLabel(sy.day))}.${sy.preply === 'blocked' ? ' No pudo leer Preply. Añade la clase con capturas.' : ''}</p>` : ''}${im.msg ? `<p class="note" role="status">${esc(im.msg)}</p>` : ''}</section>
+  return `<section class="sec"><p class="eyebrow">Clases</p><h1>${plural(L.length, 'clase registrada', 'clases registradas')}</h1><p class="lede">Las clases nuevas llegan solas después de cada clase, si tu ordenador está encendido. Desde el móvil, añade una aquí con capturas de pantalla.</p>${sy && sy.day ? `<p class="hint" id="sync">Última sincronización automática: ${esc(dLabel(sy.day))}.${sy.preply === 'blocked' ? ' No pudo leer Preply. Añade la clase con capturas.' : ''}</p>` : ''}${im.msg ? `<p class="note" role="status">${esc(im.msg)}</p>` : ''}</section>
 <section class="card sec"><div class="sec-h"><h2>Añadir una clase</h2>${im.st === 'idle' ? `<button class="link" data-act="impopen">${im.open ? 'Cerrar' : 'Abrir'}</button>` : ''}</div>${im.open || im.st !== 'idle' ? imp : ''}</section>
 <ul class="les">${L.slice(0, 20).map(lessonRow).join('')}</ul>`;
 }
@@ -2369,7 +2433,7 @@ function startMode(k) {
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
   if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
   if (k === 'historias') return setView('historias');
-  if (k === 'refuerzo') { const w = weakCat(); startSession(w ? w.cat : 'fallos'); if (!S.run) setView('hoy'); return; }
+  if (k === 'refuerzo') { startSession(focusCats()[0] || 'fallos'); if (!S.run) setView('hoy'); return; } // what the tile says: the first focus category
   if (k === 'deberes') {
     const L = hwPending() || allLessons().find(l => typeof l.homework === 'string' && l.homework.trim());
     if (!L) { toast('No hay deberes apuntados.'); return setView('hoy'); }
@@ -2459,7 +2523,7 @@ async function syncDown() {
       S.attempts.sort((a, b) => (b.t || 0) - (a.t || 0)); S.attempts = S.attempts.slice(0, 40);
     }
     if (res[4]) { S.lesRemote = rows(res[4]); S.lesLocal = mergeById([S.lesLocal, S.lesRemote]); }
-    if (res[5] && res[5].exists) { const y = res[5].data() || {}; if (/^\d{4}-\d{2}-\d{2}$/.test(y.day || '')) S.sync = { day: y.day, preply: y.preply }; }
+    if (res[5] && res[5].exists) { const y = syncOf(res[5].data()); if (y) S.sync = y; } // the class calendar comes with it; a note without one clears the old one
     if (res[6] && res[6].exists) mergeGame(res[6].data() || {});
     if (res[7]) S.stories = rows(res[7]).filter(storyOk);
     if (res[8] && res[8].exists) { // mistakes from every device, oldest first
@@ -2663,6 +2727,7 @@ function boot() {
   if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
+  if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
