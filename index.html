@@ -557,7 +557,8 @@ const dLabel = k => { const p = String(k).split('-'); return Number(p[2]) + ' ' 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const x = a[i]; a[i] = a[j]; a[j] = x; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
-const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+// accents do not count, but ñ is a letter of its own (año is not ano): it is kept aside while the marks are stripped
+const norm = s => String(s).normalize('NFC').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const exact = s => String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const words = s => String(s).trim().split(/\s+/).filter(Boolean);
 const bare = w => String(w).replace(/^[¿¡«"“(]+/, '').replace(/[.,;:!?»"”)]+$/, '');
@@ -1204,7 +1205,7 @@ function tierOf(c, fc, bs) {
 function doseKind(noWarm) {
   const d = S.days[dayKey()] || {}, cx = classCtx(), t = dayNum();
   if (!noWarm && cx && cx.soon && !cx.warmed && buildWarm().length >= 4) return 'warm';
-  if ((d.bl && d.bl.dosis) || ((d.ses || 0) > 0 && !d.wu)) return 'norm'; // the dose is done, or a session finished on a day with no warm-up
+  if ((d.bl && d.bl.dosis) || ((d.ses || 0) > 0 && d.st == null)) return 'norm'; // the dose is done, or a day recorded by an older version, where any finished session was the dose
   for (let i = 0; i <= 150; i++) { if (activeReal(t - i)) { if (i >= 3) return 'ease'; break; } }
   return cx && cx.les && newLeft() > 0 && CARDS.some(c => !S.srs[c.id] && cardDate(c) === cx.les) ? 'post' : 'norm';
 }
@@ -1371,6 +1372,15 @@ function checkSentence(input, target) {
   if (lev1(a.split(' '), b.split(' ')) || (b.length >= 8 && lev1(a, b))) return { res: 'near', note: 'word', want: target };
   return { res: 'no' };
 }
+/* a gap card's whole sentence: one word away is a near miss, but a real word is never a typo (as in checkText): the sentence with one of
+   the card's wrong options, or, on a verb card, a word swapped for another form from the verb tables, is wrong */
+function checkGapSentence(c, input) {
+  const r = checkSentence(input, full(c)); if (r.res !== 'near' || c.t !== 'gap' || !(c.vb || c.cat === 'subj' || c.cat === 'past')) return r;
+  const n = norm(input), gw = n.split(' '), tw = norm(full(c)).split(' ');
+  if ((Array.isArray(c.o) ? c.o : []).some(w => typeof w === 'string' && w !== '—' && norm(w) !== norm(c.a) && n === norm(full(Object.assign({}, c, { a: w }))))) return { res: 'no' };
+  const i = gw.length === tw.length ? gw.findIndex((w, j) => w !== tw[j]) : -1;
+  return i >= 0 && formsOf(gw[i]).length ? { res: 'no' } : r;
+}
 
 /* ---------- what to practice ---------- */
 function plan() {
@@ -1444,15 +1454,16 @@ function buildSession(kind) {
   for (const c of p.rev) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
   for (const any of ease ? [false, true] : [true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !hard(c))) put(c, typeFor(c), 'rev'); }
   // still short: two of your shakiest items from the kinds of mistake you are working on, even before they are due; then other tiles not yet due
-  const fc = focusCats(), t = dayNum();
+  // (never one answered today: a second dose would serve again what you just did)
+  const fc = focusCats(), t = dayNum(), todayDone = c => !!S.srs[c.id].l && dayNum(S.srs[c.id].l) === t;
   if (!ease && fc.length && first.length < size) {
     CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean))
-      .filter(c => !inS.has(c.id) && S.srs[c.id] && S.srs[c.id].d > t && fc.indexOf(c.cat) >= 0 && boxOf(c.id) <= 3)
+      .filter(c => !inS.has(c.id) && S.srs[c.id] && S.srs[c.id].d > t && !todayDone(c) && fc.indexOf(c.cat) >= 0 && boxOf(c.id) <= 3)
       .sort((a, b) => ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)))
       .slice(0, Math.min(2, size - first.length)).forEach(c => put(c, typeFor(c), 'early'));
   }
   // padded to the full dose (never with hard tiles in a comeback), so a dose has its ten first tries whenever ten tiles exist
-  if (first.length < size) earlyPick(1e4, inS).filter(c => !hard(c)).slice(0, size - first.length).forEach(c => put(c, typeFor(c), 'early'));
+  if (first.length < size) earlyPick(1e4, inS).filter(c => !hard(c) && !todayDone(c)).slice(0, size - first.length).forEach(c => put(c, typeFor(c), 'early'));
   // easy first (arrange opens with vocabulary) and easy last: a quick tile moves to the end when the last one is class material
   const ord = arrange(first), last = ord.length - 1;
   if (last > 0 && p.tier(ord[last].c) <= 3) for (let j = last - 1; j >= 0; j--) { if (p.tier(ord[j].c) >= 4) { const x = ord[j]; ord[j] = ord[last]; ord[last] = x; break; } }
@@ -1486,7 +1497,9 @@ function startSession(focus, dose) {
   leave(); const kind = focus ? '' : doseKind(dose), q =focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm' };
-  const fc = focusCats(), bs = new Set(boostIds()), d = today(); d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
+  const fc = focusCats(), bs = new Set(boostIds()), d = today();
+  if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
+  d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   sfx('tap'); prepItem(); setView('sesion');
 }
@@ -1532,7 +1545,7 @@ function unlockNext() {
 function finish() {
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
-  if (d.st == null) d.st = 1; // started before midnight: without st this day would read as an older version's, where any finished session was the dose
+  if (d.st == null) { if ((d.ses || 0) > 0) d.bl.dosis = 1; d.st = 1; } // an older version's day keeps its dose; started before midnight: without st this day would read as an older version's, where any finished session was the dose
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus && !r.warm) markDone('dosis'); // a focus round or a warm-up is not the day's dose
   if (r.warm) d.wu = Date.now(); // when the warm-up was done, so it counts for the next class only (classCtx)
   d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
@@ -1874,13 +1887,13 @@ function vFin() {
 ${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
 ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
-${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div><p class="hint">Mañana, otra dosis.</p></div>` : ''}
+${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div>${((S.days[dayKey()] || {}).bl || {}).dosis ? '<p class="hint">Mañana, otra dosis.</p>' : ''}</div>` : ''}
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
 <div class="card sec">${retosHtml(d.retos)}</div>
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
 ${ask.length ? `<div class="card sec"><h2>Para preguntar en clase</h2><ul lang="es">${ask.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 ${d.warm ? aulaCard() : ''}
-<div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : '<button class="btn ghost" data-act="start">Otra ronda</button>'}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+<div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : `<button class="btn ghost" data-act="start">${doseKind() === 'warm' ? 'Calentar' : 'Otra ronda'}</button>`}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
 }
 /* sentences to say in class instead of switching to English: one a day, after the warm-up */
 const AULA = ['¿Cómo se dice esto en español?', '¿Qué significa esa palabra?', '¿Puedes repetirlo, por favor?', 'Más despacio, por favor.', 'No he entendido la última parte.', '¿Me puedes dar un ejemplo?', '¿Está bien dicho así?', '¿Qué diferencia hay entre las dos?', '¿Cómo se escribe?', 'Déjame pensar un momento.', 'No me acuerdo de la palabra.', 'Lo que quiero decir es que…', '¿Puedo decirlo de otra manera?', '¿Por qué va en subjuntivo aquí?', '¿Es masculino o femenino?', 'Espera, lo intento otra vez.'];
@@ -1954,7 +1967,7 @@ function calendar() {
 }
 function vMosaico() {
   const n = tally(), G = groupCards(), st = streakLen(), parked = plan().parked;
-  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: ${parked === 1 ? 'entra' : 'entran'} cuando haya hueco.</p>` : ''}</section>
+  return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: ${parked === 1 ? 'espera' : 'esperan'} fuera de la dosis; los practicas en Refuerzo.</p>` : ''}</section>
 ${toughHtml()}
 ${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><span>${plural(g.cards.filter(c => strong(c.id) >= 2).length, 'fuerte', 'fuertes')} de ${g.cards.length}</span></div><div class="wall">${g.cards.map(c => tileHtml(c.id)).join('')}</div></section>`).join('')}
 <section class="card sec"><h2>Velocidad al hablar</h2>${speedChart()}</section>
@@ -1980,7 +1993,7 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   }
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
-    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Una sesión da entre 120 y 250 XP. Para la racha bastan cinco respuestas al día.</p>`
+    return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Para la racha bastan cinco respuestas al día.</p>`
       + '<p class="hint">Azulejos nuevos: dos por dosis, hasta seis al día. Entran más cuando quedan pocos repasos.</p>';
   }
   return '';
@@ -2466,8 +2479,8 @@ function doCheck() {
   let res;
   if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
   else if (t === 'vtype') res = checkText(val, [c.a].concat(alts(c.a)), { art: true }); // the whole answer as the panel shows it, or any one of its alternatives
-  else if (t === 'traducir') res = checkSentence(val, full(c));
-  else if (t === 'dictado') { res = checkSentence(val, full(c)); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
+  else if (t === 'traducir') res = checkGapSentence(c, val);
+  else if (t === 'dictado') { res = checkGapSentence(c, val); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
   else return;
   resolve(res.res, { given: val, tilde: res.tilde, note: res.note });
 }
