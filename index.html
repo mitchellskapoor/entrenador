@@ -959,14 +959,14 @@ function verbItem(id) {
   return Object.assign(base, { s, a, o, why: vTip(inf, V, tn, lead), vh: inf, tab: tn === 'part' ? AUX.map(x => x + ' ' + V.part) : V[tn].slice(), pi: p });
 }
 /* every form in the verb tables by its loose spelling, so a wrong answer can be named: {inf, tn, p, form, ex}, ex when the accents match too.
-   tn is a tense key, 'part', or 'inf' for the infinitive; p is the person 0 to 5, or -1 when there is none (participle, infinitive, hay) */
-const TEN = { pres: 'present', subj: 'present subjunctive', indef: 'preterite', fut: 'future', part: 'past participle', inf: 'infinitive' };
+   tn is a tense key, 'part', 'ger' or 'inf' for the infinitive; p is the person 0 to 5, or -1 when there is none (participle, gerund, infinitive, hay) */
+const TEN = { pres: 'present', subj: 'present subjunctive', indef: 'preterite', fut: 'future', part: 'past participle', ger: 'gerund', inf: 'infinitive' };
 let FIDX = null;
 function formsOf(val) {
   const n = norm(val == null ? '' : val), x = exact(val == null ? '' : val); if (!n || n.indexOf(' ') >= 0) return [];
   if (!FIDX) {
     FIDX = new Map(); const add = (form, inf, tn, p) => { const k = norm(form), L = FIDX.get(k) || []; L.push({ inf, tn, p, form }); FIDX.set(k, L); };
-    Object.keys(VERB).forEach(inf => { const V = VERB[inf]; add(inf, inf, 'inf', -1); ['pres', 'subj', 'indef', 'fut'].forEach(tn => V[tn].forEach((f, p) => add(f, inf, tn, p))); add(V.part, inf, 'part', -1); });
+    Object.keys(VERB).forEach(inf => { const V = VERB[inf]; add(inf, inf, 'inf', -1); ['pres', 'subj', 'indef', 'fut'].forEach(tn => V[tn].forEach((f, p) => add(f, inf, tn, p))); add(V.part, inf, 'part', -1); if (V.ger) add(V.ger, inf, 'ger', -1); });
     add('haber', 'haber', 'inf', -1); Object.keys(HAB).forEach(tn => add(HAB[tn].a, 'haber', tn, -1));
   }
   return (FIDX.get(n) || []).map(f => Object.assign({ ex: exact(f.form) === x }, f));
@@ -975,11 +975,20 @@ function formsOf(val) {
 function errName(c, val) {
   if (!c || c.t !== 'gap' || val == null || !(c.vb || c.cat === 'subj' || c.cat === 'past')) return '';
   val = String(val).trim(); if (!norm(val)) return '';
-  const T = c.a, own = formsOf(T), tg = c.vb ? { inf: c.inf, tn: c.tn, p: c.inf === 'haber' || c.tn === 'part' ? -1 : c.pi } : own.find(f => f.ex) || own[0];
-  if (!tg) return '';
+  // what was wanted: the verb item's own form; for a class card every reading of its answer that fits the card's category
+  // (fue is ser and ir, salimos is present and preterite, haga is yo and él), and a line only when all of them agree
+  const T = c.a, own = formsOf(T), fit = { past: ['indef', 'part'], subj: ['subj'] }[c.cat] || [];
+  let tgs = c.vb ? [{ inf: c.inf, tn: c.tn, p: c.inf === 'haber' || c.tn === 'part' ? -1 : c.pi }] : own.some(f => f.ex) ? own.filter(f => f.ex) : own;
+  if (!c.vb && tgs.some(f => fit.indexOf(f.tn) >= 0)) tgs = tgs.filter(f => fit.indexOf(f.tn) >= 0);
+  if (!tgs.length) return '';
   let L = formsOf(val);
-  if (!L.length) return c.vb ? '«' + val + '» is not a form of ' + c.inf + '.' : '';
+  if (!L.length) return c.vb && val.indexOf(' ') < 0 ? '«' + val + '» is not a form of ' + c.inf + '.' : ''; // two words may hold the right form: say nothing
   if (L.some(f => f.ex)) L = L.filter(f => f.ex);
+  const lines = tgs.map(tg => nameAgainst(L, tg, val, T));
+  return lines.every(m => m === lines[0]) ? lines[0] : '';
+}
+/* errName against one reading of the target: the learner's reading closest to it, and its first difference */
+function nameAgainst(L, tg, val, T) {
   const sc = f => (f.inf === tg.inf ? 4 : 0) + (f.tn === tg.tn ? 2 : 0) + (f.p === tg.p ? 1 : 0);
   const say = f => {
     const is = what => (f.ex ? '«' + val + '» is ' + what : '«' + val + '» looks like «' + f.form + '», ' + what) + '.';
@@ -1112,8 +1121,8 @@ function persist() {
 }
 /* a wrong or nearly-right answer, kept so the lesson sync can see your patterns and write practice for them */
 function logErr(c, ty, given, res) {
-  if (!c || !c.id) return;
-  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(['dictado', 'decir', 'traducir', 'ordenar', 'vbuild'].indexOf(ty) >= 0 ? full(c) : c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
+  if (!c || !c.id || ty === 'decir') return; // a self-rating of a sentence said aloud has no answer to show the coach
+  const e = { k: c.id, t: Date.now(), ty, g: String(given == null ? '' : given).slice(0, 140), a: String(['dictado', 'traducir', 'ordenar', 'vbuild'].indexOf(ty) >= 0 ? full(c) : c.t === 'gap' ? c.a : alts(c.a)[0] || c.a).slice(0, 140), c: c.cat, r: res === 'near' ? 'near' : 'no' };
   if (c.vb || c.id.indexOf('g:') === 0) e.s = full(c).slice(0, 180); // these sentences are built on the fly, so keep the one he saw
   S.errs.push(e); if (S.errs.length > 360) S.errs = S.errs.slice(-300); S.errsDirty = true;
 }
@@ -1733,7 +1742,8 @@ function vSesion() {
       + (done ? '' : ui.shown ? '<div class="row"><button class="btn no" data-act="self" data-v="0">Todavía no</button><button class="btn ok" data-act="self" data-v="1">La sabía</button></div>' : '<button class="btn" data-act="show" id="go">Mostrar</button>');
   } else if (t === 'decir') {
     // say the whole sentence from its meaning, then see it, hear it and rate yourself
-    body = enCue(c.en) + (ui.shown || done ? `<div class="flip dilo"><p class="back" lang="es">${markedFull(c)}</p>${!done && canSpeak() ? `<button class="btn ghost" data-act="dsay" aria-label="Escuchar otra vez">${IC.ear}</button>` : ''}</div>` : '<p class="hint">En voz alta, la frase entera. Luego compara.</p>')
+    // once rated, the feedback panel carries the sentence, so it is not shown twice
+    body = enCue(c.en) + (done ? '' : ui.shown ? `<div class="flip dilo"><p class="back" lang="es">${markedFull(c)}</p>${canSpeak() ? `<button class="btn ghost" data-act="dsay" aria-label="Escuchar otra vez">${IC.ear}</button>` : ''}</div>` : '<p class="hint">En voz alta, la frase entera. Luego compara.</p>')
       + (done ? '' : ui.shown ? '<div class="row rate" role="group" aria-label="¿Cómo te salió?"><button class="btn no" data-act="self" data-v="0">No me salió</button><button class="btn nr" data-act="self" data-v="2">Casi</button><button class="btn ok" data-act="self" data-v="1">Lo dije bien</button></div>' : `<button class="btn" data-act="show" id="go">${canSpeak() ? 'Ver y escuchar' : 'Ver la frase'}</button>`);
   }
   return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${pista}${body}</section>` + (done ? fbPanel(it, fb) : '');
@@ -2340,7 +2350,7 @@ function doCheck() {
   if (el) el.blur();
   let res;
   if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
-  else if (t === 'vtype') res = checkText(val, alts(c.a), { art: true });
+  else if (t === 'vtype') res = checkText(val, [c.a].concat(alts(c.a)), { art: true }); // the whole answer as the panel shows it, or any one of its alternatives
   else if (t === 'traducir') res = checkSentence(val, full(c));
   else if (t === 'dictado') { res = checkSentence(val, full(c)); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
   else return;
@@ -2438,7 +2448,7 @@ const act = {
   show() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const it = r.q[r.i]; r.ui.shown = true; render(); if (it.type === 'decir') speak(sayOf(it.c)); }, // inside the tap, so phones allow the sound
   self(b) {
     const r = S.run; if (!r || r.st !== 'ask') return; const it = r.q[r.i], v = b.dataset.v, res = v === '1' ? 'ok' : v === '2' && it.type === 'decir' ? 'near' : 'no';
-    if (it.type === 'decir' && it.kind !== 'retry' && it.kind !== 'new2') { const d = today(), k = Array.isArray(d.dk) ? d.dk : (d.dk = [0, 0]); k[1] = (k[1] || 0) + 1; if (res === 'ok') k[0] = (k[0] || 0) + 1; } // sentences said aloud today: [said well, total]
+    if (it.type === 'decir' && it.kind !== 'retry' && it.kind !== 'new2') { const d = today(), k = Array.isArray(d.dk) && d.dk.length === 2 && d.dk.every(n => typeof n === 'number' && n >= 0) ? d.dk : (d.dk = [0, 0]); k[1]++; if (res === 'ok') k[0]++; } // sentences said aloud today: [said well, total]
     resolve(res, {});
   },
   go() { advance(); },
