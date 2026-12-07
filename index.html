@@ -1379,7 +1379,8 @@ function checkGapSentence(c, input) {
   const n = norm(input), gw = n.split(' '), tw = norm(full(c)).split(' ');
   if ((Array.isArray(c.o) ? c.o : []).some(w => typeof w === 'string' && w !== '—' && norm(w) !== norm(c.a) && n === norm(full(Object.assign({}, c, { a: w }))))) return { res: 'no' };
   const i = gw.length === tw.length ? gw.findIndex((w, j) => w !== tw[j]) : -1;
-  return i >= 0 && formsOf(gw[i]).length ? { res: 'no' } : r;
+  const verb = i >= 0 && (norm(c.a).split(' ').indexOf(tw[i]) >= 0 || formsOf(tw[i]).length); // only where the sentence has its verb: 'de' and 'se' look like verb forms, but a wrong preposition is still a near miss
+  return verb && formsOf(gw[i]).length ? { res: 'no' } : r;
 }
 
 /* ---------- what to practice ---------- */
