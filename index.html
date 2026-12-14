@@ -464,6 +464,7 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 
 /* hints, the coach's plan, the toughest items */
 .pista-b { align-self: flex-start; padding-left: 0; margin-top: -6px; }
+.idk { align-self: center; min-height: 44px; margin-top: -8px; padding: 6px 14px; font-weight: 500; }
 .pista { margin-top: -4px; padding: 10px 12px; border-radius: 12px; background: var(--gold-l); color: var(--ink); font-size: 15px; }
 .plan .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .plan ul, .tough-l { display: flex; flex-direction: column; gap: 6px; }
@@ -485,6 +486,7 @@ u.dm { text-decoration: none; background: var(--no-l); color: var(--no-t); borde
 .promo h2 { font-size: 19px; }
 .promo .row > .btn { flex: 0 1 auto; }
 .promo.hw { border: 2px solid var(--gold); background: var(--gold-l); box-shadow: none; }
+.news .ln { font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .wc { font: 700 14px/1 var(--f-b); color: var(--ink2); font-variant-numeric: tabular-nums; }
 .wc.ok { color: var(--ok-t); }
 button.chip { border: 0; cursor: pointer; }
@@ -1030,6 +1032,7 @@ const PACE = [1, 1.5, 2];
 const capsMul = p => ({ c: Math.round(CAPS.c * p), t: Math.round(CAPS.t * p), v: Math.round(CAPS.v * p), vb: Math.round(4 * p) });
 const capsFor = i => capsMul(PACE[i] || 1);
 const XPB = { elegir: 8, genero: 6, vchoose: 8, vflip: 8, ordenar: 12, vbuild: 12, escribir: 14, vtype: 14, caza: 18, dictado: 16, decir: 16, traducir: 22 };
+const IDK = ['vtype', 'escribir', 'traducir', 'dictado']; // the exercises with a text box offer "No lo sé"
 const LEVELS = ['Turista', 'Viajero', 'Estudiante', 'Residente', 'Vecino', 'Parroquiano', 'Tertuliano', 'Castizo', 'Casi nativo', 'Bilingüe', 'Catedrático', 'Académico'];
 const LVXP = [0, 100, 400, 900, 1600, 2600, 4000, 6000, 8500, 12000, 16000, 21000], GOALS = [100, 200, 400, 800];
 const need = n => (n < LVXP.length ? LVXP[n] : LVXP[LVXP.length - 1] + (n - LVXP.length + 1) * 6000);
@@ -1382,6 +1385,18 @@ function checkGapSentence(c, input) {
   const verb = i >= 0 && (norm(c.a).split(' ').indexOf(tw[i]) >= 0 || formsOf(tw[i]).length); // only where the sentence has its verb: 'de' and 'se' look like verb forms, but a wrong preposition is still a near miss
   return verb && formsOf(gw[i]).length ? { res: 'no' } : r;
 }
+/* typed vocabulary: an answer of two or more words with exactly one word left out ("unirse" for "unirse a") or one word too many, the
+   others equal and in order, is a near miss when the words given hold at least 60% of the answer's letters; null when it is not one */
+function oneWord(input, list) {
+  const g = norm(input).split(' ').filter(Boolean), gw = words(input), raw = gw.length === g.length ? gw.map(bare) : g, len = L => L.reduce((s, w) => s + w.length, 0);
+  for (const a of list) {
+    const T = words(a).filter(w => norm(w)), t = T.map(norm); if (t.length < 2 || t.some(w => w.indexOf(' ') >= 0)) continue;
+    const same = (x, y) => x.length === y.length && x.every((w, j) => w === y[j]);
+    if (g.length === t.length - 1) for (let k = 0; k < t.length; k++) { const rest = t.slice(0, k).concat(t.slice(k + 1)); if (same(rest, g) && len(rest) >= 0.6 * len(t)) return { res: 'near', falta: [bare(T[k])] }; }
+    if (g.length === t.length + 1) for (let k = 0; k < g.length; k++) { if (same(g.slice(0, k).concat(g.slice(k + 1)), t)) return { res: 'near', sobra: [raw[k]] }; }
+  }
+  return null;
+}
 
 /* ---------- what to practice ---------- */
 function plan() {
@@ -1502,7 +1517,7 @@ function startSession(focus, dose) {
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
   d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
-  sfx('tap'); prepItem(); setView('sesion');
+  sfx('tap'); prepItem(); saveRun(); setView('sesion'); // a new session replaces any saved one
 }
 function resolve(res, info) {
   const r = S.run; if (!r || r.st !== 'ask') return;
@@ -1528,7 +1543,7 @@ function resolve(res, info) {
   if (xp) { addXP(xp); r.xp += xp; }
   const five = res === 'ok' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
   r.fb = Object.assign({ res, xp, again, head: res === 'ok' ? (five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
-  persist(); render();
+  persist(); saveRun(); render();
   sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
   if (five || nr.length) celebrate(false, 45);
   if (S.g.auto && canSpeak() && it.type !== 'genero' && it.type !== 'decir') speak(sayOf(c));
@@ -1536,7 +1551,7 @@ function resolve(res, info) {
 function advance() {
   const r = S.run; if (!r || r.st !== 'fb') return;
   r.i++; if (r.i >= r.q.length) return finish();
-  prepItem(); render(); window.scrollTo(0, 0);
+  prepItem(); saveRun(); render(); window.scrollTo(0, 0);
 }
 function unlockNext() {
   const d = today(); if ((d.un || 0) >= 2) return null;
@@ -1544,6 +1559,7 @@ function unlockNext() {
   S.g.un.push(x.id); d.un = (d.un || 0) + 1; S.g.t = Date.now(); rebuild(); return x;
 }
 function finish() {
+  dropRun(); // finished: nothing left to continue
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
   if (d.st == null) { if ((d.ses || 0) > 0) d.bl.dosis = 1; d.st = 1; } // an older version's day keeps its dose; started before midnight: without st this day would read as an older version's, where any finished session was the dose
@@ -1567,6 +1583,51 @@ function leave() {
   if (S.h) { clearInterval(S.h.iv); if (S.h.write) hwSave(S.h); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
   try { hush(); } catch (e) { /* no speech to stop */ } // no sentence keeps talking after you leave
   S.run = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null;
+}
+/* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
+   Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
+   graded and saved when given, so continuing only rebuilds the run: nothing is graded or rewarded twice */
+const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '2';
+let newsOff = false; // "Vale" tapped while storage refused to keep it
+const known = id => { if (id.indexOf('v:') !== 0) return !!item(id); const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); return !!m && vOk(m[1], m[2]); }; // as item(), without building a verb sentence
+const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype', 'vchoose', 'vflip', 'vbuild'].indexOf(t) >= 0 ? c.t === 'flash' : c.t === 'gap');
+function saveRun() {
+  const r = S.run; if (!r) return;
+  try {
+    localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, q: r.q.map(x => ({ id: x.c.id, type: x.type, kind: x.kind })),
+      total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
+  } catch (e) { /* storage full or blocked: the session goes on without a copy */ }
+}
+function dropRun() { try { localStorage.removeItem(RUN_LS); } catch (e) { /* ignore */ } }
+/* the saved session while it can be continued: today's, saved in the last six hours, a known format, every id still a card or item, and
+   something left to answer. pos: where it goes on (the next item when it was saved on a feedback panel); keep: the queue without the first
+   tries of reviews answered after the save (done elsewhere). Anything else is removed. null when there is none */
+function runSaved() {
+  let R; try { const s = localStorage.getItem(RUN_LS); if (s == null) return null; R = JSON.parse(s); } catch (e) { R = null; }
+  const num = x => typeof x === 'number' && isFinite(x) && x >= 0;
+  const ok = !!R && typeof R === 'object' && R.v === RUN_V && R.day === dayKey() && num(R.at) && Date.now() - R.at <= RUN_TTL && Array.isArray(R.q) && Number.isInteger(R.i) && R.i >= 0 && R.i < R.q.length && num(R.pts)
+    && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && Object.prototype.hasOwnProperty.call(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
+  if (!ok) { dropRun(); return null; }
+  const pos = R.i + (R.fb ? 1 : 0), keep = R.q.filter((x, j) => j < pos || !((x.kind === 'rev' || x.kind === 'early') && ((S.srs[x.id] || {}).l || 0) > R.at));
+  if (pos >= keep.length) { dropRun(); return null; }
+  return { pos, keep, R, focus: typeof R.focus === 'string' ? R.focus : null, warm: !!R.warm };
+}
+/* "Seguir": the run rebuilt at its position, on a fresh question; the session's start was counted when it started, and its clock goes on from
+   the saved seconds, so the time away is not practice. total = points so far + items left, which keeps pts === total at the end */
+function resumeRun() {
+  const S0 = runSaved(); if (!S0) return false;
+  const { pos, keep, R } = S0, n = x => (typeof x === 'number' && isFinite(x) && x >= 0 ? x : 0), m = new Map(); leave();
+  const q = keep.map(x => { if (!m.has(x.id)) m.set(x.id, item(x.id)); const c = m.get(x.id); return { c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind }; }); // one instance per id, as in the session
+  S.run = { q, i: pos, total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: Array.isArray(R.ups) ? R.ups : [], tries: R.tries && typeof R.tries === 'object' ? R.tries : {}, nre: n(R.nre), st: 'ask', ui: null, fb: null,
+    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(Array.isArray(R.own) ? R.own : []), retos: Array.isArray(R.retos) ? R.retos : [] };
+  sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
+}
+/* the one-time card about what is new; a fresh install never sees it (boot marks it read) */
+function newsCard() {
+  let seen = newsOff; try { seen = seen || localStorage.getItem(NEWS_LS) === NEWS_V; } catch (e) { seen = true; }
+  if (seen) return '';
+  const L = ['Si no sabes una respuesta, toca «No lo sé». No hace falta escribir nada.', 'Si sales a mitad, la sesión te espera ese día: «Seguir».', 'En Sprint, elige «Subjuntivo» o «Pasados»: dos opciones y la pista que decide.'];
+  return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>Tres cosas nuevas</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
 }
 
 /* ---------- sound, touch, confetti ---------- */
@@ -1741,6 +1802,8 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
 /* the hero: what the next tap starts, from the same builder the tap uses. "Hecho por hoy" once a dose is finished (a focus round is not one;
    on a day recorded by an older version, which has no st, any finished session was) */
 function heroText(d) {
+  // a session left halfway today comes before everything else
+  const R = runSaved(); if (R) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (R.pos + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' };
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
@@ -1768,7 +1831,8 @@ function vHoy() {
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
-<button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="start" id="go">${esc(hero.btn)}</button></section>
+<button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${esc(hero.btn)}</button></section>
+${newsCard()}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
@@ -1844,7 +1908,8 @@ function vSesion() {
   // items you keep missing offer the rule before you answer
   const tip = c.vb ? 'Va en ' + TNAME[c.tn] + '.' : c.why;
   const pista = !done && tip && tough(c.id) && t !== 'genero' ? (ui.hint ? `<p class="pista" lang="${c.vb ? 'es' : 'en'}">${esc(tip)}</p>` : '<button class="link pista-b" data-act="hint">Ver una pista</button>') : '';
-  const chk = dis => (done ? '' : `<button class="btn" data-act="check" id="chk"${dis ? ' disabled' : ''}>Comprobar</button>`);
+  // under "Comprobar" of a typed answer, a way to say "I don't know" without typing junk
+  const chk = dis => (done ? '' : `<button class="btn" data-act="check" id="chk"${dis ? ' disabled' : ''}>Comprobar</button>` + (IDK.indexOf(t) >= 0 ? '<button class="link idk" data-act="idk">No lo sé</button>' : ''));
   // verbs show only the infinitive: choosing the tense from the sentence is half the exercise
   const cue = c.vb ? `<p class="vb-h" lang="es">Verbo: <b>${esc(c.vh)}</b></p>` : c.en ? enCue(c.en) : '';
   let body = '';
@@ -2479,11 +2544,11 @@ function doCheck() {
   if (el) el.blur();
   let res;
   if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
-  else if (t === 'vtype') res = checkText(val, [c.a].concat(alts(c.a)), { art: true }); // the whole answer as the panel shows it, or any one of its alternatives
+  else if (t === 'vtype') { res = checkText(val, [c.a].concat(alts(c.a)), { art: true }); if (res.res === 'no') res = oneWord(val, alts(c.a)) || res; } // the whole answer as the panel shows it, or any one of its alternatives; one word short or over is a near miss
   else if (t === 'traducir') res = checkGapSentence(c, val);
   else if (t === 'dictado') { res = checkGapSentence(c, val); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
   else return;
-  resolve(res.res, { given: val, tilde: res.tilde, note: res.note });
+  resolve(res.res, { given: val, tilde: res.tilde, note: res.note, falta: res.falta, sobra: res.sobra });
 }
 
 /* ---------- capabilities and sync ---------- */
@@ -2561,7 +2626,13 @@ function initCaps() {
 
 /* ---------- actions ---------- */
 const act = {
-  start(b) { startSession(null, !!(b && b.dataset && b.dataset.v === 'dose')); }, // data-v="dose": the dose even when a warm-up is on offer
+  start(b) { // data-v="dose": the dose even when a warm-up is on offer, or the dose left halfway today
+    const dose = !!(b && b.dataset && b.dataset.v === 'dose'), R = dose ? runSaved() : null;
+    if (R && !R.focus && !R.warm) resumeRun(); else startSession(null, dose);
+  },
+  resume() { if (!resumeRun()) { toast('Esa sesión ya no se puede seguir.'); setView('hoy'); } },
+  idk() { const r = S.run; if (!r || r.st !== 'ask' || IDK.indexOf(r.q[r.i].type) < 0) return; const el = $('#ans'); if (el) el.blur(); resolve('no', { given: '', idk: 1 }); }, // graded as a wrong answer with nothing typed
+  news() { try { localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked: the card goes for this visit */ } newsOff = true; const y = window.scrollY; render(); window.scrollTo(0, y); },
   home() { leave(); setView('hoy'); },
   quit() {
     const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
@@ -2729,6 +2800,7 @@ window.addEventListener('hashchange', () => {
 
 /* ---------- boot ---------- */
 function boot() {
+  try { if (localStorage.getItem(LS) == null && localStorage.getItem(NEWS_LS) == null) localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked */ } // a fresh install: everything is new, no "what is new" card
   loadLocal(); rebuild(); settle();
   let h = (location.hash || '').slice(1); if (h === 'progreso' || h === 'tarjetas') h = 'mosaico'; if (TABS.indexOf(h) > 0) S.view = h;
   render();
@@ -2745,6 +2817,7 @@ function boot() {
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
   if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
+  if (window.__mk) Object.assign(window.__mk, { IDK, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
