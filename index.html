@@ -1386,14 +1386,17 @@ function checkGapSentence(c, input) {
   return verb && formsOf(gw[i]).length ? { res: 'no' } : r;
 }
 /* typed vocabulary: an answer of two or more words with exactly one word left out ("unirse" for "unirse a") or one word too many, the
-   others equal and in order, is a near miss when the words given hold at least 60% of the answer's letters; null when it is not one */
+   others equal and in order, is a near miss when the words given hold at least 60% of the answer's letters; null when it is not one.
+   The word left out or added must be a small one (an article, a preposition, a pronoun, que, y): "no", a verb, a noun or any other word
+   that carries meaning is a real mistake ("me importa" for "no me importa", "en cuenta" for "tener en cuenta") */
+const ONE_W = new Set(['a', 'al', 'de', 'del', 'en', 'con', 'por', 'para', 'sobre', 'desde', 'hasta', 'entre', 'hacia', 'el', 'la', 'los', 'las', 'lo', 'un', 'una', 'unos', 'unas', 'se', 'me', 'te', 'nos', 'os', 'le', 'les', 'que', 'y']);
 function oneWord(input, list) {
   const g = norm(input).split(' ').filter(Boolean), gw = words(input), raw = gw.length === g.length ? gw.map(bare) : g, len = L => L.reduce((s, w) => s + w.length, 0);
   for (const a of list) {
     const T = words(a).filter(w => norm(w)), t = T.map(norm); if (t.length < 2 || t.some(w => w.indexOf(' ') >= 0)) continue;
     const same = (x, y) => x.length === y.length && x.every((w, j) => w === y[j]);
-    if (g.length === t.length - 1) for (let k = 0; k < t.length; k++) { const rest = t.slice(0, k).concat(t.slice(k + 1)); if (same(rest, g) && len(rest) >= 0.6 * len(t)) return { res: 'near', falta: [bare(T[k])] }; }
-    if (g.length === t.length + 1) for (let k = 0; k < g.length; k++) { if (same(g.slice(0, k).concat(g.slice(k + 1)), t)) return { res: 'near', sobra: [raw[k]] }; }
+    if (g.length === t.length - 1) for (let k = 0; k < t.length; k++) { const rest = t.slice(0, k).concat(t.slice(k + 1)); if (ONE_W.has(t[k]) && same(rest, g) && len(rest) >= 0.6 * len(t)) return { res: 'near', falta: [bare(T[k])] }; }
+    if (g.length === t.length + 1) for (let k = 0; k < g.length; k++) { if (ONE_W.has(g[k]) && same(g.slice(0, k).concat(g.slice(k + 1)), t)) return { res: 'near', sobra: [raw[k]] }; }
   }
   return null;
 }
@@ -1512,7 +1515,7 @@ function prepItem() {
 function startSession(focus, dose) {
   leave(); const kind = focus ? '' : doseKind(dose), q =focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
-  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm' };
+  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
   const fc = focusCats(), bs = new Set(boostIds()), d = today();
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
   d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
@@ -1594,32 +1597,37 @@ const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype'
 function saveRun() {
   const r = S.run; if (!r) return;
   try {
-    localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, q: r.q.map(x => ({ id: x.c.id, type: x.type, kind: x.kind })),
+    localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, q: r.q.map(x => ({ id: x.c.id, type: x.type, kind: x.kind })),
       total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
-  } catch (e) { /* storage full or blocked: the session goes on without a copy */ }
+  } catch (e) { dropRun(); } // storage full or blocked: the session goes on without a copy, and an older copy must not outlive an answer it lacks
 }
 function dropRun() { try { localStorage.removeItem(RUN_LS); } catch (e) { /* ignore */ } }
-/* the saved session while it can be continued: today's, saved in the last six hours, a known format, every id still a card or item, and
-   something left to answer. pos: where it goes on (the next item when it was saved on a feedback panel); keep: the queue without the first
-   tries of reviews answered after the save (done elsewhere). Anything else is removed. null when there is none */
-function runSaved() {
+/* the saved session while it can be continued: started today, saved in the last six hours, a known format, every id still a card or item.
+   pos: where it goes on (the next item when it was saved on a feedback panel); keep: the queue without the first tries answered after the
+   save (done elsewhere; retries and second passes of this session stay); done: every item is answered, only the finish is missing (a reload
+   on the last feedback panel). peek (the hero, while home renders): read only. Otherwise a copy that cannot go on is removed. null: none */
+function runSaved(peek) {
   let R; try { const s = localStorage.getItem(RUN_LS); if (s == null) return null; R = JSON.parse(s); } catch (e) { R = null; }
-  const num = x => typeof x === 'number' && isFinite(x) && x >= 0;
-  const ok = !!R && typeof R === 'object' && R.v === RUN_V && R.day === dayKey() && num(R.at) && Date.now() - R.at <= RUN_TTL && Array.isArray(R.q) && Number.isInteger(R.i) && R.i >= 0 && R.i < R.q.length && num(R.pts)
-    && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && Object.prototype.hasOwnProperty.call(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
-  if (!ok) { dropRun(); return null; }
-  const pos = R.i + (R.fb ? 1 : 0), keep = R.q.filter((x, j) => j < pos || !((x.kind === 'rev' || x.kind === 'early') && ((S.srs[x.id] || {}).l || 0) > R.at));
-  if (pos >= keep.length) { dropRun(); return null; }
-  return { pos, keep, R, focus: typeof R.focus === 'string' ? R.focus : null, warm: !!R.warm };
+  const num = x => typeof x === 'number' && isFinite(x) && x >= 0, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  let ok = !!R && typeof R === 'object' && R.v === RUN_V && R.day === dayKey() && num(R.at) && Date.now() - R.at <= RUN_TTL && Array.isArray(R.q) && Number.isInteger(R.i) && R.i >= 0 && R.i < R.q.length && num(R.pts)
+    && (R.focus == null || R.focus === 'fallos' || (typeof R.focus === 'string' && has(CAT, R.focus)))
+    && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && has(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
+  const pos = ok ? R.i + (R.fb ? 1 : 0) : 0, keep = ok ? R.q.filter((x, j) => j < pos || x.kind === 'retry' || x.kind === 'new2' || ((S.srs[x.id] || {}).l || 0) <= R.at) : [];
+  const done = ok && pos >= keep.length; if (done && !(R.n1 > 0)) ok = false; // all of it done elsewhere, none here: nothing to finish
+  if (!ok) { if (!peek) dropRun(); return null; }
+  return { pos, keep, R, done, focus: typeof R.focus === 'string' ? R.focus : null, warm: !!R.warm };
 }
 /* "Seguir": the run rebuilt at its position, on a fresh question; the session's start was counted when it started, and its clock goes on from
-   the saved seconds, so the time away is not practice. total = points so far + items left, which keeps pts === total at the end */
+   the saved seconds, so the time away is not practice. total = points so far + items left, which keeps pts === total at the end. When every
+   item was answered, it finishes at once: the finish screen, the session and the dose count, as they would have. Fields are checked one by one */
 function resumeRun() {
   const S0 = runSaved(); if (!S0) return false;
-  const { pos, keep, R } = S0, n = x => (typeof x === 'number' && isFinite(x) && x >= 0 ? x : 0), m = new Map(); leave();
+  const { pos, keep, R } = S0, num1 = x => typeof x === 'number' && isFinite(x) && x >= 0, n = x => (num1(x) ? x : 0), arr = x => (Array.isArray(x) ? x : []), m = new Map(); leave();
   const q = keep.map(x => { if (!m.has(x.id)) m.set(x.id, item(x.id)); const c = m.get(x.id); return { c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind }; }); // one instance per id, as in the session
-  S.run = { q, i: pos, total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: Array.isArray(R.ups) ? R.ups : [], tries: R.tries && typeof R.tries === 'object' ? R.tries : {}, nre: n(R.nre), st: 'ask', ui: null, fb: null,
-    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(Array.isArray(R.own) ? R.own : []), retos: Array.isArray(R.retos) ? R.retos : [] };
+  const tries = {}; if (R.tries && typeof R.tries === 'object' && !Array.isArray(R.tries)) Object.keys(R.tries).forEach(k => { if (k !== '__proto__' && num1(R.tries[k])) tries[k] = R.tries[k]; });
+  S.run = { q, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
+    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), day: R.day };
+  if (S0.done) { finish(); return true; }
   sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
 }
 /* the one-time card about what is new; a fresh install never sees it (boot marks it read) */
@@ -1803,7 +1811,7 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
    on a day recorded by an older version, which has no st, any finished session was) */
 function heroText(d) {
   // a session left halfway today comes before everything else
-  const R = runSaved(); if (R) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (R.pos + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' };
+  const R = runSaved(true); if (R) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (Math.min(R.pos, R.keep.length - 1) + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
@@ -2635,6 +2643,7 @@ const act = {
   news() { try { localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked: the card goes for this visit */ } newsOff = true; const y = window.scrollY; render(); window.scrollTo(0, y); },
   home() { leave(); setView('hoy'); },
   quit() {
+    const r = S.run; if (r && r.st === 'fb' && r.i >= r.q.length - 1) return finish(); // nothing left to answer: the session is done, so it finishes and counts
     const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
     const k = Math.max(0, 5 - nAns(dayNum())); leave();
     if (part) S.flash = activeReal(dayNum()) || !k ? 'Guardado. Hoy ya cuenta.' : 'Guardado. Con ' + plural(k, 'respuesta más', 'respuestas más') + ', hoy cuenta.';
@@ -2802,6 +2811,7 @@ window.addEventListener('hashchange', () => {
 function boot() {
   try { if (localStorage.getItem(LS) == null && localStorage.getItem(NEWS_LS) == null) localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked */ } // a fresh install: everything is new, no "what is new" card
   loadLocal(); rebuild(); settle();
+  runSaved(); // a session copy that can no longer be continued is removed here (the hero only reads it)
   let h = (location.hash || '').slice(1); if (h === 'progreso' || h === 'tarjetas') h = 'mosaico'; if (TABS.indexOf(h) > 0) S.view = h;
   render();
   try { if ('speechSynthesis' in window) { loadVoices(); window.speechSynthesis.addEventListener('voiceschanged', () => { const had = !!esVoice; loadVoices(); if (!had && esVoice) soft(); }); } } catch (e) { /* no system voice */ }
@@ -2817,7 +2827,7 @@ function boot() {
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
   if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
-  if (window.__mk) Object.assign(window.__mk, { IDK, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
+  if (window.__mk) Object.assign(window.__mk, { IDK, ONE_W, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
