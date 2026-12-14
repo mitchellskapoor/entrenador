@@ -1513,6 +1513,7 @@ function prepItem() {
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
 function startSession(focus, dose) {
+  if (focus) { const R = runSaved(true); if (R && R.focus === focus && resumeRun()) return; } // the same focus round, left halfway today: it goes on where it was
   leave(); const kind = focus ? '' : doseKind(dose), q =focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
@@ -1810,8 +1811,9 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
 /* the hero: what the next tap starts, from the same builder the tap uses. "Hecho por hoy" once a dose is finished (a focus round is not one;
    on a day recorded by an older version, which has no st, any finished session was) */
 function heroText(d) {
-  // a session left halfway today comes before everything else
-  const R = runSaved(true); if (R) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (Math.min(R.pos, R.keep.length - 1) + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
+  // a dose, an extra round or a warm-up left halfway today comes before everything else; a focus round left halfway never hides the dose
+  // (it goes on when the same round is started again: startSession)
+  const R = runSaved(true); if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (Math.min(R.pos, R.keep.length - 1) + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
@@ -2523,7 +2525,7 @@ function startMode(k) {
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
   if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
   if (k === 'historias') return setView('historias');
-  if (k === 'refuerzo') { startSession(focusCats()[0] || 'fallos'); if (!S.run) setView('hoy'); return; } // what the tile says: the first focus category
+  if (k === 'refuerzo') { startSession(focusCats()[0] || 'fallos'); if (!S.run && S.view !== 'fin') setView('hoy'); return; } // what the tile says: the first focus category
   if (k === 'deberes') {
     const L = hwPending() || allLessons().find(l => typeof l.homework === 'string' && l.homework.trim());
     if (!L) { toast('No hay deberes apuntados.'); return setView('hoy'); }
