@@ -1832,16 +1832,21 @@ function wordDiff(given, target) {
 const lineHtml = (ui, done) => ui.placed.map(id => { const t = ui.pool.find(x => x.id === id); return `<button class="tk in" data-act="untile" data-i="${id}"${done ? ' disabled' : ''}>${esc(t.w)}</button>`; }).join('');
 const poolHtml = (ui, done) => ui.pool.map(t => `<button class="tk${ui.placed.indexOf(t.id) >= 0 ? ' used' : ''}" data-act="tile" data-i="${t.id}"${done || ui.placed.indexOf(t.id) >= 0 ? ' disabled' : ''}>${esc(t.w)}</button>`).join('');
 const leaks = c => !!c.q && norm(c.q).split(' ').indexOf(norm(alts(c.a)[0] || '')) >= 0;
-/* the words that call for the subjunctive, for the feedback (the verb items' own leads are TRIG): normalised, slots split by spaces,
-   the choices of a slot by '/', so the persons of the common verbs are listed, not guessed */
+/* the words that call for the subjunctive, for the feedback (the spec's TRIG; that name already holds the verb items' leads): normalised, slots split
+   by spaces, the choices of a slot by '/', so the persons of the common verbs are listed, not guessed. STEMP: the time words, which take the
+   indicative for a habit or the past, so their line says when they call for it */
 const STRIG = ['no creo/crees/cree/creemos/creeis/creen que', 'no pienso/piensas/piensa/pensamos/pensais/piensan que', 'dudo/dudas/duda/dudamos/dudais/dudan que',
   'espero/esperas/espera/esperamos/esperais/esperan que', 'quiero/quieres/quiere/queremos/quereis/quieren que', 'necesito/necesitas/necesita/necesitamos/necesitais/necesitan que',
   'prefiero/prefieres/prefiere/preferimos/preferis/prefieren que', 'me/te/le/nos/os/les alegra/molesta/sorprende/preocupa/encanta/gusta/importa que',
   'es importante/necesario/posible/probable/mejor/normal/raro/imposible/logico/increible que', 'es una pena/lastima que', 'no es verdad/cierto que', 'ojala', 'ojala que',
   'para que', 'antes de que', 'sin que', 'a menos que', 'en cuanto', 'hasta que', 'cuando', 'te/le/os/les recomiendo/recomienda/recomendamos/recomiendan que',
-  'te/le/os/les aconsejo/aconseja/aconsejamos/aconsejan que', 'te/le/os/les pido/pide/pedimos/piden que', 'tengo/tienes/tiene/tenemos/teneis/tienen miedo de que']
+  'te/le/os/les aconsejo/aconseja/aconsejamos/aconsejan que', 'te/le/os/les pido/pide/pedimos/piden que', 'tengo/tienes/tiene/tenemos/teneis/tienen miedo de que',
+  'te/le/os/les sugiero/sugiere/sugerimos/sugieren que', 'me/te/le/nos/os/les gustaria que', 'me/te/le/nos/os/les da miedo/igual/pena que', 'es fundamental/esencial/preferible/conveniente/urgente que',
+  'es una suerte que', 'hace falta que', 'no es que', 'no estoy/estas/esta/estamos/estais/estan seguro/segura/seguros/seguras de que',
+  'a no ser que', 'con tal de que', 'en caso de que', 'despues de que', 'tan pronto como', 'siempre que']
   .reduce((out, x) => out.concat(x.split(' ').reduce((L, slot) => L.flatMap(p => slot.split('/').map(w => p.concat(w))), [[]])), []);
-/* the trigger that decides a present subjunctive in a gap sentence: { i, j, x } (its place in c.s and its text), or null. Only a gap card of category
+const STEMP = new Set(['cuando', 'en cuanto', 'hasta que', 'despues de que', 'tan pronto como', 'siempre que']);
+/* the trigger that decides a present subjunctive in a gap sentence: { i, j, x, tm } (its place in c.s, its text, a time word), or null. Only a gap card of category
    subj (a class card, not an answer the verb tables know only as another tense) or a verb item in the subjunctive; the nearest match before the gap wins,
    and of the expressions that end on the same word, the longest */
 function subjTrig(c) {
@@ -1849,8 +1854,8 @@ function subjTrig(c) {
   if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length && !r.some(x => x.tn === 'subj')) return null; } // accents first: llegué is not llegue
   const pre = c.s.slice(0, c.s.indexOf('___')), T = Array.from(pre.matchAll(/[\p{L}\p{N}]+/gu), m => ({ w: norm(m[0]), i: m.index, j: m.index + m[0].length }));
   let best = null;
-  STRIG.forEach(p => { for (let k = T.length - p.length; k >= 0; k--) { if (p.every((w, n) => T[k + n].w === w)) { const e = k + p.length - 1; if (!best || e > best.e || (e === best.e && p.length > best.n)) best = { e, n: p.length, i: T[k].i, j: T[e].j }; break; } } });
-  return best ? { i: best.i, j: best.j, x: pre.slice(best.i, best.j) } : null;
+  STRIG.forEach(p => { for (let k = T.length - p.length; k >= 0; k--) { if (p.every((w, n) => T[k + n].w === w)) { const e = k + p.length - 1; if (!best || e > best.e || (e === best.e && p.length > best.n)) best = { e, n: p.length, i: T[k].i, j: T[e].j, tm: STEMP.has(p.join(' ')) }; break; } } });
+  return best ? { i: best.i, j: best.j, x: pre.slice(best.i, best.j), tm: best.tm } : null;
 }
 /* a gap sentence complete: the answer marked and the words in at ([start, end) in s, outside the gap) underlined */
 function gapHtml(s, a, at) {
@@ -1869,8 +1874,8 @@ function fbPanel(it, fb) {
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
   const sub = c.t === 'gap' ? c.en : c.q;
   const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? (tg ? gapHtml(c.s, c.a, [tg.i, tg.j]) : markedFull(c)) : esc(c.a);
-  // a missed subjunctive: the word that decides it, underlined above and named here
-  const trig = tg ? `<p class="fb-why" lang="en">«<span lang="es">${esc(tg.x)}</span>» calls for the subjunctive.</p>` : '';
+  // a missed subjunctive: the word that decides it, underlined above and named here (a time word: when it does); a verb item's own tip names it already
+  const trig = tg && !c.vb ? `<p class="fb-why" lang="en">«<span lang="es">${esc(tg.x)}</span>»${tg.tm ? ' + something still to come' : ''} calls for the subjunctive.</p>` : '';
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
 ${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
@@ -2098,7 +2103,7 @@ const CONTR = [
   'm08|i|Está claro que ___ a mi fiesta.|vienes|vengas|Está claro que|Está claro que states a fact: indicative.',
   'm09|s|Espero que ___ buen tiempo mañana.|haga|hace|Espero que|Espero que expresses a wish: subjunctive.',
   'm10|i|Parece que hoy ___ buen tiempo.|hace|haga|Parece que|Parece que states what seems true: indicative.',
-  'm11|s|Es importante que ___ agua.|bebas|bebes|Es importante que|Es importante que + a person: subjunctive.',
+  'm11|s|Es importante que ___ agua.|bebas|bebes|Es importante que|Es importante que always takes the subjunctive.',
   'm12|i|Veo que ___ mucha agua.|bebes|bebas|Veo que|Veo que reports what you see: indicative.',
   'm13|s|Ojalá ___ pronto el autobús.|llegue|llega|Ojalá|Ojalá always takes the subjunctive.',
   'm14|i|Seguro que el autobús ___ pronto.|llega|llegue|Seguro que|Seguro que is certain: indicative.',
@@ -2131,29 +2136,29 @@ const CONTR = [
   'p01|pr|Ayer ___ al parque.|fui|iba|Ayer|Ayer marks one finished event: preterite.',
   'p02|im|De niño ___ al parque todos los días.|iba|fui|De niño|De niño sets a habit in the past: imperfect.',
   'p03|pr|Anoche ___ una película muy buena.|vi|veía|Anoche|Anoche marks one finished event: preterite.',
-  'p04|im|Antes ___ películas todos los sábados.|veía|vi|todos los sábados|A repeated habit in the past: imperfect.',
+  'p04|im|Antes ___ películas todos los sábados.|veía|vi|Antes|Antes + a habit (todos los sábados): imperfect.',
   'p05|pr|El lunes pasado ___ con Elena.|cené|cenaba|El lunes pasado|El lunes pasado marks one finished event: preterite.',
-  'p06|im|De pequeño, los domingos ___ con mis abuelos.|cenaba|cené|los domingos|Los domingos in the past is a habit: imperfect.',
+  'p06|im|De pequeño, los domingos ___ con mis abuelos.|cenaba|cené|De pequeño|De pequeño + a habit (los domingos): imperfect.',
   'p07|pr|Una vez ___ en un hotel de lujo.|dormí|dormía|Una vez|Una vez marks a single event: preterite.',
-  'p08|im|Todos los veranos ___ en casa de mi tía.|dormía|dormí|Todos los veranos|Todos los veranos is a habit in the past: imperfect.',
+  'p08|im|De niño, cada verano ___ en casa de mi tía.|dormía|dormí|De niño|De niño + a habit (cada verano): imperfect.',
   'p09|pr|De repente ___ el teléfono.|sonó|sonaba|De repente|De repente marks a sudden event: preterite.',
   'p10|im|Mientras ___ la cena, sonó el teléfono.|hacía|hice|Mientras|Mientras sets the scene: imperfect.',
   'p11|pr|Ayer ___ la cena para cuatro.|hice|hacía|Ayer|Ayer marks one finished event: preterite.',
-  'p12|im|Ya ___ las diez cuando llegaste.|eran|fueron|las diez|The time in the past is always imperfect: eran.',
-  'p13|im|Cuando ___ diez años, vivía en Sevilla.|tenía|tuve|diez años|Age in the past is imperfect: tenía.',
+  'p12|im|Ya ___ las diez cuando llegaste.|eran|fueron|las diez|Telling the time in the past: imperfect (eran).',
+  'p13|im|Cuando ___ diez años, vivía en Sevilla.|tenía|tuve|diez años|Describing age in the past: imperfect (tenía).',
   'p14|pr|El año pasado ___ un accidente de moto.|tuve|tenía|El año pasado|One event in a finished time: preterite.',
   'p15|pr|Ayer ___ dos horas en el gimnasio.|estuve|estaba|dos horas|A closed length of time (dos horas): preterite.',
   'p16|im|De joven, ___ al gimnasio cada día.|iba|fui|De joven|De joven sets a habit in the past: imperfect.',
   'p17|pr|El sábado ___ a Luis en el metro.|vi|veía|El sábado|One finished event on a given day: preterite.',
-  'p18|im|Antes ___ a Luis en el metro a menudo.|veía|vi|a menudo|A menudo in the past is a habit: imperfect.',
+  'p18|im|Antes ___ a Luis en el metro a menudo.|veía|vi|Antes|Antes + a habit (a menudo): imperfect.',
   'p19|im|Mientras ___, empezó a llover.|paseaba|paseé|Mientras|Mientras sets the scene: imperfect.',
-  'p20|pr|Hace tres años ___ mi primer viaje a España.|hice|hacía|Hace tres años|Hace + a time marks a finished event: preterite.',
+  'p20|pr|Hace tres años ___ mi primer viaje a España.|hice|hacía|mi primer viaje|One event (mi primer viaje), finished: preterite.',
   'p21|im|De pequeño ___ mucho miedo a los perros.|tenía|tuve|De pequeño|De pequeño describes how things were: imperfect.',
   'p22|pr|De repente ___ mucho miedo.|tuve|tenía|De repente|De repente marks a sudden change: preterite.',
-  'p23|im|Mi abuela ___ el pan todos los días.|compraba|compró|todos los días|Todos los días in the past is a habit: imperfect.',
+  'p23|im|Antes mi abuela ___ el pan todos los días.|compraba|compró|Antes|Antes + a daily habit (todos los días): imperfect.',
   'p24|pr|Ayer mi abuela ___ el pan.|compró|compraba|Ayer|Ayer marks one finished event: preterite.',
   'p25|pr|Anoche ___ hasta las tres.|bailé|bailaba|Anoche|Anoche marks one finished event: preterite.',
-  'p26|im|Antes ___ salsa los viernes.|bailaba|bailé|los viernes|Los viernes in the past is a habit: imperfect.',
+  'p26|im|Antes ___ salsa los viernes.|bailaba|bailé|Antes|Antes + a habit (los viernes): imperfect.',
   'p27|pa|Hoy he ___ mucho.|trabajado|trabajando|he|Haber (he, has, ha) + participle: trabajado.',
   'p28|ge|Estoy ___ en casa.|trabajando|trabajado|Estoy|Estar + gerund: an action in progress.',
   'p29|pa|¿Has ___ la cena?|hecho|haciendo|Has|Haber + participle: hecho, not haciendo.',
@@ -2233,7 +2238,7 @@ function spAns(sp, v) {
   if (ok) { ct[0]++; sp.ok++; sp.fb = 'Bien: ' + x.a; sfx('tap'); buzz(8); spStep(sp); paintSprint(); return; }
   sp.miss.push(x.s.replace('___', x.a)); cmAdd(d, x.id);
   if (!sp.back[x.id]) { sp.back[x.id] = 1; sp.order.splice(sp.i + 4, 0, x.id); }
-  sp.pick = v; sp.lock = true; sp.fb = ''; sfx('no'); buzz([18, 50, 18]); paintSprint();
+  sp.pick = v; sp.lock = true; sp.fb = ''; sfx('no'); buzz([18, 50, 18]); paintSprint(); persist(); // the miss leads the next sprint: keep it through a reload
   setTimeout(() => { if (S.sp !== sp || sp.st !== 'go') return; sp.lock = false; spStep(sp); paintSprint(); }, 2500);
 }
 function tickSprint() {
