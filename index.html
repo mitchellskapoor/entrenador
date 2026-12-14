@@ -1404,9 +1404,9 @@ function oneWord(input, list) {
   const g = norm(input).split(' ').filter(Boolean), gw = words(input), raw = gw.length === g.length ? gw.map(bare) : g, len = L => L.reduce((s, w) => s + w.length, 0);
   for (const a of list) {
     const T = words(a).filter(w => norm(w)), t = T.map(norm); if (t.length < 2 || t.some(w => w.indexOf(' ') >= 0)) continue;
-    const same = (x, y) => x.length === y.length && x.every((w, j) => w === y[j]);
-    if (g.length === t.length - 1) for (let k = 0; k < t.length; k++) { const rest = t.slice(0, k).concat(t.slice(k + 1)); if (ONE_W.has(t[k]) && same(rest, g) && len(rest) >= 0.6 * len(t)) return { res: 'near', falta: [bare(T[k])] }; }
-    if (g.length === t.length + 1) for (let k = 0; k < g.length; k++) { if (ONE_W.has(g[k]) && same(g.slice(0, k).concat(g.slice(k + 1)), t)) return { res: 'near', sobra: [raw[k]] }; }
+    const same = (x, y) => x.length === y.length && x.every((w, j) => w === y[j]), key = w => bare(w).normalize('NFC').toLowerCase(); // accents kept: sé, él, té and dé carry meaning
+    if (g.length === t.length - 1) for (let k = 0; k < t.length; k++) { const rest = t.slice(0, k).concat(t.slice(k + 1)); if (ONE_W.has(key(T[k])) && same(rest, g) && len(rest) >= 0.6 * len(t)) return { res: 'near', falta: [bare(T[k])] }; }
+    if (g.length === t.length + 1) for (let k = 0; k < g.length; k++) { if (ONE_W.has(gw.length === g.length ? key(gw[k]) : g[k]) && same(g.slice(0, k).concat(g.slice(k + 1)), t)) return { res: 'near', sobra: [raw[k]] }; }
   }
   return null;
 }
@@ -1535,7 +1535,7 @@ function startSession(focus, dose) {
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
   d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
-  sfx('tap'); prepItem(); saveRun(); setView('sesion'); // a new session replaces any saved one
+  sfx('tap'); prepItem(); persist(); saveRun(); setView('sesion'); // a new session replaces any saved one; the start is saved at once, so a reload cannot leave more sessions finished than started
 }
 function resolve(res, info) {
   const r = S.run; if (!r || r.st !== 'ask') return;
@@ -1925,7 +1925,7 @@ const STEMP = new Set(['cuando', 'en cuanto', 'hasta que', 'despues de que', 'ta
    and of the expressions that end on the same word, the longest */
 function subjTrig(c) {
   if (!c || c.t !== 'gap' || c.a === '—' || (c.vb ? c.tn !== 'subj' : c.cat !== 'subj')) return null;
-  if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length ? !r.some(x => x.tn === 'subj') : /(?:ara|iera|jera|uera)(?:s|mos|is|n)?$/.test(norm(words(c.a).pop() || ''))) return null; } /* a form the tables do not know that ends like an imperfect subjunctive (fuera, ayudara) gets no line */ // accents first: llegué is not llegue
+  if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length ? !r.some(x => x.tn === 'subj') : (w => /(?:ara|iera|jera|uera)(?:s|mos|is|n)?$/.test(w) && !/^(?:sugi|mu|requi|adqui|inqui|hi|adhi|refi|confi|transfi|difi|advi|invi|digi|ingi)era(?:s|n)?$/.test(w))(norm(words(c.a).pop() || ''))) return null; } /* a form the tables do not know that ends like an imperfect subjunctive (fuera, ayudara) gets no line */ // accents first: llegué is not llegue
   const pre = c.s.slice(0, c.s.indexOf('___')), T = Array.from(pre.matchAll(/[\p{L}\p{N}]+/gu), m => ({ w: norm(m[0]), i: m.index, j: m.index + m[0].length }));
   let best = null;
   STRIG.forEach(p => { for (let k = T.length - p.length; k >= 0; k--) { if (p.every((w, n) => T[k + n].w === w)) { const e = k + p.length - 1; if (!best || e > best.e || (e === best.e && p.length > best.n)) best = { e, n: p.length, i: T[k].i, j: T[e].j, tm: STEMP.has(p.join(' ')) }; break; } } });
@@ -2000,7 +2000,7 @@ function vFin() {
   if (d.kind !== 'sesion') {
     const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
     const cs = d.kind === 'sprint' && SPSET[d.set] && d.set !== 'gen'; // a contrast sprint: its misses are whole sentences, and they lead the next sprint
-    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? (d.miss.length === 1 ? 'Vuelve' : 'Vuelven') + ' primero la próxima vez que elijas «' + esc(SPSET[d.set].n) + '».' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
+    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? (d.miss.length === 1 ? 'Vuelve' : 'Vuelven') + ' primero si eliges «' + esc(SPSET[d.set].n) + '» en los próximos días.' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
     return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
@@ -2756,7 +2756,7 @@ function doCheck() {
 /* ---------- capabilities and sync ---------- */
 function mergeSrs(items) { if (!items) return; for (const id in items) { const r = items[id], l = S.srs[id]; if (r && typeof r.d === 'number' && (!l || (r.l || 0) >= (l.l || 0))) S.srs[id] = { b: r.b || 0, s: r.s || 0, w: r.w || 0, d: r.d, l: r.l || 0 }; } }
 function mergeStats(r) {
-  const tot = d => (d ? Object.keys(d.a || {}).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) + Object.keys(d.bl || {}).length * 100 + (d.wpm ? 1 : 0) + (d.xp || 0) / 1000 : -1);
+  const tot = d => (d ? Object.keys(d.a || {}).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) + (d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(d.ct[k]) && typeof d.ct[k][1] === 'number' && isFinite(d.ct[k][1]) && d.ct[k][1] > 0 ? d.ct[k][1] : 0), 0) : 0) + Object.keys(d.bl || {}).length * 100 + (d.wpm ? 1 : 0) + (d.xp || 0) / 1000 : -1);
   const days = r.days || {}; for (const k in days) { if (tot(days[k]) > tot(S.days[k])) S.days[k] = JSON.parse(JSON.stringify(days[k])); }
   S.best = Math.max(S.best, r.best || 0);
 }
