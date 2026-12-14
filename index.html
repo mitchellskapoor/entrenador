@@ -1151,8 +1151,8 @@ function today() { const k = dayKey(); const d = S.days[k] || (S.days[k] = { a: 
 function rec(cat, ok) { const d = today(); const x = d.a[cat] || (d.a[cat] = [0, 0]); x[1]++; if (ok) x[0]++; }
 function markDone(k) { today().bl[k] = 1; }
 function acc(cat, n) { let c = 0, t = 0; const t0 = dayNum(); for (let i = 0; i < n; i++) { const d = S.days[dayKey(t0 - i)]; if (d && d.a && d.a[cat]) { c += d.a[cat][0]; t += d.a[cat][1]; } } return t ? { pct: Math.round(100 * c / t), t } : null; }
-/* first answers given on day n, in any mode; five of them make the day count, however it ended */
-const nAns = n => { const d = S.days[dayKey(n)]; return d && d.a ? Object.keys(d.a).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) : 0; };
+/* first answers given on day n, in any mode (a contrast sprint's are in ct, not in a); five of them make the day count, however it ended */
+const nAns = n => { const d = S.days[dayKey(n)]; if (!d) return 0; const ct = d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? d.ct : {}; return (d.a ? Object.keys(d.a).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) : 0) + ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(ct[k]) && ct[k][1] > 0 && isFinite(ct[k][1]) ? ct[k][1] : 0), 0); };
 const activeReal = n => { const d = S.days[dayKey(n)]; return !!d && ((d.bl && Object.keys(d.bl).length > 0) || nAns(n) >= 5); };
 const frozen = n => !!S.g.fzd[dayKey(n)];
 const active = n => activeReal(n) || frozen(n);
@@ -1423,11 +1423,11 @@ function plan() {
   const age = c => { const f = fresh(c); return f ? t - f : 1e9; }; // no date counts as old
   // new tiles. A: the fresh lesson's own corrections not yet seen, in id order; then what the coach asked for and your other corrections, newest first, never parked.
   // B: drills of your focus up to 21 days old, one new verb form in your focus tense (one a day: capsNow().vb), then other drills and vocabulary up to 10 days old.
-  // The rest is parked: kept, not offered in the dose. three: six or more waiting in A and room for three today: the dose takes three new tiles
+  // The rest is parked: kept, not offered in the dose. three: six or more waiting in A and room for three today: the dose takes at least three new tiles
   const les = lesFresh(), own = c => !!les && tier(c) === 1 && cardDate(c) === les, ownN = neu.filter(own).length;
   const A = neu.filter(c => tier(c) <= 1).sort((a, b) => (own(b) - own(a)) || (own(a) ? a.id.localeCompare(b.id, 'en', { numeric: true }) : byNew(a, b))), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat && ((S.days[dayKey()] || {}).nvb || 0) < capsNow().vb ? verbPick(1, null, vcat) : [];
   const B = neu.filter(c => tier(c) === 2 && age(c) <= 21).sort(byNew).concat(vb, neu.filter(c => (tier(c) === 3 || tier(c) === 4) && age(c) <= 10).sort(byNew));
-  const open = A.length + B.length - vb.length, three = A.length >= 6 && newLeft() >= 3, nNew = three ? 3 : Math.min(newLeft(), clamp(DOSE - rev.length, 2, 4), A.length + B.length);
+  const open = A.length + B.length - vb.length, three = A.length >= 6 && newLeft() >= 3, nNew = Math.min(newLeft(), Math.max(three ? 3 : 0, clamp(DOSE - rev.length, 2, 4)), A.length + B.length);
   const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
   A.concat(B).forEach(c => { if (!c.vb) q[newClass(c)].push(c); });
   return { rev, q, left, fresh: open, today: nNew, three, les, ownN, A, B, parked: neu.length - open, tier };
@@ -1472,7 +1472,7 @@ function buildSession(kind) {
   const p = plan(), ease = kind === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
   const put = (c, type, kind) => { first.push({ c, type, kind }); inS.add(c.id); };
   // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry;
-  // with corrections waiting (p.three) three tiles: two from list A, then one from list B
+  // with corrections waiting (p.three) at least three tiles: two from list A, one from list B, then list A again
   if (!ease) {
     const A = p.A.slice(), B = p.B.slice(), les = kind === 'post' ? (classCtx() || {}).les : '', up = (L, i) => { if (i > 0) L.unshift(L.splice(i, 1)[0]); return i >= 0; };
     // after a class whose own corrections are all seen, the first tile from list B is one of that lesson (or, when B has none, the first from list A);
@@ -2002,7 +2002,7 @@ function vFin() {
     const cs = d.kind === 'sprint' && SPSET[d.set] && d.set !== 'gen'; // a contrast sprint: its misses are whole sentences, and they lead the next sprint
     const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? 'Vuelven primero en tu próximo sprint.' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
-    return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+    return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
   return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
@@ -2208,6 +2208,16 @@ const CONTR = [
   'm38|i|Siempre espero hasta que ___ de llover.|para|pare|Siempre|Hasta que + a habit (siempre): indicative.',
   'm39|s|Es mejor que ___ temprano.|salgas|sales|Es mejor que|Es mejor que gives advice: subjunctive.',
   'm40|i|Es cierto que ___ temprano los lunes.|sales|salgas|Es cierto que|Es cierto que states a fact: indicative.',
+  'm41|s|Quiero que Luis ___ la cena.|haga|hizo|Quiero que|Quiero que + another person: subjunctive (haga).',
+  'm42|i|Ayer Luis ___ la cena.|hizo|haga|Ayer|Ayer + a finished event: preterite (hizo).',
+  'm43|s|Espero que Ana ___ a la fiesta.|vaya|fue|Espero que|Espero que expresses a wish: subjunctive (vaya).',
+  'm44|i|El sábado pasado Ana ___ a la fiesta.|fue|vaya|El sábado pasado|A finished day in the past: preterite (fue).',
+  'm45|s|No quiero que ___ las llaves.|pierdas|perdiste|No quiero que|No quiero que + another person: subjunctive.',
+  'm46|i|Ayer ___ las llaves en el metro.|perdiste|pierdas|Ayer|Ayer + a finished event: preterite (perdiste).',
+  'm47|s|Ojalá ___ sol el domingo.|haga|hizo|Ojalá|Ojalá always takes the subjunctive (haga).',
+  'm48|i|El domingo pasado ___ mucho sol.|hizo|haga|El domingo pasado|A finished day in the past: preterite (hizo).',
+  'm49|s|Es mejor que ___ la cena ya.|sirvamos|servimos|Es mejor que|Es mejor que gives advice: subjunctive (sirvamos).',
+  'm50|i|Anoche ___ la cena muy tarde.|servimos|sirvamos|Anoche|Anoche + a finished event: preterite (servimos).',
   'p01|pr|Ayer ___ al parque.|fui|iba|Ayer|Ayer marks one finished event: preterite.',
   'p02|im|De niño ___ al parque todos los días.|iba|fui|De niño|De niño sets a habit in the past: imperfect.',
   'p03|pr|Anoche ___ una película muy buena.|vi|veía|Anoche|Anoche marks one finished event: preterite.',
@@ -2250,8 +2260,8 @@ const CONTR = [
   'p40|ge|¿Qué estás ___ ahora?|leyendo|leído|estás|Estar + gerund: what you are doing right now.'
 ].map(l => { const p = l.split('|'); return { id: p[0], set: p[0][0] === 'm' ? 'modo' : 'pas', k: p[1], s: p[2], a: p[3], x: p[4], d: p[5], r: p[6] }; });
 const CIDX = {}; CONTR.forEach(x => { CIDX[x.id] = x; });
-/* the three sprints: chip, title (also the home tile's line) and the category its answers count under */
-const SPSET = { gen: { n: 'El o la', h: '¿El o la? 60 segundos', cat: 'art' }, modo: { n: 'Subjuntivo', h: '¿Viene o venga? 60 segundos', cat: 'subj' }, pas: { n: 'Pasados', h: '¿Fui o iba? 60 segundos', cat: 'past' } };
+/* the three sprints: chip and title (also the home tile's line) */
+const SPSET = { gen: { n: 'El o la', h: '¿El o la? 60 segundos' }, modo: { n: 'Subjuntivo', h: '¿Viene o venga? 60 segundos' }, pas: { n: 'Pasados', h: '¿Fui o iba? 60 segundos' } };
 const spPre = () => { const f = focusCats()[0]; return f === 'subj' ? 'modo' : f === 'past' ? 'pas' : 'gen'; };
 const isC = sp => !!sp && (sp.set === 'modo' || sp.set === 'pas');
 const spCur = sp => CIDX[sp.order[sp.i]] || null;
@@ -2306,10 +2316,11 @@ function spStep(sp) {
   if (sp.i >= sp.order.length) sp.order = sp.order.concat(shuffle(CONTR.filter(x => x.set === sp.set).map(x => x.id)));
   const x = spCur(sp); sp.opts = x ? shuffle([x.a, x.x]) : [];
 }
-/* an answer in a contrast sprint: counted under subj or past and in the day's ct; a miss locks for 2.5 seconds, goes to the day's cm and comes back once */
+/* an answer in a contrast sprint: counted in the day's ct only (not in the accuracy by category, which stays about answers given in sessions);
+   a miss locks for 2.5 seconds, goes to the day's cm and comes back once */
 function spAns(sp, v) {
   const x = spCur(sp); if (!x || sp.pick != null || (v !== x.a && v !== x.x)) return;
-  const ok = v === x.a, d = today(), ct = ctOf(d, sp.set); sp.n++; rec(SPSET[sp.set].cat, ok); ct[1]++;
+  const ok = v === x.a, d = today(), ct = ctOf(d, sp.set); sp.n++; ct[1]++;
   if (ok) { ct[0]++; sp.ok++; sp.fb = 'Bien: ' + x.a; sfx('tap'); buzz(8); spStep(sp); paintSprint(); return; }
   sp.miss.push(x.s.replace('___', x.a)); cmAdd(d, x.id);
   if (!sp.back[x.id]) { sp.back[x.id] = 1; sp.order.splice(sp.i + 4, 0, x.id); }
@@ -2699,9 +2710,9 @@ function soft() {
   if (S.view === 'mosaico' && ((fr && fr.value) || (fc && fc.value))) return;
   if (S.view === 'hoy' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
 }
-function startMode(k) {
+function startMode(k, v) {
   leave();
-  if (k === 'sprint') { const set = spPre(); S.sp = { st: 'ready', set, order: sprintOrder(set), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, opts: null, pick: null, fb: '', back: {} }; S.afterRender = focusGo; return setView('sprint'); }
+  if (k === 'sprint') { const set = v && Object.prototype.hasOwnProperty.call(SPSET, v) ? v : spPre(); /* v: the set just played ("Otra vez") */ S.sp = { st: 'ready', set, order: sprintOrder(set), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, opts: null, pick: null, fb: '', back: {} }; S.afterRender = focusGo; return setView('sprint'); }
   if (k === 'habla') { S.h = { st: 'ready', p: hablaPick(), limit: 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; return setView('habla'); }
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
   if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
@@ -2832,7 +2843,7 @@ const act = {
     if (part) S.flash = activeReal(dayNum()) || !k ? 'Guardado. Hoy ya cuenta.' : 'Guardado. Con ' + plural(k, 'respuesta más', 'respuestas más') + ', hoy cuenta.';
     setView('hoy');
   },
-  mode(b) { startMode(b.dataset.b); },
+  mode(b) { startMode(b.dataset.b, b.dataset.v); },
   pick(b) { const r = S.run; if (!r || r.st !== 'ask') return; const c = r.q[r.i].c, v = b.dataset.v; resolve(v === c.a ? 'ok' : 'no', { pick: v }); },
   tile(b) { const r = S.run; if (!r || r.st !== 'ask' || !r.ui.pool) return; const id = Number(b.dataset.i); if (r.ui.placed.indexOf(id) < 0) { r.ui.placed.push(id); sfx('tap'); paintBuild(); } },
   untile(b) { const r = S.run; if (!r || r.st !== 'ask' || !r.ui.pool) return; const id = Number(b.dataset.i), k = r.ui.placed.indexOf(id); if (k >= 0) { r.ui.placed.splice(k, 1); paintBuild(); } },
