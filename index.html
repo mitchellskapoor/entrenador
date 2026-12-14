@@ -479,6 +479,9 @@ input[type="file"] { max-width: 100%; font-size: 14px; }
 /* dictation */
 .dict { display: flex; gap: 10px; flex-wrap: wrap; }
 .dict .btn { flex: 1 1 140px; }
+u.dw { text-decoration: underline 3px var(--blue); text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.sent.csent { font-size: 23px; text-align: center; padding: 18px 0 4px; }
+.crule { min-height: 22px; text-align: center; font-size: 15px; color: var(--ink2); }
 u.dm { text-decoration: none; background: var(--no-l); color: var(--no-t); border-radius: 5px; padding: 0 .12em; box-shadow: inset 0 -2px 0 var(--no); }
 
 /* home cards for homework, stories and focus */
@@ -1204,7 +1207,7 @@ function tierOf(c, fc, bs) {
 /* which dose the next tap starts: 'warm' (the warm-up) when a class starts within 14 hours, no warm-up was done for it and there are four
    things to warm up with, even after today's dose (noWarm: skip this, for "Termina tu dosis de hoy"); then, while today's dose is not done
    (a warm-up alone does not do it), 'ease' (six due tiles, nothing new) after two or more days away, or 'post' (the normal dose, opening with
-   the new lesson) when the newest lesson is at most two days old and has tiles not yet started; else 'norm' */
+   the new lesson) when the newest lesson is fresh (lesFresh: held or arrived at most two days ago) and has tiles not yet started; else 'norm' */
 function doseKind(noWarm) {
   const d = S.days[dayKey()] || {}, cx = classCtx(), t = dayNum();
   if (!noWarm && cx && cx.soon && !cx.warmed && buildWarm().length >= 4) return 'warm';
@@ -1215,13 +1218,20 @@ function doseKind(noWarm) {
 /* the class calendar of the last sync, trusted for ten days after it was read. next: the next class start (ms) or null; soon: within 14 hours;
    warmed: a warm-up was finished in the 14 hours before the next class (wu holds its time; a plain 1 counts for its own day only), so one
    done last night still counts after midnight, and one done before this morning's class does not count for tomorrow's;
-   les: the newest lesson's date when it is at most two days old. null with no calendar, or an old one: then every hero is the normal one */
+   les: the fresh lesson's date (lesFresh). null with no calendar, or an old one: then every hero is the normal one */
 function classCtx() {
   const y = S.sync, t = dayNum(); if (!y || !Array.isArray(y.up) || !y.up.length || !/^\d{4}-\d{2}-\d{2}$/.test(y.read || '') || t - keyNum(y.read) > 10) return null;
-  const now = Date.now(), next = y.up.map(s => Date.parse(s)).filter(ms => ms > now).sort((a, b) => a - b)[0], L = allLessons()[0], ago = L ? t - keyNum(L.date) : -1;
+  const now = Date.now(), next = y.up.map(s => Date.parse(s)).filter(ms => ms > now).sort((a, b) => a - b)[0];
   const wu = n => { const w = (S.days[dayKey(n)] || {}).wu; return typeof w === 'number' && w > 1 ? next != null && w >= next - 14 * 36e5 && w <= now : n === t && !!w; };
   const warmed = wu(t) || wu(t - 1);
-  return { next: next == null ? null : next, soon: next != null && next - now <= 14 * 36e5, warmed, les: ago >= 0 && ago <= 2 ? L.date : '' };
+  return { next: next == null ? null : next, soon: next != null && next - now <= 14 * 36e5, warmed, les: lesFresh() };
+}
+/* the newest lesson's date while it is fresh: the class was at most two days ago, or its cards arrived at most two days ago (a lesson the
+   syncing computer brought in late still gets its after-class dose); '' otherwise. Needs no calendar */
+function lesFresh() {
+  const L = allLessons()[0], t = dayNum(); if (!L) return ''; const ago = t - keyNum(L.date); if (ago < 0) return ''; if (ago <= 2) return L.date;
+  const add = CARDS.filter(c => cardDate(c) === L.date && /^\d{4}-\d{2}-\d{2}$/.test(c.added || '')).map(c => c.added).sort().pop();
+  return add && t - keyNum(add) <= 2 ? L.date : '';
 }
 /* "Clase mañana a las 8:00." with the time in the phone's own time zone */
 const classAt = ms => { const n = dayNum(ms) - dayNum(); return 'Clase ' + (n === 0 ? 'hoy' : n === 1 ? 'mañana' : 'el ' + dLabel(dayKey(dayNum(ms)))) + ' a las ' + new Date(ms).toLocaleTimeString('es-ES', { hour: 'numeric', minute: '2-digit' }) + '.'; };
@@ -1411,14 +1421,16 @@ function plan() {
   rev.sort((a, b) => (tier(a) - tier(b)) || ((S.srs[a.id].b || 0) - (S.srs[b.id].b || 0)) || (S.srs[a.id].d - S.srs[b.id].d));
   const fresh = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; }, byNew = (a, b) => (tier(a) - tier(b)) || (fresh(b) - fresh(a));
   const age = c => { const f = fresh(c); return f ? t - f : 1e9; }; // no date counts as old
-  // new tiles. A: what the coach asked for and your own corrections, newest first, never parked. B: drills of your focus up to 21 days old,
-  // one new verb form in your focus tense (one a day: capsNow().vb), then other drills and vocabulary up to 10 days old. The rest is parked: kept, not offered in the dose.
-  const A = neu.filter(c => tier(c) <= 1).sort(byNew), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat && ((S.days[dayKey()] || {}).nvb || 0) < capsNow().vb ? verbPick(1, null, vcat) : [];
+  // new tiles. A: the fresh lesson's own corrections not yet seen, in id order; then what the coach asked for and your other corrections, newest first, never parked.
+  // B: drills of your focus up to 21 days old, one new verb form in your focus tense (one a day: capsNow().vb), then other drills and vocabulary up to 10 days old.
+  // The rest is parked: kept, not offered in the dose. three: six or more waiting in A and room for three today: the dose takes three new tiles
+  const les = lesFresh(), own = c => !!les && tier(c) === 1 && cardDate(c) === les, ownN = neu.filter(own).length;
+  const A = neu.filter(c => tier(c) <= 1).sort((a, b) => (own(b) - own(a)) || (own(a) ? a.id.localeCompare(b.id, 'en', { numeric: true }) : byNew(a, b))), vcat = fc.find(x => x === 'subj' || x === 'past'), vb = vcat && ((S.days[dayKey()] || {}).nvb || 0) < capsNow().vb ? verbPick(1, null, vcat) : [];
   const B = neu.filter(c => tier(c) === 2 && age(c) <= 21).sort(byNew).concat(vb, neu.filter(c => (tier(c) === 3 || tier(c) === 4) && age(c) <= 10).sort(byNew));
-  const open = A.length + B.length - vb.length, nNew = Math.min(newLeft(), clamp(DOSE - rev.length, 2, 4), A.length + B.length);
+  const open = A.length + B.length - vb.length, three = A.length >= 6 && newLeft() >= 3, nNew = three ? 3 : Math.min(newLeft(), clamp(DOSE - rev.length, 2, 4), A.length + B.length);
   const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
   A.concat(B).forEach(c => { if (!c.vb) q[newClass(c)].push(c); });
-  return { rev, q, left, fresh: open, today: nNew, A, B, parked: neu.length - open, tier };
+  return { rev, q, left, fresh: open, today: nNew, three, les, ownN, A, B, parked: neu.length - open, tier };
 }
 function verbPick(n, skip, cat) {
   const out = []; if (n <= 0) return out;
@@ -1459,12 +1471,14 @@ function buildSession(kind) {
   kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
   const p = plan(), ease = kind === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
   const put = (c, type, kind) => { first.push({ c, type, kind }); inS.add(c.id); };
-  // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry
+  // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry;
+  // with corrections waiting (p.three) three tiles: two from list A, then one from list B
   if (!ease) {
     const A = p.A.slice(), B = p.B.slice(), les = kind === 'post' ? (classCtx() || {}).les : '', up = (L, i) => { if (i > 0) L.unshift(L.splice(i, 1)[0]); return i >= 0; };
-    // after a class, the first tile from list B is one of that lesson (or, when B has none, the first from list A)
-    if (les && !up(B, B.findIndex(c => cardDate(c) === les))) up(A, A.findIndex(c => cardDate(c) === les));
-    for (let i = 0; i < p.today; i++) { const L = i % 2 ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
+    // after a class whose own corrections are all seen, the first tile from list B is one of that lesson (or, when B has none, the first from list A);
+    // unseen corrections of that lesson already open list A
+    if (les && !(les === p.les && p.ownN > 0) && !up(B, B.findIndex(c => cardDate(c) === les))) up(A, A.findIndex(c => cardDate(c) === les));
+    for (let i = 0; i < p.today; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
   // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
@@ -1847,7 +1861,7 @@ ${newsCard()}
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${planCard()}
 ${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
-<section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('refuerzo', IC.target, 'Refuerzo', rf ? esc(CAT[rf].s) + (rfp != null ? ' · ' + rfp + '%' : '') : 'Tus fallos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}${ex('sprint', IC.dash, 'Sprint', '¿El o la? 60 segundos')}</section>
+<section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('refuerzo', IC.target, 'Refuerzo', rf ? esc(CAT[rf].s) + (rfp != null ? ' · ' + rfp + '%' : '') : 'Tus fallos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}${ex('sprint', IC.dash, 'Sprint', esc(SPSET[spPre()].h))}</section>
 <section class="card sec"><div class="sec-h"><h2>Nivel ${lv.n} · ${esc(lv.name)}</h2><a class="link" href="#mosaico">Tu mosaico</a></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div><p class="hint">${lv.hi - S.g.xp} XP para ${esc(nx)}. ${bPlural(live, 'azulejo en marcha', 'azulejos en marcha')} · ${bPlural(fu, 'fuerte', 'fuertes')}${up7}</p>${miniWall()}</section>`;
 }
 
@@ -1892,8 +1906,38 @@ function wordDiff(given, target) {
 const lineHtml = (ui, done) => ui.placed.map(id => { const t = ui.pool.find(x => x.id === id); return `<button class="tk in" data-act="untile" data-i="${id}"${done ? ' disabled' : ''}>${esc(t.w)}</button>`; }).join('');
 const poolHtml = (ui, done) => ui.pool.map(t => `<button class="tk${ui.placed.indexOf(t.id) >= 0 ? ' used' : ''}" data-act="tile" data-i="${t.id}"${done || ui.placed.indexOf(t.id) >= 0 ? ' disabled' : ''}>${esc(t.w)}</button>`).join('');
 const leaks = c => !!c.q && norm(c.q).split(' ').indexOf(norm(alts(c.a)[0] || '')) >= 0;
+/* the words that call for the subjunctive, for the feedback (the spec's TRIG; that name already holds the verb items' leads): normalised, slots split
+   by spaces, the choices of a slot by '/', so the persons of the common verbs are listed, not guessed. STEMP: the time words, which take the
+   indicative for a habit or the past, so their line says when they call for it */
+const STRIG = ['no creo/crees/cree/creemos/creeis/creen que', 'no pienso/piensas/piensa/pensamos/pensais/piensan que', 'dudo/dudas/duda/dudamos/dudais/dudan que',
+  'espero/esperas/espera/esperamos/esperais/esperan que', 'quiero/quieres/quiere/queremos/quereis/quieren que', 'necesito/necesitas/necesita/necesitamos/necesitais/necesitan que',
+  'prefiero/prefieres/prefiere/preferimos/preferis/prefieren que', 'me/te/le/nos/os/les alegra/molesta/sorprende/preocupa/encanta/gusta/importa que',
+  'es importante/necesario/posible/probable/mejor/normal/raro/imposible/logico/increible que', 'es una pena/lastima que', 'no es verdad/cierto que', 'ojala', 'ojala que',
+  'para que', 'antes de que', 'sin que', 'a menos que', 'en cuanto', 'hasta que', 'cuando', 'te/le/os/les recomiendo/recomienda/recomendamos/recomiendan que',
+  'te/le/os/les aconsejo/aconseja/aconsejamos/aconsejan que', 'te/le/os/les pido/pide/pedimos/piden que', 'tengo/tienes/tiene/tenemos/teneis/tienen miedo de que',
+  'te/le/os/les sugiero/sugiere/sugerimos/sugieren que', 'me/te/le/nos/os/les gustaria que', 'me/te/le/nos/os/les da miedo/igual/pena que', 'es fundamental/esencial/preferible/conveniente/urgente que',
+  'es una suerte que', 'hace falta que', 'no es que', 'no estoy/estas/esta/estamos/estais/estan seguro/segura/seguros/seguras de que',
+  'a no ser que', 'con tal de que', 'en caso de que', 'despues de que', 'tan pronto como', 'siempre que']
+  .reduce((out, x) => out.concat(x.split(' ').reduce((L, slot) => L.flatMap(p => slot.split('/').map(w => p.concat(w))), [[]])), []);
+const STEMP = new Set(['cuando', 'en cuanto', 'hasta que', 'despues de que', 'tan pronto como', 'siempre que']);
+/* the trigger that decides a present subjunctive in a gap sentence: { i, j, x, tm } (its place in c.s, its text, a time word), or null. Only a gap card of category
+   subj (a class card, not an answer the verb tables know only as another tense) or a verb item in the subjunctive; the nearest match before the gap wins,
+   and of the expressions that end on the same word, the longest */
+function subjTrig(c) {
+  if (!c || c.t !== 'gap' || c.a === '—' || (c.vb ? c.tn !== 'subj' : c.cat !== 'subj')) return null;
+  if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length && !r.some(x => x.tn === 'subj')) return null; } // accents first: llegué is not llegue
+  const pre = c.s.slice(0, c.s.indexOf('___')), T = Array.from(pre.matchAll(/[\p{L}\p{N}]+/gu), m => ({ w: norm(m[0]), i: m.index, j: m.index + m[0].length }));
+  let best = null;
+  STRIG.forEach(p => { for (let k = T.length - p.length; k >= 0; k--) { if (p.every((w, n) => T[k + n].w === w)) { const e = k + p.length - 1; if (!best || e > best.e || (e === best.e && p.length > best.n)) best = { e, n: p.length, i: T[k].i, j: T[e].j, tm: STEMP.has(p.join(' ')) }; break; } } });
+  return best ? { i: best.i, j: best.j, x: pre.slice(best.i, best.j), tm: best.tm } : null;
+}
+/* a gap sentence complete: the answer marked and the words in at ([start, end) in s, outside the gap) underlined */
+function gapHtml(s, a, at) {
+  const g = s.indexOf('___'), seg = (x, y) => { if (!at || at[1] <= x || at[0] >= y) return esc(s.slice(x, y)); const i = Math.max(x, at[0]), j = Math.min(y, at[1]); return esc(s.slice(x, i)) + '<u class="dw">' + esc(s.slice(i, j)) + '</u>' + esc(s.slice(j, y)); };
+  return seg(0, g) + (a === '—' ? '' : '<mark>' + esc(a) + '</mark>') + seg(g + 3, s.length);
+}
 function fbPanel(it, fb) {
-  const c = it.c, res = fb.res;
+  const c = it.c, res = fb.res, tg = res !== 'ok' ? subjTrig(c) : null;
   const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : fb.note === 'orden' ? '<p class="fb-you">Las palabras son las correctas. Este es el orden más habitual.</p>' : '';
   const you = res !== 'ok' && fb.given ? `<p class="fb-you">Tú: <s lang="es">${esc(fb.given)}</s></p>` : '';
   // the mistake by name: which form was given and which one was wanted, or the words missing and left over in a built sentence
@@ -1903,9 +1947,11 @@ function fbPanel(it, fb) {
   const nil = c.t === 'gap' && c.a === '—' ? '<p class="fb-you">Ahí no va nada.</p>' : '';
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
   const sub = c.t === 'gap' ? c.en : c.q;
-  const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? markedFull(c) : esc(c.a);
+  const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? (tg ? gapHtml(c.s, c.a, [tg.i, tg.j]) : markedFull(c)) : esc(c.a);
+  // a missed subjunctive: the word that decides it, underlined above and named here (a time word: when it does); a verb item's own tip names it already
+  const trig = tg && !c.vb ? `<p class="fb-why" lang="en">«<span lang="es">${esc(tg.x)}</span>»${tg.tm ? ' + something still to come' : ''} calls for the subjunctive.</p>` : '';
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
 }
 function vSesion() {
@@ -1953,9 +1999,10 @@ function vFin() {
   const d = S.done; if (!d) return vHoy();
   if (d.kind !== 'sesion') {
     const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
-    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">Vuelven mañana en tu sesión, para escribirlas.</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
+    const cs = d.kind === 'sprint' && SPSET[d.set] && d.set !== 'gen'; // a contrast sprint: its misses are whole sentences, and they lead the next sprint
+    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? 'Vuelven primero en tu próximo sprint.' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
-    return `<section class="fin"><p class="eyebrow">${{ sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+    return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
   return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
@@ -2118,7 +2165,111 @@ function vFrases() {
 }
 
 /* ---------- sprint ---------- */
-function sprintOrder() {
+/* the contrast sets, one line each: id|kind|sentence|right form|wrong form|the words that decide, as written in the sentence|the rule in English.
+   modo: i indicative, s subjunctive. pas: im imperfect, pr preterite, pa participle, ge gerund. Ids are permanent: append only, never renumber */
+const CONTR = [
+  'm01|i|Creo que Marta ___ razón.|tiene|tenga|Creo que|Creo que states what you believe: indicative.',
+  'm02|s|No creo que Marta ___ razón.|tenga|tiene|No creo que|No creo que expresses doubt: subjunctive.',
+  'm03|i|Sé que Luis ___ en casa.|está|esté|Sé que|Sé que states a fact: indicative.',
+  'm04|s|Dudo que Luis ___ en casa.|esté|está|Dudo que|Dudo que expresses doubt: subjunctive.',
+  'm05|i|Es verdad que el tren ___ tarde.|llega|llegue|Es verdad que|Es verdad que states a fact: indicative.',
+  'm06|s|No es verdad que el tren ___ tarde.|llegue|llega|No es verdad que|No es verdad que denies it: subjunctive.',
+  'm07|s|Quiero que ___ a mi fiesta.|vengas|vienes|Quiero que|Quiero que + another person: subjunctive.',
+  'm08|i|Está claro que ___ a mi fiesta.|vienes|vengas|Está claro que|Está claro que states a fact: indicative.',
+  'm09|s|Espero que ___ buen tiempo mañana.|haga|hace|Espero que|Espero que expresses a wish: subjunctive.',
+  'm10|i|Parece que hoy ___ buen tiempo.|hace|haga|Parece que|Parece que states what seems true: indicative.',
+  'm11|s|Es importante que ___ agua.|bebas|bebes|Es importante que|Es importante que always takes the subjunctive.',
+  'm12|i|Veo que ___ mucha agua.|bebes|bebas|Veo que|Veo que reports what you see: indicative.',
+  'm13|s|Ojalá ___ pronto el autobús.|llegue|llega|Ojalá|Ojalá always takes the subjunctive.',
+  'm14|i|Seguro que el autobús ___ pronto.|llega|llegue|Seguro que|Seguro que is certain: indicative.',
+  'm15|s|Cuando ___ a casa, te llamaré.|llegue|llego|llamaré|Cuando + a future event (te llamaré): subjunctive.',
+  'm16|i|Cuando ___ a casa, siempre te llamo.|llego|llegue|siempre|Cuando + a habit (siempre): indicative.',
+  'm17|s|Mañana te llamo en cuanto ___ del trabajo.|salga|salgo|Mañana|En cuanto + a future event (mañana): subjunctive.',
+  'm18|i|Siempre te llamo en cuanto ___ del trabajo.|salgo|salga|Siempre|En cuanto + a habit (siempre): indicative.',
+  'm19|s|Te lo explico para que lo ___.|entiendas|entiendes|para que|Para que always takes the subjunctive.',
+  'm20|i|Te lo explico porque no lo ___.|entiendes|entiendas|porque|Porque gives a real reason: indicative.',
+  'm21|s|Me alegra que ___ aquí.|estés|estás|Me alegra que|Me alegra que shows a feeling: subjunctive.',
+  'm22|i|Pablo sabe que ___ aquí.|estás|estés|sabe que|Saber que states a fact: indicative.',
+  'm23|s|Necesito que me ___ un favor.|hagas|haces|Necesito que|Necesito que + another person: subjunctive.',
+  'm24|i|Te quiero porque siempre me ___ reír.|haces|hagas|porque|Porque gives a real reason: indicative.',
+  'm25|s|Prefiero que ___ en tren.|vayas|vas|Prefiero que|Prefiero que + another person: subjunctive.',
+  'm26|i|Ana piensa que ___ en tren.|vas|vayas|piensa que|Pensar que states a belief: indicative.',
+  'm27|s|Te recomiendo que ___ este libro.|leas|lees|Te recomiendo que|Te recomiendo que gives advice: subjunctive.',
+  'm28|i|Me parece que ___ demasiado rápido.|lees|leas|Me parece que|Me parece que gives an opinion: indicative.',
+  'm29|s|Antes de que ___ la película, compra palomitas.|empiece|empieza|Antes de que|Antes de que always takes the subjunctive.',
+  'm30|i|Estoy seguro de que la película ___ a las ocho.|empieza|empiece|Estoy seguro de que|Estar seguro de que is certain: indicative.',
+  'm31|s|Es posible que ___ esta noche.|llueva|llueve|Es posible que|Es posible que leaves it open: subjunctive.',
+  'm32|i|Mira el cielo: seguro que ___ esta noche.|llueve|llueva|seguro que|Seguro que is certain: indicative.',
+  'm33|s|Es una pena que no ___ venir.|puedas|puedes|Es una pena que|Es una pena que shows a feeling: subjunctive.',
+  'm34|i|Ya sé que no ___ venir.|puedes|puedas|Ya sé que|Sé que states a fact: indicative.',
+  'm35|s|Lo hago sin que nadie me lo ___.|pida|pide|sin que|Sin que always takes the subjunctive.',
+  'm36|i|Lo hago porque mi jefe me lo ___.|pide|pida|porque|Porque gives a real reason: indicative.',
+  'm37|s|No pienso salir hasta que ___ de llover.|pare|para|No pienso salir|Hasta que + something still to come: subjunctive.',
+  'm38|i|Siempre espero hasta que ___ de llover.|para|pare|Siempre|Hasta que + a habit (siempre): indicative.',
+  'm39|s|Es mejor que ___ temprano.|salgas|sales|Es mejor que|Es mejor que gives advice: subjunctive.',
+  'm40|i|Es cierto que ___ temprano los lunes.|sales|salgas|Es cierto que|Es cierto que states a fact: indicative.',
+  'p01|pr|Ayer ___ al parque.|fui|iba|Ayer|Ayer marks one finished event: preterite.',
+  'p02|im|De niño ___ al parque todos los días.|iba|fui|De niño|De niño sets a habit in the past: imperfect.',
+  'p03|pr|Anoche ___ una película muy buena.|vi|veía|Anoche|Anoche marks one finished event: preterite.',
+  'p04|im|Antes ___ películas todos los sábados.|veía|vi|Antes|Antes + a habit (todos los sábados): imperfect.',
+  'p05|pr|El lunes pasado ___ con Elena.|cené|cenaba|El lunes pasado|El lunes pasado marks one finished event: preterite.',
+  'p06|im|De pequeño, los domingos ___ con mis abuelos.|cenaba|cené|De pequeño|De pequeño + a habit (los domingos): imperfect.',
+  'p07|pr|Una vez ___ en un hotel de lujo.|dormí|dormía|Una vez|Una vez marks a single event: preterite.',
+  'p08|im|De niño, cada verano ___ en casa de mi tía.|dormía|dormí|De niño|De niño + a habit (cada verano): imperfect.',
+  'p09|pr|De repente ___ el teléfono.|sonó|sonaba|De repente|De repente marks a sudden event: preterite.',
+  'p10|im|Mientras ___ la cena, sonó el teléfono.|hacía|hice|Mientras|Mientras sets the scene: imperfect.',
+  'p11|pr|Ayer ___ la cena para cuatro.|hice|hacía|Ayer|Ayer marks one finished event: preterite.',
+  'p12|im|Ya ___ las diez cuando llegaste.|eran|fueron|las diez|Telling the time in the past: imperfect (eran).',
+  'p13|im|Cuando ___ diez años, vivía en Sevilla.|tenía|tuve|diez años|Describing age in the past: imperfect (tenía).',
+  'p14|pr|El año pasado ___ un accidente de moto.|tuve|tenía|El año pasado|One event in a finished time: preterite.',
+  'p15|pr|Ayer ___ dos horas en el gimnasio.|estuve|estaba|dos horas|A closed length of time (dos horas): preterite.',
+  'p16|im|De joven, ___ al gimnasio cada día.|iba|fui|De joven|De joven sets a habit in the past: imperfect.',
+  'p17|pr|El sábado ___ a Luis en el metro.|vi|veía|El sábado|One finished event on a given day: preterite.',
+  'p18|im|Antes ___ a Luis en el metro a menudo.|veía|vi|Antes|Antes + a habit (a menudo): imperfect.',
+  'p19|im|Mientras ___, empezó a llover.|paseaba|paseé|Mientras|Mientras sets the scene: imperfect.',
+  'p20|pr|Hace tres años ___ mi primer viaje a España.|hice|hacía|mi primer viaje|One event (mi primer viaje), finished: preterite.',
+  'p21|im|De pequeño ___ mucho miedo a los perros.|tenía|tuve|De pequeño|De pequeño describes how things were: imperfect.',
+  'p22|pr|De repente ___ mucho miedo.|tuve|tenía|De repente|De repente marks a sudden change: preterite.',
+  'p23|im|Antes mi abuela ___ el pan todos los días.|compraba|compró|Antes|Antes + a daily habit (todos los días): imperfect.',
+  'p24|pr|Ayer mi abuela ___ el pan.|compró|compraba|Ayer|Ayer marks one finished event: preterite.',
+  'p25|pr|Anoche ___ hasta las tres.|bailé|bailaba|Anoche|Anoche marks one finished event: preterite.',
+  'p26|im|Antes ___ salsa los viernes.|bailaba|bailé|Antes|Antes + a habit (los viernes): imperfect.',
+  'p27|pa|Hoy he ___ mucho.|trabajado|trabajando|he|Haber (he, has, ha) + participle: trabajado.',
+  'p28|ge|Estoy ___ en casa.|trabajando|trabajado|Estoy|Estar + gerund: an action in progress.',
+  'p29|pa|¿Has ___ la cena?|hecho|haciendo|Has|Haber + participle: hecho, not haciendo.',
+  'p30|ge|Estoy ___ la cena.|haciendo|hecho|Estoy|Estar + gerund: haciendo, an action in progress.',
+  'p31|pa|Ya hemos ___ la película.|visto|viendo|hemos|Haber + participle: visto.',
+  'p32|ge|Estamos ___ una película.|viendo|visto|Estamos|Estar + gerund: viendo, an action in progress.',
+  'p33|pa|Elena ha ___ la carta.|escrito|escribiendo|ha|Haber + participle: escrito (irregular).',
+  'p34|ge|Elena sigue ___ la carta.|escribiendo|escrito|sigue|Seguir + gerund: she is still doing it.',
+  'p35|pa|Todavía no he ___ nada.|comido|comiendo|he|Haber + participle: comido.',
+  'p36|ge|Pablo está ___ con sus amigos.|comiendo|comido|está|Estar + gerund: an action in progress.',
+  'p37|pa|¿Dónde has ___ las llaves?|puesto|poniendo|has|Haber + participle: puesto (irregular).',
+  'p38|ge|Llevo un año ___ español.|estudiando|estudiado|Llevo un año|Llevar + time + gerund: how long you have been at it.',
+  'p39|pa|Este año he ___ mucho español.|estudiado|estudiando|he|Haber + participle: estudiado.',
+  'p40|ge|¿Qué estás ___ ahora?|leyendo|leído|estás|Estar + gerund: what you are doing right now.'
+].map(l => { const p = l.split('|'); return { id: p[0], set: p[0][0] === 'm' ? 'modo' : 'pas', k: p[1], s: p[2], a: p[3], x: p[4], d: p[5], r: p[6] }; });
+const CIDX = {}; CONTR.forEach(x => { CIDX[x.id] = x; });
+/* the three sprints: chip, title (also the home tile's line) and the category its answers count under */
+const SPSET = { gen: { n: 'El o la', h: '¿El o la? 60 segundos', cat: 'art' }, modo: { n: 'Subjuntivo', h: '¿Viene o venga? 60 segundos', cat: 'subj' }, pas: { n: 'Pasados', h: '¿Fui o iba? 60 segundos', cat: 'past' } };
+const spPre = () => { const f = focusCats()[0]; return f === 'subj' ? 'modo' : f === 'past' ? 'pas' : 'gen'; };
+const isC = sp => !!sp && (sp.set === 'modo' || sp.set === 'pas');
+const spCur = sp => CIDX[sp.order[sp.i]] || null;
+/* where the deciding words stand in the sentence, as whole words: [start, end), or null */
+function decAt(x) {
+  const s = x.s, L = /[\p{L}\p{N}]/u; for (let i = s.indexOf(x.d); i >= 0; i = s.indexOf(x.d, i + 1)) { const j = i + x.d.length; if (!L.test(s[i - 1] || '') && !L.test(s[j] || '')) return [i, j]; }
+  return null;
+}
+/* today's contrast counts { modo: [right, total], pas: [right, total] } and missed ids (at most 12, newest kept, no repeats); junk from elsewhere is reset */
+function ctOf(d, set) { if (!d.ct || typeof d.ct !== 'object' || Array.isArray(d.ct)) d.ct = {}; const v = d.ct[set]; return Array.isArray(v) && v.length === 2 && v.every(n => typeof n === 'number' && n >= 0) ? v : (d.ct[set] = [0, 0]); }
+function cmAdd(d, id) { const L = Array.isArray(d.cm) ? d.cm.filter(x => typeof x === 'string' && x !== id) : []; L.push(id); d.cm = L.slice(-12); }
+function sprintOrder(set) {
+  if (set === 'modo' || set === 'pas') {
+    // missed in the last three days first, then the rest, both shuffled
+    const t = dayNum(), miss = new Set(), ids = CONTR.filter(x => x.set === set).map(x => x.id);
+    for (let i = 0; i < 3; i++) { const L = (S.days[dayKey(t - i)] || {}).cm; if (Array.isArray(L)) L.forEach(id => { if (CIDX[id] && CIDX[id].set === set) miss.add(id); }); }
+    return shuffle(ids.filter(id => miss.has(id))).concat(shuffle(ids.filter(id => !miss.has(id))));
+  }
   const missed = Object.keys(S.srs).filter(id => id.indexOf('g:') === 0 && S.srs[id].b < 4).map(id => id.slice(2)).filter(w => ALLN.indexOf(w) >= 0);
   const front = shuffle(Array.from(new Set(missed.concat(LESSON)))), fs = new Set(front), rest = shuffle(ALLN.filter(w => !fs.has(w))), out = [];
   while (front.length || rest.length) { if (front.length) out.push(front.pop()); if (rest.length) out.push(rest.pop()); if (rest.length) out.push(rest.pop()); }
@@ -2126,25 +2277,55 @@ function sprintOrder() {
 }
 function vSprint() {
   const sp = S.sp; if (!sp) return vHoy();
-  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><div class="prog" aria-hidden="true"><i id="sp-bar" style="width:100%"></i></div><span class="count" id="sp-left">60</span></div>`;
-  if (sp.st === 'ready') return head + `<section class="sec"><p class="eyebrow">Sprint</p><h1>¿El o la? 60 segundos</h1><p class="lede">Toca el artículo lo más rápido que puedas. El género fue tu corrección más frecuente en Preply. Los fallos vuelven en tus sesiones.</p><p class="hint">Récord: ${plural(S.best, 'acierto', 'aciertos')}.</p></section><button class="btn gold" data-act="spgo" id="go">Empezar</button>`;
+  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><div class="prog" aria-hidden="true"><i id="sp-bar" style="width:100%"></i></div><span class="count" id="sp-left">60</span></div>`, c = isC(sp);
+  if (sp.st === 'ready') {
+    const chips = `<div class="seg3" role="group" aria-label="Qué practicar">${['gen', 'modo', 'pas'].map(k => `<button data-act="spset" data-v="${k}" aria-pressed="${sp.set === k ? 'true' : 'false'}">${esc(SPSET[k].n)}</button>`).join('')}</div>`;
+    return head + (c ? `<section class="sec"><p class="eyebrow">Sprint</p><h1>${esc(SPSET[sp.set].h)}</h1><p class="lede">Dos opciones. Una palabra de la frase decide cuál va. Si fallas, te la marco.</p>${chips}</section>`
+      : `<section class="sec"><p class="eyebrow">Sprint</p><h1>¿El o la? 60 segundos</h1><p class="lede">Toca el artículo lo más rápido que puedas. El género fue tu corrección más frecuente en Preply. Los fallos vuelven en tus sesiones.</p>${chips}<p class="hint">Récord: ${plural(S.best, 'acierto', 'aciertos')}.</p></section>`) + '<button class="btn gold" data-act="spgo" id="go">Empezar</button>';
+  }
+  if (c) return head + `<section class="vbq" id="spq">${spQ()}</section><p class="tally" id="tally">${plural(sp.ok, 'acierto', 'aciertos')}</p>`;
   return head + `<p class="noun" lang="es" id="noun">${esc(sp.order[sp.i % sp.order.length])}</p><p class="flash" id="fb" role="status" lang="es"></p><div class="opts two" role="group" aria-label="El o la"><button class="opt gen" data-act="g" data-v="el" lang="es">el</button><button class="opt gen" data-act="g" data-v="la" lang="es">la</button></div><p class="tally" id="tally">0 aciertos</p>`;
 }
+/* a contrast item: the sentence with its gap and the two forms; after a miss, the sentence complete with the deciding words underlined, and the rule */
+function spQ() {
+  const sp = S.sp, x = sp && spCur(sp); if (!x) return '';
+  const done = sp.pick != null, p = x.s.split('___');
+  return `<p class="sent csent" lang="es">${done ? gapHtml(x.s, x.a, decAt(x)) : esc(p[0]) + '<span class="gap"></span>' + esc(p[1])}</p><p class="flash${sp.fb ? ' ok' : ''}" id="fb" role="status" lang="es">${esc(sp.fb || '')}</p>${optsHtml(sp.opts, x.a, done ? { pick: sp.pick } : null, done, '', 'g')}<p class="crule" lang="en">${done ? esc(x.r) : ''}</p>`;
+}
 function paintSprint(fb, ok) {
-  const sp = S.sp; if (!sp) return; const n = $('#noun'), f = $('#fb'), t = $('#tally');
+  const sp = S.sp; if (!sp) return; const t = $('#tally');
+  if (isC(sp)) { const q = $('#spq'); if (q) q.innerHTML = spQ(); if (t) t.textContent = plural(sp.ok, 'acierto', 'aciertos'); return; }
+  const n = $('#noun'), f = $('#fb');
   if (n) n.textContent = sp.order[sp.i % sp.order.length];
   if (f) { f.textContent = fb || ''; f.className = 'flash ' + (ok ? 'ok' : 'no'); }
   if (t) t.textContent = plural(sp.ok, 'acierto', 'aciertos');
+}
+/* the next contrast item, its two forms in a new order; past the end of the list, the set again in a new order */
+function spStep(sp) {
+  sp.i++; sp.pick = null;
+  if (sp.i >= sp.order.length) sp.order = sp.order.concat(shuffle(CONTR.filter(x => x.set === sp.set).map(x => x.id)));
+  const x = spCur(sp); sp.opts = x ? shuffle([x.a, x.x]) : [];
+}
+/* an answer in a contrast sprint: counted under subj or past and in the day's ct; a miss locks for 2.5 seconds, goes to the day's cm and comes back once */
+function spAns(sp, v) {
+  const x = spCur(sp); if (!x || sp.pick != null || (v !== x.a && v !== x.x)) return;
+  const ok = v === x.a, d = today(), ct = ctOf(d, sp.set); sp.n++; rec(SPSET[sp.set].cat, ok); ct[1]++;
+  if (ok) { ct[0]++; sp.ok++; sp.fb = 'Bien: ' + x.a; sfx('tap'); buzz(8); spStep(sp); paintSprint(); return; }
+  sp.miss.push(x.s.replace('___', x.a)); cmAdd(d, x.id);
+  if (!sp.back[x.id]) { sp.back[x.id] = 1; sp.order.splice(sp.i + 4, 0, x.id); }
+  sp.pick = v; sp.lock = true; sp.fb = ''; sfx('no'); buzz([18, 50, 18]); paintSprint(); persist(); // the miss leads the next sprint: keep it through a reload
+  setTimeout(() => { if (S.sp !== sp || sp.st !== 'go') return; sp.lock = false; spStep(sp); paintSprint(); }, 2500);
 }
 function tickSprint() {
   const sp = S.sp; if (!sp || sp.st !== 'go') return; const left = 60 - (Date.now() - sp.t0) / 1000, b = $('#sp-bar'), l = $('#sp-left');
   if (b) b.style.width = Math.max(0, left / 60 * 100) + '%'; if (l) l.textContent = Math.max(0, Math.ceil(left));
   if (left <= 0) endSprint();
 }
+/* the el/la record and day best belong to el/la; every set earns the same XP and marks the sprint done */
 function endSprint() {
-  const sp = S.sp; clearInterval(sp.iv); sp.st = 'end'; S.best = Math.max(S.best, sp.ok); const d = today(); d.sp = Math.max(d.sp || 0, sp.ok); markDone('sprint');
+  const sp = S.sp; clearInterval(sp.iv); sp.st = 'end'; const c = isC(sp), d = today(); if (!c) { S.best = Math.max(S.best, sp.ok); d.sp = Math.max(d.sp || 0, sp.ok); } markDone('sprint');
   const xp = modeXP('sprint', Math.min(sp.ok, 30) * 2); addXP(xp); persist();
-  S.done = { kind: 'sprint', ok: sp.ok, xp, miss: sp.miss.slice(0, 12) }; S.sp = null; setView('fin'); sfx('fin');
+  S.done = { kind: 'sprint', set: c ? sp.set : 'gen', ok: sp.ok, xp, miss: (c ? Array.from(new Set(sp.miss)) : sp.miss).slice(0, 12) }; S.sp = null; setView('fin'); sfx('fin');
 }
 
 /* ---------- verb sprint ---------- */
@@ -2520,7 +2701,7 @@ function soft() {
 }
 function startMode(k) {
   leave();
-  if (k === 'sprint') { S.sp = { st: 'ready', order: sprintOrder(), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0 }; S.afterRender = focusGo; return setView('sprint'); }
+  if (k === 'sprint') { const set = spPre(); S.sp = { st: 'ready', set, order: sprintOrder(set), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, opts: null, pick: null, fb: '', back: {} }; S.afterRender = focusGo; return setView('sprint'); }
   if (k === 'habla') { S.h = { st: 'ready', p: hablaPick(), limit: 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; return setView('habla'); }
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
   if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
@@ -2673,9 +2854,10 @@ const act = {
   closesheet() { S.sheet = null; renderSheet(); },
   toggle(b) { const k = b.dataset.k; if (k !== 'snd' && k !== 'auto') return; S.g[k] = S.g[k] ? 0 : 1; S.g.t = Date.now(); persist(); renderSheet(); if (k === 'snd') sfx('ok'); },
   goal(b) { const v = Number(b.dataset.v); if (GOALS.indexOf(v) < 0) return; S.g.goal = v; S.g.t = Date.now(); persist(); const y = window.scrollY; render(); window.scrollTo(0, y); },
-  spgo() { const sp = S.sp; if (!sp) return; sp.st = 'go'; sp.t0 = Date.now(); render(); sp.iv = setInterval(tickSprint, 200); },
+  spset(b) { const sp = S.sp, v = b.dataset.v; if (!sp || sp.st !== 'ready' || !SPSET[v] || sp.set === v) return; sp.set = v; sp.order = sprintOrder(v); S.afterRender = focusGo; render(); },
+  spgo() { const sp = S.sp; if (!sp || sp.st !== 'ready') return; if (isC(sp)) { sp.i = -1; spStep(sp); } sp.st = 'go'; sp.t0 = Date.now(); render(); sp.iv = setInterval(tickSprint, 200); },
   g(b) {
-    const sp = S.sp; if (!sp || sp.st !== 'go' || sp.lock) return; const w = sp.order[sp.i % sp.order.length], right = FEMSET.has(w) ? 'la' : 'el', ok = b.dataset.v === right, id = 'g:' + w;
+    const sp = S.sp; if (!sp || sp.st !== 'go' || sp.lock) return; if (isC(sp)) return spAns(sp, b.dataset.v); const w = sp.order[sp.i % sp.order.length], right = FEMSET.has(w) ? 'la' : 'el', ok = b.dataset.v === right, id = 'g:' + w;
     sp.n++; rec('art', ok);
     if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', {}); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
     else { sp.miss.push(right + ' ' + w); grade(id, 'no', {}); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
@@ -2799,8 +2981,8 @@ document.addEventListener('keydown', e => {
   }
   if (typing) return;
   if (S.view === 'sprint' && S.sp && S.sp.st === 'go') {
-    if (e.key === 'ArrowLeft') { act.g({ dataset: { v: 'el' } }); e.preventDefault(); }
-    else if (e.key === 'ArrowRight') { act.g({ dataset: { v: 'la' } }); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { act.g({ dataset: { v: S.sp.opts ? S.sp.opts[0] : 'el' } }); e.preventDefault(); }
+    else if (e.key === 'ArrowRight') { act.g({ dataset: { v: S.sp.opts ? S.sp.opts[1] : 'la' } }); e.preventDefault(); }
   }
   if (S.view === 'verbos' && S.vb && S.vb.st === 'go' && /^[1-3]$/.test(e.key)) { const o = S.vb.opts[Number(e.key) - 1]; if (o != null) act.vbp({ dataset: { v: o } }); }
 });
@@ -2830,6 +3012,7 @@ function boot() {
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
   if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
   if (window.__mk) Object.assign(window.__mk, { IDK, ONE_W, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
+  if (window.__mk) Object.assign(window.__mk, { lesFresh, subjTrig, gapHtml, STRIG, CONTR, SPSET, spPre, sprintOrder, decAt, endSprint, mergeStats });
 }
 const hot = window.claude && window.claude.hot;
 try { if (hot && typeof hot.snapshot === 'function') hot.snapshot(() => ({ view: TABS.indexOf(S.view) > 0 ? S.view : 'hoy' })); } catch (e) { /* ignore */ }
