@@ -1925,7 +1925,7 @@ const STEMP = new Set(['cuando', 'en cuanto', 'hasta que', 'despues de que', 'ta
    and of the expressions that end on the same word, the longest */
 function subjTrig(c) {
   if (!c || c.t !== 'gap' || c.a === '—' || (c.vb ? c.tn !== 'subj' : c.cat !== 'subj')) return null;
-  if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length && !r.some(x => x.tn === 'subj')) return null; } // accents first: llegué is not llegue
+  if (!c.vb) { const f = formsOf(words(c.a).pop() || ''), e = f.filter(x => x.ex), r = e.length ? e : f; if (r.length ? !r.some(x => x.tn === 'subj') : /(?:ara|iera|jera|uera)(?:s|mos|is|n)?$/.test(norm(words(c.a).pop() || ''))) return null; } /* a form the tables do not know that ends like an imperfect subjunctive (fuera, ayudara) gets no line */ // accents first: llegué is not llegue
   const pre = c.s.slice(0, c.s.indexOf('___')), T = Array.from(pre.matchAll(/[\p{L}\p{N}]+/gu), m => ({ w: norm(m[0]), i: m.index, j: m.index + m[0].length }));
   let best = null;
   STRIG.forEach(p => { for (let k = T.length - p.length; k >= 0; k--) { if (p.every((w, n) => T[k + n].w === w)) { const e = k + p.length - 1; if (!best || e > best.e || (e === best.e && p.length > best.n)) best = { e, n: p.length, i: T[k].i, j: T[e].j, tm: STEMP.has(p.join(' ')) }; break; } } });
@@ -2000,7 +2000,7 @@ function vFin() {
   if (d.kind !== 'sesion') {
     const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
     const cs = d.kind === 'sprint' && SPSET[d.set] && d.set !== 'gen'; // a contrast sprint: its misses are whole sentences, and they lead the next sprint
-    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? 'Vuelven primero en tu próximo sprint.' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
+    const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? (d.miss.length === 1 ? 'Vuelve' : 'Vuelven') + ' primero la próxima vez que elijas «' + esc(SPSET[d.set].n) + '».' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
     return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
@@ -2205,7 +2205,7 @@ const CONTR = [
   'm35|s|Lo hago sin que nadie me lo ___.|pida|pide|sin que|Sin que always takes the subjunctive.',
   'm36|i|Lo hago porque mi jefe me lo ___.|pide|pida|porque|Porque gives a real reason: indicative.',
   'm37|s|No pienso salir hasta que ___ de llover.|pare|para|No pienso salir|Hasta que + something still to come: subjunctive.',
-  'm38|i|Siempre espero hasta que ___ de llover.|para|pare|Siempre|Hasta que + a habit (siempre): indicative.',
+  'm38|i|Siempre me quedo en casa hasta que ___ de llover.|para|pare|Siempre|Hasta que + a habit (siempre): indicative.',
   'm39|s|Es mejor que ___ temprano.|salgas|sales|Es mejor que|Es mejor que gives advice: subjunctive.',
   'm40|i|Es cierto que ___ temprano los lunes.|sales|salgas|Es cierto que|Es cierto que states a fact: indicative.',
   'm41|s|Quiero que Luis ___ la cena.|haga|hizo|Quiero que|Quiero que + another person: subjunctive (haga).',
@@ -2218,31 +2218,31 @@ const CONTR = [
   'm48|i|El domingo pasado ___ mucho sol.|hizo|haga|El domingo pasado|A finished day in the past: preterite (hizo).',
   'm49|s|Es mejor que ___ la cena ya.|sirvamos|servimos|Es mejor que|Es mejor que gives advice: subjunctive (sirvamos).',
   'm50|i|Anoche ___ la cena muy tarde.|servimos|sirvamos|Anoche|Anoche + a finished event: preterite (servimos).',
-  'p01|pr|Ayer ___ al parque.|fui|iba|Ayer|Ayer marks one finished event: preterite.',
-  'p02|im|De niño ___ al parque todos los días.|iba|fui|De niño|De niño sets a habit in the past: imperfect.',
-  'p03|pr|Anoche ___ una película muy buena.|vi|veía|Anoche|Anoche marks one finished event: preterite.',
+  'p01|pr|Ayer ___ al parque.|fui|iba|Ayer|Ayer + one finished event: preterite.',
+  'p02|im|De niño ___ al parque todos los días.|iba|fui|De niño|De niño + a habit (todos los días): imperfect.',
+  'p03|pr|Anoche ___ una película muy buena.|vi|veía|Anoche|Anoche + one finished event: preterite.',
   'p04|im|Antes ___ películas todos los sábados.|veía|vi|Antes|Antes + a habit (todos los sábados): imperfect.',
-  'p05|pr|El lunes pasado ___ con Elena.|cené|cenaba|El lunes pasado|El lunes pasado marks one finished event: preterite.',
+  'p05|pr|El lunes pasado ___ con Elena.|cené|cenaba|El lunes pasado|El lunes pasado + one finished event: preterite.',
   'p06|im|De pequeño, los domingos ___ con mis abuelos.|cenaba|cené|De pequeño|De pequeño + a habit (los domingos): imperfect.',
-  'p07|pr|Una vez ___ en un hotel de lujo.|dormí|dormía|Una vez|Una vez marks a single event: preterite.',
+  'p07|pr|Una vez ___ en un hotel de lujo.|dormí|dormía|Una vez|Una vez = one single time: preterite.',
   'p08|im|De niño, cada verano ___ en casa de mi tía.|dormía|dormí|De niño|De niño + a habit (cada verano): imperfect.',
   'p09|pr|De repente ___ el teléfono.|sonó|sonaba|De repente|De repente marks a sudden event: preterite.',
-  'p10|im|Mientras ___ la cena, sonó el teléfono.|hacía|hice|Mientras|Mientras sets the scene: imperfect.',
-  'p11|pr|Ayer ___ la cena para cuatro.|hice|hacía|Ayer|Ayer marks one finished event: preterite.',
+  'p10|im|Mientras ___ la cena, sonó el teléfono.|hacía|hice|Mientras|Mientras + an action in progress: imperfect.',
+  'p11|pr|Ayer ___ la cena para cuatro.|hice|hacía|Ayer|Ayer + one finished event: preterite.',
   'p12|im|Ya ___ las diez cuando llegaste.|eran|fueron|las diez|Telling the time in the past: imperfect (eran).',
   'p13|im|Cuando ___ diez años, vivía en Sevilla.|tenía|tuve|diez años|Describing age in the past: imperfect (tenía).',
   'p14|pr|El año pasado ___ un accidente de moto.|tuve|tenía|El año pasado|One event in a finished time: preterite.',
   'p15|pr|Ayer ___ dos horas en el gimnasio.|estuve|estaba|dos horas|A closed length of time (dos horas): preterite.',
-  'p16|im|De joven, ___ al gimnasio cada día.|iba|fui|De joven|De joven sets a habit in the past: imperfect.',
+  'p16|im|De joven, ___ al gimnasio cada día.|iba|fui|De joven|De joven + a habit (cada día): imperfect.',
   'p17|pr|El sábado ___ a Luis en el metro.|vi|veía|El sábado|One finished event on a given day: preterite.',
   'p18|im|Antes ___ a Luis en el metro a menudo.|veía|vi|Antes|Antes + a habit (a menudo): imperfect.',
-  'p19|im|Mientras ___, empezó a llover.|paseaba|paseé|Mientras|Mientras sets the scene: imperfect.',
+  'p19|im|Mientras ___, empezó a llover.|paseaba|paseé|Mientras|Mientras + an action in progress: imperfect.',
   'p20|pr|Hace tres años ___ mi primer viaje a España.|hice|hacía|mi primer viaje|One event (mi primer viaje), finished: preterite.',
-  'p21|im|De pequeño ___ mucho miedo a los perros.|tenía|tuve|De pequeño|De pequeño describes how things were: imperfect.',
+  'p21|im|De pequeño, cada noche ___ miedo a la oscuridad.|tenía|tuve|De pequeño|De pequeño + a habit (cada noche): imperfect.',
   'p22|pr|De repente ___ mucho miedo.|tuve|tenía|De repente|De repente marks a sudden change: preterite.',
   'p23|im|Antes mi abuela ___ el pan todos los días.|compraba|compró|Antes|Antes + a daily habit (todos los días): imperfect.',
-  'p24|pr|Ayer mi abuela ___ el pan.|compró|compraba|Ayer|Ayer marks one finished event: preterite.',
-  'p25|pr|Anoche ___ hasta las tres.|bailé|bailaba|Anoche|Anoche marks one finished event: preterite.',
+  'p24|pr|Ayer mi abuela ___ el pan.|compró|compraba|Ayer|Ayer + one finished event: preterite.',
+  'p25|pr|Anoche ___ hasta las tres.|bailé|bailaba|Anoche|Anoche + one finished event: preterite.',
   'p26|im|Antes ___ salsa los viernes.|bailaba|bailé|Antes|Antes + a habit (los viernes): imperfect.',
   'p27|pa|Hoy he ___ mucho.|trabajado|trabajando|he|Haber (he, has, ha) + participle: trabajado.',
   'p28|ge|Estoy ___ en casa.|trabajando|trabajado|Estoy|Estar + gerund: an action in progress.',
