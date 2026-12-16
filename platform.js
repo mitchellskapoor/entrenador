@@ -216,24 +216,6 @@
     ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
   }
 
-  /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
-  if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
-    const first = () => {
-      ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
-      try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
-    };
-    ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
-  }
-
-  /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
-  if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
-    const first = () => {
-      ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
-      try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
-    };
-    ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
-  }
-
   /* ---------- tts: natural voices from the backend's voz function (needs GEMINI_API_KEY set on it) ---------- */
   function tts() {
     const url = CFG.voz || (CFG.api ? CFG.api.replace(/trainer\/?$/, 'voz') : '');

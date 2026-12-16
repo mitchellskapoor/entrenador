@@ -1607,14 +1607,15 @@ function resolve(res, info) {
     if (res === 'ok' && wasTough) { const dd = today(); dd.tg = (dd.tg || 0) + 1; } // for the challenge on your hardest items
   }
   let xp = 0;
-  if (res === 'ok') { r.combo++; r.best = Math.max(r.best, r.combo); const dd = today(); if (r.combo > (dd.cb || 0)) dd.cb = r.combo; xp = (it.kind === 'retry' ? 4 : XPB[it.type] || 8) + (r.combo >= 2 ? Math.min(r.combo - 1, 5) : 0); r.pts++; }
+  if (it.kind === 'libre') { xp = XPB.libre; r.pts++; } // saved, not graded: it neither adds to the answers in a row nor breaks them
+  else if (res === 'ok') { r.combo++; r.best = Math.max(r.best, r.combo); const dd = today(); if (r.combo > (dd.cb || 0)) dd.cb = r.combo; xp = (it.kind === 'retry' ? 4 : XPB[it.type] || 8) + (r.combo >= 2 ? Math.min(r.combo - 1, 5) : 0); r.pts++; }
   else {
     r.combo = 0; if (res === 'near') xp = 3;
     const n = r.tries[c.id] || 0;
     if (n < 1 && (r.nre || 0) < 3) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; const rc = vary(c, 'retry', c.vi), end = r.q[r.q.length - 1].kind === 'libre' ? r.q.length - 1 : r.q.length; r.q.splice(Math.min(end, r.i + 4), 0, { c: rc, type: it.type === 'decir' && (rc === c || canDecir(rc)) ? 'decir' : retryType(rc), kind: 'retry' }); if (rc !== c && it.type !== 'genero') warm([sayOf(rc)]); } else r.pts++;
   }
   if (xp) { addXP(xp); r.xp += xp; }
-  const five = res === 'ok' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
+  const five = res === 'ok' && it.kind !== 'libre' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
   r.fb = Object.assign({ res, xp, again, head: res === 'ok' ? (it.kind === 'libre' ? 'Guardada' : five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
   persist(); saveRun(); render();
   sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
@@ -1684,7 +1685,7 @@ function runSaved(peek) {
     && (R.focus == null || R.focus === 'fallos' || (typeof R.focus === 'string' && has(CAT, R.focus)))
     && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && has(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
   const pos = ok ? R.i + (R.fb ? 1 : 0) : 0, keep = ok ? R.q.filter((x, j) => j < pos || x.kind === 'retry' || x.kind === 'new2' || x.kind === 'libre' || ((S.srs[x.id] || {}).l || 0) <= R.at) : [];
-  const done = ok && pos >= keep.length; if (done && !(R.n1 > 0)) ok = false; // all of it done elsewhere, none here: nothing to finish
+  const done = ok && pos >= keep.length; if (ok && !(R.n1 > 0) && keep.slice(pos).every(x => x.kind === 'libre')) ok = false; // all of it done elsewhere, none here: nothing to finish
   if (!ok) { if (!peek) dropRun(); return null; }
   return { pos, keep, R, done, focus: typeof R.focus === 'string' ? R.focus : null, warm: !!R.warm };
 }
@@ -1916,14 +1917,14 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
 function heroText(d) {
   // a dose, an extra round or a warm-up left halfway today comes before everything else; a focus round left halfway never hides the dose
   // (it goes on when the same round is started again: startSession)
-  const R = runSaved(true); if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: 'Ibas por el ' + (Math.min(R.pos, R.keep.length - 1) + 1) + ' de ' + R.keep.length + '.', btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
+  const R = runSaved(true); if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: R.keep.slice(R.pos).some(x => x.kind === 'libre') && R.keep.slice(R.pos).every(x => x.kind === 'libre') ? 'Solo falta tu frase.' : (n => 'Ibas por el ' + (Math.min(R.pos, n - 1) + 1) + ' de ' + n + '.')(R.keep.filter(x => x.kind !== 'libre').length), btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
   // a class within 14 hours, no warm-up done for it and yet none offered (fewer than four things to warm up with): at least say when the class is
   const soon = cx && cx.soon && !cx.warmed ? ' ' + classAt(cx.next) : '';
   if ((d.bl && d.bl.dosis) || (ses > 0 && d.st == null)) return { h1: 'Hecho por hoy', sub: (ses >= 2 ? cap1(numW(ses)) + ' rondas hoy. Lo siguiente rinde más mañana.' : 'Lo demás puede esperar a mañana.') + soon, btn: 'Otra ronda', ghost: true };
-  const q = buildSession(kind).filter(x => x.kind !== 'new2'), n = q.length, tiles = (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos');
+  const q = buildSession(kind).filter(x => x.kind !== 'new2' && x.kind !== 'libre'), n = q.length, tiles = (n === 1 ? 'Un azulejo' : cap1(numW(n)) + ' azulejos');
   if (!n) return { h1: 'Todo al día', sub: 'Nada pendiente. Haz una ronda libre o habla un minuto.' + soon, btn: 'Empezar' };
   if (kind === 'ease') return { h1: 'Vuelta suave', sub: tiles + ', ' + eta(n) + ' minutos. Lo demás espera.' + soon, btn: 'Empezar' };
   // after a class: said only when the dose really starts something of that lesson
@@ -2952,7 +2953,8 @@ const act = {
   news() { try { localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked: the card goes for this visit */ } newsOff = true; const y = window.scrollY; render(); window.scrollTo(0, y); },
   home() { leave(); setView('hoy'); },
   quit() {
-    const r = S.run; if (r && r.st === 'fb' && r.i >= r.q.length - 1) return finish(); // nothing left to answer: the session is done, so it finishes and counts
+    const r = S.run, left = r ? r.q.slice(r.i + (r.st === 'fb' ? 1 : 0)) : [];
+    if (r && (r.st === 'fb' || r.n1 > 0) && left.every(x => x.kind === 'libre')) { if (r.st === 'ask') today().fr = 1; return finish(); } // nothing left to answer, or only the sentence of your own: the session is done, so it finishes and counts
     const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
     const k = Math.max(0, 5 - nAns(dayNum())); leave();
     if (part) S.flash = activeReal(dayNum()) || !k ? 'Guardado. Hoy ya cuenta.' : 'Guardado. Con ' + plural(k, 'respuesta más', 'respuestas más') + ', hoy cuenta.';
