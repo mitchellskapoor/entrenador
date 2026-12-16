@@ -207,72 +207,133 @@
     };
   }
 
+  /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
+  if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+    const first = () => {
+      ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
+      try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
+    };
+    ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
+  }
+
+  /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
+  if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+    const first = () => {
+      ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
+      try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
+    };
+    ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
+  }
+
+  /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
+  if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+    const first = () => {
+      ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
+      try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
+    };
+    ['touchend', 'click', 'keydown'].forEach(k => document.addEventListener(k, first, true));
+  }
+
   /* ---------- tts: natural voices from the backend's voz function (needs GEMINI_API_KEY set on it) ---------- */
   function tts() {
     const url = CFG.voz || (CFG.api ? CFG.api.replace(/trainer\/?$/, 'voz') : '');
     if (!url || url === CFG.api || !window.fetch || !window.caches || !(window.crypto && crypto.subtle) || typeof Audio === 'undefined') return null;
     const au = new Audio(); au.preload = 'auto';
     try { au.preservesPitch = true; au.webkitPreservesPitch = true; } catch (e) { /* older browsers */ }
-    // phones play sound only after a tap: a silent moment on the first tap lets later sentences play
+    // phones play sound only after a tap: a silent moment on a tap lets later sentences play. It is tried on every tap until the phone has
+    // really played something (a finger going down does not count as a tap there; lifting it does), and again if the phone blocks a sentence
     const silent = () => { const n = 400, b = new DataView(new ArrayBuffer(44 + n)), w = (o, s) => { for (let i = 0; i < s.length; i++) b.setUint8(o + i, s.charCodeAt(i)); };
       w(0, 'RIFF'); b.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 8000, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); w(36, 'data'); b.setUint32(40, n, true);
       for (let i = 0; i < n; i++) b.setUint8(44 + i, 128); return URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })); };
-    let unlocked = false;
-    const unlock = () => { if (unlocked || cur) return; unlocked = true; try { au.src = silent(); const p = au.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* ignore */ } };
-    ['pointerdown', 'touchend', 'keydown'].forEach(k => document.addEventListener(k, unlock, { once: true, capture: true }));
+    const TAP = ['touchend', 'pointerup', 'click', 'keydown']; let unlocked = false, hushSrc = '';
+    const opened = () => { if (!unlocked) { unlocked = true; TAP.forEach(k => document.removeEventListener(k, unlock, true)); } };
+    const arm = () => { unlocked = false; TAP.forEach(k => document.addEventListener(k, unlock, true)); };
+    function unlock() { if (unlocked || cur) return; try { hushSrc = hushSrc || silent(); au.src = hushSrc; const p = au.play(); if (p && p.then) p.then(opened, () => { /* the next tap tries again */ }); } catch (e) { /* the next tap tries again */ } }
     // sentences heard once stay on the phone (this cache is not one the service worker clears)
-    const CACHE = 'voz-es-v1', mem = new Map(), inflight = new Map(), queue = []; let off = 0, busy = 0, lastErr = '';
+    const CACHE = 'voz-es-v1', mem = new Map(), inflight = new Map(), queue = []; let off = 0, offTok = '', cool = 0, busy = 0, lastErr = ''; const isOff = () => Date.now() < off && offTok === token; // a new sign-in asks again
     const hash = async s => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))).slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
-    const slot = () => new Promise(res => { if (busy < 2) { busy++; res(); } else queue.push(res); });
-    const free = () => { const n = queue.shift(); if (n) n(); else busy--; };
-    function audio(text, voice) {
+    const keyOf = async k => new Request(location.origin + '/__voz/' + k.slice(0, k.indexOf('|')) + '/' + await hash(k));
+    // two requests at a time; a sentence someone is waiting for goes first and may use two more places. Each sentence being fetched has a
+    // small record: now (someone is waiting), go (its turn in the queue), wake (ends its pause before another try)
+    const pump = () => { while (queue.length && busy < (queue[0].now ? 4 : 2)) { busy++; queue.shift().go(); } };
+    const slot = st => new Promise(go => { st.go = go; if (st.now) queue.unshift(st); else queue.push(st); pump(); });
+    const free = () => { busy--; pump(); };
+    const nap = (st, ms) => new Promise(r => { const t = setTimeout(r, ms); st.wake = () => { clearTimeout(t); r(); }; });
+    const hurry = st => { if (st.now) return; st.now = true; const i = queue.indexOf(st); if (i > 0) { queue.splice(i, 1); queue.unshift(st); } if (i >= 0) pump(); else if (st.wake) st.wake(); };
+    // one sentence from the server: a busy or failing server is asked again, up to three times, before giving up
+    async function get(st, text, voice) {
+      for (let n = 0; ;) {
+        if (isOff()) throw fail(lastErr || 'unavailable');
+        if (!st.now && cool > Date.now()) await nap(st, cool - Date.now());
+        await slot(st); if (!st.now && cool > Date.now()) { free(); continue; } // the server got busy while this one was in the queue
+        let r = null, code = '';
+        try {
+          const stop = typeof AbortController !== 'undefined' ? new AbortController() : null, t = stop ? setTimeout(() => stop.abort(), 25000) : 0;
+          try { r = await fetch(url, Object.assign({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ text, voice }) }, stop ? { signal: stop.signal } : {})); if (r.ok) return await r.blob(); }
+          finally { clearTimeout(t); }
+          let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
+          code = (j && j.error) || 'http';
+        } catch (e) { code = 'offline'; } finally { free(); }
+        lastErr = code;
+        // not set up yet, or signed out: stop asking for a while
+        if (code === 'no_key' || (r && r.status === 401)) { off = Date.now() + 10 * 60e3; offTok = token; throw fail(code); }
+        if (++n >= 3 || (r && r.status === 400) || navigator.onLine === false) throw fail(code);
+        const wait = code === 'busy' ? 5000 * n : 1000 * n; if (code === 'busy') cool = Date.now() + wait;
+        await nap(st, wait);
+      }
+    }
+    function audio(text, voice, now) {
       const k = voice + '|' + text; if (mem.has(k)) return Promise.resolve(mem.get(k));
-      if (inflight.has(k)) return inflight.get(k);
-      const p = (async () => {
-        const key = new Request(location.origin + '/__voz/' + voice + '/' + await hash(k)), cache = await caches.open(CACHE);
-        let res = await cache.match(key);
-        if (!res) {
-          if (Date.now() < off) throw fail('unavailable');
-          await slot();
-          try {
-            let r; try { r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ text, voice }) }); } catch (e) { throw fail('offline'); }
-            if (!r.ok) {
-              let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
-              const code = (j && j.error) || 'http'; lastErr = code;
-              // not set up yet, or signed out: stop asking for a while; busy: a short pause
-              if (code === 'no_key' || r.status === 401) off = Date.now() + 10 * 60e3; else if (r.status === 429) off = Date.now() + 15e3;
-              throw fail(code);
-            }
-            lastErr = ''; res = r; try { await cache.put(key, res.clone()); } catch (e) { /* storage full: still plays */ }
-          } finally { free(); }
-        }
-        const src = URL.createObjectURL(await res.blob()); mem.set(k, src);
+      const old = inflight.get(k); if (old) { if (now) hurry(old.st); return old.p; }
+      const st = { now: !!now, go: null, wake: null }, p = (async () => {
+        const key = await keyOf(k); let cache = null, blob = null; try { cache = await caches.open(CACHE); } catch (e) { /* storage blocked: it still plays */ }
+        const hit = cache ? await cache.match(key) : null; if (hit) blob = await hit.blob();
+        if (!blob || !blob.size) { blob = await get(st, text, voice); lastErr = ''; if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': blob.type || 'audio/wav' } })); } catch (e) { /* storage full: still plays */ } } }
+        const src = URL.createObjectURL(blob); mem.set(k, src);
         if (mem.size > 60) { const [k0, s0] = mem.entries().next().value; mem.delete(k0); if (s0 !== au.src) URL.revokeObjectURL(s0); } // keep memory small; the cache still has it
         return src;
       })();
-      inflight.set(k, p); p.then(() => inflight.delete(k), () => inflight.delete(k));
+      inflight.set(k, { p, st }); p.then(() => inflight.delete(k), () => inflight.delete(k));
       return p;
     }
-    let cur = null; // ends the sentence playing now
-    const stop = () => { try { au.pause(); } catch (e) { /* ignore */ } if (cur) { const c = cur; cur = null; c(); } };
+    // sentences change every day: the phone keeps the last 400 (about 60 MB) and lets the oldest go
+    setTimeout(async () => { try { const c = await caches.open(CACHE), L = await c.keys(); for (const x of L.slice(0, Math.max(0, L.length - 400))) await c.delete(x); } catch (e) { /* next time */ } }, 15000);
+    // a copy that would not play is thrown away, so the next try fetches a new one
+    const forget = async k => { mem.delete(k); try { await (await caches.open(CACHE)).delete(await keyOf(k)); } catch (e) { /* nothing kept */ } };
+    let cur = null, drop = null, turn = 0; // cur ends the sentence playing now; drop gives up the one still loading
+    const stop = () => { turn++; if (drop) { const d = drop; drop = null; d(); } try { au.pause(); } catch (e) { /* ignore */ } if (cur) { const c = cur; cur = null; c(); } };
+    arm();
     return {
-      // resolves when the sentence has been read out; rejects when it cannot be played soon (the trainer then uses the phone's voice)
+      // resolves when the sentence has been read out. Rejects when it cannot be: 'slow' (not here within opts.wait; it keeps loading for the
+      // next time), 'blocked' (the phone wants a tap first), 'play', 'stopped', or the server's reason. opts.on: called when the sound starts
       speak: (text, opts) => new Promise((resolve, reject) => {
-        const voice = (opts && opts.voice) || 'Kore', rate = (opts && opts.rate) || 1; stop();
-        let done = false; const end = () => { if (!done) { done = true; resolve(); } }, bad = e => { if (!done) { done = true; reject(e); } };
-        const timer = setTimeout(() => bad(fail('slow')), 4500);
-        audio(String(text || ''), voice).then(src => {
-          if (done) return; clearTimeout(timer);
+        const o = opts || {}, voice = o.voice || 'Kore', t = String(text || ''), k = voice + '|' + t; stop();
+        const my = turn; let done = false, guard = 0, begun = false, timer = 0;
+        const fin = (f, x) => { if (done) return; done = true; clearTimeout(timer); clearInterval(guard); f(x); };
+        const giveUp = () => fin(reject, fail('stopped')), ready = () => { clearTimeout(timer); if (drop === giveUp) drop = null; };
+        const load = again => { drop = giveUp; timer = setTimeout(() => { if (drop === giveUp) drop = null; fin(reject, fail('slow')); }, o.wait || 4500); audio(t, voice, true).then(s => { if (done || my !== turn) return; ready(); start(s, again); }, e => { ready(); fin(reject, e); }); };
+        const start = (src, again) => {
           try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-          const mine = () => { if (cur === mine) cur = null; end(); }; cur = mine;
-          au.onended = mine; au.onerror = () => { if (cur === mine) cur = null; bad(fail('play')); };
-          au.src = src; au.playbackRate = rate;
-          const p = au.play(); if (p && p.catch) p.catch(e => { if (cur === mine) cur = null; bad(fail('play', e && e.name)); });
-        }, e => { clearTimeout(timer); bad(e); });
+          const mine = () => { if (cur === mine) cur = null; fin(resolve); }; cur = mine;
+          const broke = code => {
+            if (cur !== mine) return; cur = null; clearInterval(guard);
+            if (code === 'play' && !again) { drop = giveUp; forget(k).then(() => { if (!done && my === turn) load(true); }); return; }
+            if (code === 'blocked') arm(); fin(reject, fail(code));
+          };
+          au.onended = mine; au.onerror = () => broke('play');
+          au.onplaying = () => { if (cur !== mine || begun) return; begun = true; opened(); if (o.on) o.on(); };
+          au.src = src; au.playbackRate = o.rate || 1;
+          const p = au.play(); if (p && p.catch) p.catch(e => broke(e && e.name === 'NotAllowedError' ? 'blocked' : e && e.name === 'AbortError' ? 'stopped' : 'play'));
+          // a sound that stalls (a call, the screen going off) must not leave the app waiting for its end
+          let at = -1, still = 0; guard = setInterval(() => { const c = au.currentTime || 0; if (c > at + 0.01) { at = c; still = 0; } else if (++still >= 6) { if (begun) mine(); else broke('stuck'); } }, 700);
+        };
+        load(false);
       }),
+      state: () => (isOff() ? lastErr : ''),
       // fetch sentences that are about to be read so they play at once
-      state: () => (Date.now() < off ? lastErr : ''),
-      prefetch: (texts, voice) => { (texts || []).filter(Boolean).slice(0, 14).forEach(t => audio(String(t), voice || 'Kore').catch(() => {})); },
+      prefetch: (texts, voice) => { (texts || []).filter(Boolean).slice(0, 24).forEach(t => audio(String(t), voice || 'Kore').catch(() => {})); },
+      // is the voice service up? '' when it is, else the reason
+      ping: async () => { try { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"ping":true}' }), j = await r.json(); return j && j.key === false ? 'no_key' : j && j.ok ? '' : (j && j.error) || 'http'; } catch (e) { return 'offline'; } },
       stop
     };
   }
