@@ -527,6 +527,51 @@ button.chip { border: 0; cursor: pointer; }
 .st-q { display: flex; flex-direction: column; gap: 8px; }
 .st-q .opt { min-height: 50px; font-size: 16.5px; font-weight: 600; text-align: left; }
 
+/* Pasaporte */
+.ticket { display:flex; padding:0; align-items:stretch; text-align:left; overflow:hidden; border:none; width:100%; }
+.ticket .stub { display:grid; place-items:center; flex:0 0 80px; background:#fff3d2; border-right:2px dashed #b98a46; }
+.ticket .trip { padding:14px; flex:1; display:grid; gap:5px; min-width:0; }
+.ticket .trip b { font:750 18px/1.12 var(--f-d); }
+.ticket .trip .eyebrow { line-height:1.25; }
+.ticket .arrow { align-self:center; font:700 27px/1 var(--f-d); margin-right:14px; color:var(--ink2); }
+.stamp { display:block; width:64px; height:auto; transform:rotate(-9deg); }
+.stamp path, .stamp circle { vector-effect:non-scaling-stroke; }
+.passbook { padding:18px 14px; border-radius:20px; background:radial-gradient(ellipse at 50% 10%, #fdfbf1, #f9ebce); color:#162c46; box-shadow:var(--shadow); }
+.passbook h1 { font:800 26px/1.15 var(--f-d); }
+.passbook .sec-h { padding:0 3px 12px; border-bottom:1px dashed #a28b6b; }
+.passbook .sec-h b { font-size:14px; }
+.stamps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 2px; margin:12px 0; }
+.stamps button { position:relative; min-width:0; background:none; border:none; border-radius:12px; padding:6px 0; font-size:12px; font-weight:650; }
+.stamps .stamp { margin:0 auto 4px; max-width:90%; }
+.stamps .blank .stamp { color:#b6ac98!important; }
+.stamps button[aria-pressed=true] { background:#fff; box-shadow:inset 0 0 0 2px #2557bf; }
+.stamps button:nth-child(even) .stamp { transform:rotate(7deg); }
+.stamps .star { position:absolute; color:#592e04; background:#ffd257; border-radius:50%; top:3px; right:4px; font-size:15px; width:22px; }
+.passbook p { font-size:13px; color:#504839; }
+.pass-tag { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.pass-tag .chip { padding-block:8px; }
+.tripbar { display:flex; flex:1; gap:5px; }
+.tripbar i { flex:1; height:7px; border-radius:5px; background:var(--clay2); }
+.tripbar i.past { background:var(--ok); }
+.tripbar i.now { background:var(--gold); }
+.chat { gap:14px; overflow-wrap:anywhere; }
+.chat h1 { font-size:23px; line-height:1.15; }
+.chat .bubble { padding:16px; border-radius:18px 18px 18px 4px; background:var(--blue-l); font:600 18px/1.38 var(--f-b); }
+.chat .bubble.mine { background:var(--clay); border-radius:18px 18px 4px 18px; }
+.chat .link { display:flex; justify-content:center; gap:6px; align-items:center; min-height:40px; }
+.chat .bubble .link { font-size:14px; margin-top:5px; }
+.chat .opt { font-size:17px; min-height:48px; text-align:left; }
+.chat .row .btn.sm { flex:1 1 105px; }
+.chat .opt, .chat .inp { min-width:0; }
+.chat .rule { font-size:16px; padding:12px 14px; border-radius:12px; color:var(--ok-t); background:var(--ok-l); }
+.chat .rule.learn { color:var(--near-t); background:var(--near-l); }
+.chat .rule p { margin-top:5px; }
+.chat .link svg { width:18px; height:18px; }
+.chat .turn { font-size:21px; font-weight:650; }
+.chat .turn strong { color:var(--ok-t); }
+.chat .stamp { margin:0 auto; width:110px; animation:inkstamp .4s ease-out; }
+@keyframes inkstamp { from { transform:rotate(-21deg) scale(1.5); opacity:0; } to { transform:rotate(-9deg) scale(1); opacity:1; } }
+@media(max-width:365px) { .stamps button { font-size:11px; overflow-wrap:anywhere; } .ticket .stub { flex-basis:62px; } .stub .stamp { width:52px; } }
 @keyframes rise { from { transform: translateY(22px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -1192,7 +1237,8 @@ function rec(cat, ok) { const d = today(); const x = d.a[cat] || (d.a[cat] = [0,
 function markDone(k) { today().bl[k] = 1; }
 function acc(cat, n) { let c = 0, t = 0; const t0 = dayNum(); for (let i = 0; i < n; i++) { const d = S.days[dayKey(t0 - i)]; if (d && d.a && d.a[cat]) { c += d.a[cat][0]; t += d.a[cat][1]; } } return t ? { pct: Math.round(100 * c / t), t } : null; }
 /* first answers given on day n, in any mode (a contrast sprint's are in ct, not in a); five of them make the day count, however it ended */
-const nAns = n => { const d = S.days[dayKey(n)]; if (!d) return 0; const ct = d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? d.ct : {}; return (d.a ? Object.keys(d.a).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) : 0) + ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(ct[k]) && ct[k][1] > 0 && isFinite(ct[k][1]) ? ct[k][1] : 0), 0); };
+const postCount = d => Number.isSafeInteger(d.postcards) && d.postcards > 0 ? d.postcards : 0;
+const nAns = n => { const d = S.days[dayKey(n)]; if (!d) return 0; const ct = d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? d.ct : {}; return postCount(d) + (d.a ? Object.keys(d.a).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) : 0) + ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(ct[k]) && ct[k][1] > 0 && isFinite(ct[k][1]) ? ct[k][1] : 0), 0); };
 const activeReal = n => { const d = S.days[dayKey(n)]; return !!d && ((d.bl && Object.keys(d.bl).length > 0) || nAns(n) >= 5); };
 const frozen = n => !!S.g.fzd[dayKey(n)];
 const active = n => activeReal(n) || frozen(n);
@@ -1659,6 +1705,7 @@ function finish() {
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
+  S.trip = null;
   if (S.sp && S.sp.iv) clearInterval(S.sp.iv);
   if (S.vb && S.vb.iv) clearInterval(S.vb.iv);
   if (S.st) stStop();
@@ -1954,6 +2001,7 @@ function vHoy() {
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
 <button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${esc(hero.btn)}</button></section>
 ${newsCard()}
+${tripTicket(false)}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${fraseCard()}
@@ -2114,6 +2162,8 @@ function vSesion() {
 }
 function vFin() {
   const d = S.done; if (!d) return vHoy();
+  if (d.kind === 'pasaporte') return tripFinishView(d);
+  if (d.kind === 'postal') return mailFinish(d);
   if (d.kind === 'cuentala') return `<section class="fin"><p class="eyebrow">Cuéntala</p><h1>¡Historia contada!</h1>
     <p class="lede">${esc(d.title)}</p><div class="card sec"><h2>${d.next <= dayNum()+1 ? 'Repítela mañana' : 'Repítela el ' + esc(dLabel(dayKey(d.next)))}</h2>
     <p>La próxima vez, intenta recordar la frase antes de mirar las pistas.</p>
@@ -2138,6 +2188,7 @@ ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colecci�
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
 ${ask.length ? `<div class="card sec"><h2>Para preguntar en clase</h2><ul lang="es">${ask.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 ${d.warm ? aulaCard() : ''}
+${d.warm ? '' : tripTicket(true)}
 <div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : `<button class="btn ghost" data-act="start">${doseKind() === 'warm' ? 'Calentar' : 'Otra ronda'}</button>`}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
 }
 /* sentences to say in class instead of switching to English: one a day, after the warm-up */
@@ -2869,8 +2920,425 @@ function impSave() {
   rebuild(); S.imp = newImp(); S.imp.msg = 'Guardado. ' + plural(n, 'azulejo nuevo entra', 'azulejos nuevos entran') + ' en tus sesiones.'; persist(); render(); window.scrollTo(0, 0);
 }
 
+/* ---------- Pasaporte: short, scripted conversations ----------
+   A stop offers two different situations for the same skill. All choices are
+   well-formed replies. The first is the one that fits both the goal and the
+   speaker's message. The last reply is always the learner's to assess. */
+function scene(title, goal, line, replies, listenWhy, twist, frame, cue, answer, rule, question, prompt, model) {
+  return { title, goal, line, replies, listenWhy, twist, frame, cue, answer, rule, question, prompt, model };
+}
+const STOPS = [
+  { id:'mad', city:'Madrid', cat:'past', skill:'Contar qué pasó', ink:'#a13928',
+    art:'M11 46h42M15 46V28h34v18M22 46v-8a4 4 0 0 1 8 0v8m4 0v-8a4 4 0 0 1 8 0v8M12 28h40L32 16zM32 16v-6m-6 15h12',
+    scenes:[
+      scene('El último tren', 'Has perdido el tren. Necesitas llegar esta noche.',
+        'El directo ya ha salido. Si haces transbordo en Córdoba, llegas antes de medianoche.',
+        ['Vale, ¿dónde cambio de tren en Córdoba?', 'Genial, me quedo en el directo.', 'Entonces mañana por la mañana.'],
+        'Hacer transbordo means changing trains. It is the only way offered to arrive tonight.',
+        'Al día siguiente, un amigo te pregunta «¿Por qué perdiste el tren?»', 'Ayer ___ de casa demasiado tarde.', 'salir · yo', 'salí',
+        'A completed departure yesterday takes the preterite. Salí means “I left” and salió means “he or she left”.',
+        '¿Y qué hiciste después?', 'Cuenta dos cosas que hiciste al perder el tren.', 'Llamé a mi hermana y busqué otro billete.'),
+      scene('La maleta roja', 'Quieres recuperar tu maleta antes de las seis.',
+        'Te la podemos mandar al hotel a las ocho o puedes recogerla aquí en media hora. Son las cinco.',
+        ['Vuelvo a las cinco y media.', 'Mandádmela al hotel a las ocho.', 'La recogeré aquí a las seis y media.'],
+        'En media hora means half an hour from now. That makes it 5:30.',
+        '¿Cuándo viste la maleta por última vez?', 'Ayer la ___ al lado de la taquilla.', 'ver · yo', 'vi',
+        'Vi is the short, irregular preterite of ver. The one-syllable form has no accent.',
+        '¿Qué llevabas dentro?', 'Describe dos cosas que había en la maleta.', 'Llevaba una camisa azul y un libro que me regaló mi padre.')
+    ] },
+  { id:'sev', city:'Sevilla', cat:'subj', skill:'Pedir un favor', ink:'#9e4b04',
+    art:'M12 47h40M23 47V24h18v23M26 24V14h12v10M32 14V8m-3 1h6M20 24h24M28 33v-3a4 4 0 0 1 8 0v3M28 47v-5a4 4 0 0 1 8 0v5',
+    scenes:[
+      scene('Mesa para dos', 'Quieres cenar al aire libre, aunque tengas que esperar.',
+        'Dentro os puedo sentar ya. Para la terraza hay que esperar un cuarto de hora.',
+        ['Esperamos esos quince minutos.', 'Dentro está bien, tenemos prisa.', 'Nos sentamos ya en la terraza.'],
+        'Un cuarto de hora is fifteen minutes. Dentro is indoors, la terraza is outside.',
+        '¿Te aviso cuando esté lista la mesa?', 'Sí, quiero que me ___ al móvil.', 'llamar · tú', 'llames',
+        'Quiero que introduces what you want another person to do. Use llames, the tú subjunctive.',
+        '¿Qué te apetece compartir?', 'Propón un plato y pregunta por otra opción.', 'Podemos compartir unas croquetas. ¿Tenéis algo sin carne?'),
+      scene('El concierto', 'Buscas dos entradas juntas para esta tarde.',
+        'Hoy solo quedan dos juntas en la última fila. Mañana sí hay sitio delante.',
+        ['Las dos de atrás para hoy, por favor.', 'Hoy en primera fila, por favor.', 'Me llevo las dos de mañana.'],
+        'La última fila is the back row. Delante is available tomorrow only.',
+        '¿Te imprimo las entradas o te las mando por correo?', 'Prefiero que me las ___ por correo.', 'mandar · tú', 'mandes',
+        'Use prefiero que + subjunctive when someone else carries out the action.',
+        'Tu amigo llega tarde. ¿Qué quieres que haga?', 'Pídele que te espere en un sitio concreto.', 'Quiero que me esperes junto a la puerta principal.')
+    ] },
+  { id:'vlc', city:'Valencia', cat:'prep', skill:'Por y para', ink:'#087563',
+    art:'M13 44q19 8 38 0M15 37h34l-6 6H21zM31 14v23M27 18L16 33h11zM35 13l14 20H35z',
+    scenes:[
+      scene('La bici de alquiler', 'Quieres llegar a la playa sin subir cuestas.',
+        'Por el centro tardas menos, pero hay una cuesta. Por el río son diez minutos más y es todo llano.',
+        ['Voy por el río, aunque tarde más.', 'Voy por el centro para evitar la cuesta.', 'Por el río llegaré antes.'],
+        'Llano means flat. The river route takes longer but avoids the climb.',
+        '¿Por dónde vas a volver?', 'Voy a volver ___ el parque.', 'por / para · ruta', 'por',
+        'Por marks the route you travel through. Para would suggest a destination or purpose.',
+        '¿Para qué has alquilado la bici?', 'Explica tu objetivo y di por dónde vas a ir.', 'La he alquilado para ver el mar. Voy a pasar por el parque.'),
+      scene('Un regalo del mercado', 'Necesitas un regalo que aguante una semana sin nevera.',
+        'El queso fresco tiene que estar en frío. El turrón te aguanta meses en la despensa.',
+        ['Me llevo el turrón.', 'Me quedo con el queso fresco.', 'Entonces los dos necesitan frío.'],
+        'Aguantar here means to keep well. La despensa is a pantry.',
+        '¿Es un regalo o es para ti?', 'Es un regalo ___ mi hermana.', 'por / para · destinataria', 'para',
+        'Para names the intended recipient. Por mi hermana would mean on her behalf or because of her.',
+        '¿Por qué has elegido ese regalo?', 'Di para quién es y da un motivo.', 'Es para mi hermana porque le encantan los dulces.')
+    ] },
+  { id:'bil', city:'Bilbao', cat:'vocab', skill:'Expresiones con echar', ink:'#31539b',
+    art:'M9 44h46M12 40q19-1 34-23l6 23zM18 39q13-8 14-23l7 8M27 40l16-16m-5 16l8-11M16 49h32',
+    scenes:[
+      scene('La mudanza', 'Puedes ayudar a tu amigo, pero solo antes de comer.',
+        '¿Me echas una mano con las cajas? Por la tarde viene mi hermano, pero por la mañana estoy solo.',
+        ['Claro, paso a las once de la mañana.', 'Te ayudo después de comer.', 'Mejor voy cuando esté tu hermano.'],
+        'Echar una mano means to help. He needs help in the morning.',
+        'La mesa pesa mucho. ¿Puedes llamar a alguien?', 'Sí, a ver si nos echan una ___.', 'help us out · una …', 'mano',
+        'Learn the whole phrase echar una mano. The person receiving help goes before the verb here, nos echan una mano.',
+        '¿En qué necesitas ayuda en casa?', 'Pide un favor concreto y propón una hora.', '¿Me echas una mano con el sofá mañana a las diez?'),
+      scene('Una visita sorpresa', 'Quieres ver a tu amiga en cuanto salga del trabajo.',
+        'Hoy no salgo a las cinco como siempre. Hasta las siete no termino y luego voy directa al metro.',
+        ['Te espero a las siete junto al metro.', 'Te espero a las cinco en la oficina.', 'Voy al metro antes de las cinco y me marcho a las seis.'],
+        'Hasta las siete no termino means “I don’t finish until seven”.',
+        '¡Qué sorpresa! ¿Por qué has venido a verme?', 'Porque te echaba de ___.', 'I missed you · de …', 'menos',
+        'Echar de menos is to miss someone. Te echaba de menos describes how you felt over time.',
+        '¿Qué echas de menos cuando estás de viaje?', 'Menciona algo que echas de menos y explica por qué.', 'Echo de menos mi cocina porque me gusta preparar la cena.')
+    ] },
+  { id:'gra', city:'Granada', cat:'past', skill:'Describir el pasado', ink:'#96396b',
+    art:'M10 45h44M13 45V24h4v4h5v-4h4v21m12 0V19h4v4h5v-4h4v26M26 31h12m-12 9l6-6 6 6M16 36h5m21-5h5M25 20l7-7 5 5',
+    scenes:[
+      scene('La foto perdida', 'Quieres recoger tu cámara perdida cuanto antes.',
+        'La encontró una guía, pero ya se ha ido. La dejó en la cafetería, no en recepción.',
+        ['Voy a preguntar en la cafetería.', 'Espero aquí a la guía que sigue de visita.', 'Voy directo a recepción a recogerla.'],
+        'La dejó means she left it. The café is where the camera is now.',
+        '¿Qué hora era cuando perdiste la cámara?', '___ las diez de la mañana.', 'ser · la hora en el pasado', 'eran',
+        'Clock time sets the scene in the imperfect. Eran las diez, but era la una.',
+        '¿Qué hacías cuando te diste cuenta?', 'Describe qué estabas haciendo y qué pasó de repente.', 'Sacaba el mapa cuando vi que me faltaba la cámara.'),
+      scene('Un chaparrón', 'Quieres seguir con la visita sin mojarte.',
+        'La visita al jardín se cancela por la lluvia. En su lugar hay una visita al palacio a cubierto.',
+        ['Entonces voy al palacio.', 'Nos vemos en el jardín.', 'Así que se cancela toda la visita.'],
+        'A cubierto means under cover. Only the garden visit was cancelled.',
+        '¿Ya llovía cuando saliste del hotel?', 'No, ___ sol cuando salí.', 'hacer · tiempo de fondo', 'hacía',
+        'Hacía sol gives the background weather. Salí is the completed event inside that scene.',
+        '¿Qué hacías de pequeño cuando llovía?', 'Di dónde estabas y qué hacías los días de lluvia.', 'Me quedaba en casa y jugaba a las cartas con mi hermano.')
+    ] },
+  { id:'mal', city:'Málaga', cat:'subj', skill:'Planes con cuando', ink:'#af4224',
+    art:'M11 44q10-6 21 0t21 0M10 49q11-6 22 0t22 0M24 40l3-17h10l4 18M24 23h16l-1-8H25zM23 15l9-6 9 6M31 23v-8m-1 17h4',
+    scenes:[
+      scene('El barco se retrasa', 'Vas a recoger a una amiga en el puerto. Evita esperar allí.',
+        'El barco lleva una hora de retraso y aún no sé cuándo llegamos. Te escribo en cuanto atraquemos.',
+        ['Vale, salgo de casa cuando me escribas.', 'Voy ya al puerto a esperar.', 'Entonces llegáis puntuales.'],
+        'Llevar una hora de retraso means to be an hour late. Atracar here means to dock.',
+        '¿Dónde nos vemos al bajar del barco?', 'Cuando ___ del barco, busca la salida norte.', 'bajar · tú', 'bajes',
+        'Cuando referring to an event still to come takes the subjunctive. A repeated habit would use bajas.',
+        '¿Qué hacemos cuando llegue?', 'Propón un plan con «cuando» y di dónde.', 'Cuando llegues, podemos tomar algo en el puerto.'),
+      scene('El cine de verano', 'Quieres comprar entradas en persona y ver la película desde el principio.',
+        'La película empieza a las diez, pero la taquilla cierra media hora antes. Por internet ya no quedan entradas.',
+        ['Nos vemos en la taquilla a las nueve y cuarto.', 'Llegaré a la taquilla a las diez menos cuarto.', 'Las compro por internet a las nueve.'],
+        'Media hora antes de las diez is 9:30. A las nueve y cuarto is 9:15.',
+        '¿Me escribes al salir de casa?', 'Claro, cuando ___ de casa te aviso.', 'salir · yo', 'salga',
+        'Future time after cuando needs the subjunctive. Start with salgo and change the ending to get salga.',
+        '¿Qué harás cuando termine la película?', 'Di qué vas a hacer y con quién.', 'Cuando termine la película, iré a cenar con mis amigos.')
+    ] },
+  { id:'cad', city:'Cádiz', cat:'art', skill:'Género en contexto', ink:'#0b6a85',
+    art:'M10 44h44M15 44V26h7v18m20 0V26h7v18M24 32a8 8 0 0 1 16 0zM32 24V13m-3 3h6M28 44v-6a4 4 0 0 1 8 0v6M12 49h40',
+    scenes:[
+      scene('El menú del día', 'Quieres comer algo caliente sin pescado.',
+        'Hoy hay sopa de verduras, ensalada fría y pescado al horno. La sopa se sirve caliente y con pan.',
+        ['La sopa con pan, por favor.', 'El pescado al horno, por favor.', 'Mejor la ensalada fría.'],
+        'The vegetable soup is the only hot option without fish.',
+        '¿Y de segundo? ¿Qué te apetece?', '¿Cómo preparáis ___ carne?', 'el / la', 'la',
+        'Carne is feminine despite ending in -e. Remember la carne as one unit.',
+        '¿Cómo te gusta la carne?', 'Explica una preferencia y pide una guarnición.', 'Me gusta la carne poco hecha. ¿Me la pones con patatas?'),
+      scene('La búsqueda del tesoro', 'Necesitas orientarte sin gastar dinero.',
+        'El plano de papel cuesta dos euros. La versión digital es gratis si escaneas este código.',
+        ['Voy a escanear el código.', 'Me llevo el de papel sin pagar.', 'Pago los dos euros por el digital.'],
+        'El plano is a street map. Only the digital version is free.',
+        '¿Ves dónde está el tesoro?', 'Sí, está marcado en ___ mapa.', 'el / la', 'el',
+        'Mapa ends in -a but is masculine. Practise the chunk el mapa del tesoro.',
+        '¿Cómo llego desde aquí?', 'Da dos indicaciones para encontrar el tesoro.', 'Sigue todo recto y gira a la derecha al final de la calle.')
+    ] },
+  { id:'sal', city:'Salamanca', cat:'other', skill:'Seguir en español', ink:'#65469b',
+    art:'M11 46h42M13 46V22h38v24M10 22h44L32 12zM17 46V36q5-8 10 0v10m0-10q5-8 10 0v10m0-10q5-8 10 0v10M13 28h38m-30-2v-2m11 2v-2m11 2v-2',
+    scenes:[
+      scene('La clase va muy rápido', 'Entendiste la primera parte. Pide que te repitan solo el final.',
+        'Primero leemos el texto. Luego, por parejas, inventáis un final distinto y lo contáis en voz alta.',
+        ['¿Puedes repetir lo que hacemos después de leer?', '¿Puedes repetir solo la primera frase?', 'Vale, escribo un resumen yo solo.'],
+        'Luego marks the second instruction. Por parejas means working in pairs.',
+        'Claro. ¿En qué parte te has perdido?', 'Justo después ___ leer el texto.', 'después … + infinitivo', 'de',
+        'Keep después de together before an infinitive. Después de leer means after reading.',
+        '¿Has entendido lo de trabajar por parejas?', 'Pide una aclaración sin cambiar de idioma.', 'No del todo. ¿Puedes darme un ejemplo de lo que tenemos que hacer?'),
+      scene('Intercambio de idiomas', 'Quieres practicar español primero y luego ayudar con el inglés.',
+        '¿Qué te parece si empezamos con media hora de inglés y acabamos en español?',
+        ['¿Lo hacemos al revés? Primero español.', 'Perfecto, empecemos en inglés.', 'Mejor hablamos solo en español.'],
+        'Al revés means the other way round. Here you want to reverse the order.',
+        'Vale, ¿qué te cuesta más?', 'Me cuesta ___ en español sin traducir.', 'pensar / que piense', 'pensar',
+        'Me cuesta takes a bare infinitive for your own difficulty. There is no que before pensar.',
+        '¿Qué quieres practicar hoy?', 'Describe una dificultad real y pide ayuda.', 'Me cuesta contar historias en pasado. ¿Me corriges si me equivoco?')
+    ] }
+];
+
+// A successful first conversation earns a different, short test on a later day.
+// The follow-up reuses the skill, without replaying the original dialogue.
+function postcard(twist, frame, cue, answer, rule) { return { twist, frame, cue, answer, rule }; }
+const MAIL = {
+  'mad-0': postcard('¿Conseguisteis llegar al partido anoche?', 'Sí, mis amigos y yo ___ de casa a tiempo.', 'salir · nosotros', 'salimos',
+    'Salimos can describe the present or the past. Anoche places it in the past.'),
+  'mad-1': postcard('¿Qué tal el museo ayer?', 'Ana y yo ___ una exposición de fotografía.', 'ver · nosotros', 'vimos',
+    'Vi becomes vimos for nosotros in the preterite. No accent on either form.'),
+  'sev-0': postcard('¿Quién se encarga de avisar al hotel?', 'Quiero que Ana ___ al hotel esta tarde.', 'llamar · ella', 'llame',
+    'A request about another person takes the subjunctive. Ana needs llame, without the tú ending.'),
+  'sev-1': postcard('¿Cómo quieres recibir las fotos del viaje?', 'Prefiero que mis amigos me las ___ por correo.', 'mandar · ellos', 'manden',
+    'Use the plural subjunctive manden because mis amigos are sending the photos.'),
+  'vlc-0': postcard('¿Por qué has ido al centro?', 'He ido ___ comprar una cámara.', 'por / para', 'para',
+    'The goal of the trip is an action. Use para followed by the infinitive.'),
+  'vlc-1': postcard('¿Cuánto te ha costado el regalo?', 'He pagado veinte euros ___ el libro.', 'por / para', 'por',
+    'Use por for what you receive in exchange for a price. The recipient would take para.'),
+  'bil-0': postcard('¿Puedes ayudarme a montar la estantería?', 'Por supuesto, te ___ una mano esta tarde.', 'echar · yo · presente', 'echo',
+    'Echo is the present of echar. Hecho with an h is the participle of hacer.'),
+  'bil-1': postcard('¿Qué te dicen tus amigos desde que te mudaste?', 'Dicen que me ___ de menos.', 'echar · ellos · presente', 'echan',
+    'The people who miss you are the subject. Mis amigos me echan de menos.'),
+  'gra-0': postcard('¿A qué hora llegasteis al restaurante ayer?', '___ la una y media cuando llegamos.', 'ser · la hora', 'era',
+    'Clock time uses the imperfect. La una is singular even with y media.'),
+  'gra-1': postcard('¿Qué tiempo hacía cuando llegaste a la montaña?', '___ mucho frío y nevaba.', 'hacer · tiempo de fondo', 'hacía',
+    'The weather sets the scene, so keep the imperfect and the accent in hacía.'),
+  'mal-0': postcard('¿Me escribes en cuanto llegues a casa?', 'Sí, te escribo cuando ___ a casa.', 'llegar · yo', 'llegue',
+    'A future arrival after cuando needs the subjunctive. Write gu before e to keep the hard g sound.'),
+  'mal-1': postcard('¿Cuándo nos vas a llamar?', 'Os llamo en cuanto ___ del trabajo.', 'salir · yo', 'salga',
+    'En cuanto also takes the subjunctive for something that has yet to happen.'),
+  'cad-0': postcard('¿Qué te pareció la cena de ayer?', 'La carne estaba muy ___.', 'tierno / tierna', 'tierna',
+    'Carne is feminine, so the adjective is feminine too, even after estaba.'),
+  'cad-1': postcard('¿Te sirve el plano de la ciudad?', 'Sí, tengo ___ mapa muy detallado.', 'un / una', 'un',
+    'Mapa is masculine. The adjective detallado agrees with un mapa.'),
+  'sal-0': postcard('¿Cuándo vamos a repasar el vocabulario?', 'Antes ___ empezar la clase.', 'a / de / en', 'de',
+    'Antes de and después de both keep de before an infinitive.'),
+  'sal-1': postcard('¿Qué os cuesta hacer en clase?', 'Nos cuesta ___ sin preparar la respuesta.', 'hablar / que hablemos', 'hablar',
+    'Nos cuesta takes a bare infinitive when we are the ones doing the action.')
+};
+function hasMail(key, r) {
+  return !!(MAIL[key] && r && r.next <= dayNum() && (r.level === 1 || r.level === 3));
+}
+function deliver(t) {
+  const key = routeKey(t.p,t.i), old = visit(key);
+  if (!old || !hasMail(key,old)) { act.passport(); return; }
+  const day = dayNum(), level = t.correct ? old.level + 1 : 0;
+  const next = day + TRIP_DAYS[level];
+  const xp = postCount(today()) ? 0 : 5;
+  today().postcards = postCount(today()) + 1;
+  S.g.trips = { ...S.g.trips, [key]:{ ...old, at:Date.now(), level, day, next, transfer:t.correct } };
+  S.g.t = Date.now(); addXP(xp); persist(); leave();
+  S.done = {kind:'postal', p:t.p, correct:t.correct, next, xp}; setView('fin');
+}
+function mailFinish(d) {
+  return `<section class="fin chat">${seal(d.p)}<p class="eyebrow">Postal de ${d.p.city}${d.xp ? ' · +5 XP' : ''}</p>
+    <h1>${d.correct ? '¡Lo usaste en otra frase!' : 'Postal repasada'}</h1>
+    <p>${d.correct ? 'La conversación vuelve el ' + esc(dLabel(dayKey(d.next))) + '.' : 'Mañana volverás a practicarlo en la conversación.'}</p>
+    <button class="btn" id="go" data-act="home">Listo</button><button class="btn ghost" data-act="passport">Ver pasaporte</button></section>`;
+}
+const TRIP_DAYS = [1,1,3,7,14];
+// Keep per-scene records separate from both the card ladder and the quiz scores.
+// A scene key never changes when we reorder the stops.
+const routeKey = (p, i) => p.id + '-' + i;
+function visit(key, g = S.g) {
+  const r = g.trips && g.trips[key];
+  return r && Number.isSafeInteger(r.at) && Number.isSafeInteger(r.day) && Number.isSafeInteger(r.next) &&
+    r.next > r.day && r.next <= r.day + 30 && [0,1,2,3,4].includes(r.level) ? r : null;
+}
+function mergeTrips(remote) {
+  if (!remote.trips) return;
+  for (const p of STOPS) p.scenes.forEach((_,i) => {
+    const key = routeKey(p,i), a = visit(key,remote), b = visit(key);
+    if (!a) return;
+    const winner = !b || a.at > b.at ? a : b;
+    S.g.trips = { ...S.g.trips, [key]: { ...winner, star:!!(a.star || (b && b.star)) } };
+  });
+}
+function passport() {
+  const day = dayNum(), fc = focusCats(), results = [];
+  const rating = {};
+  for (const p of STOPS) {
+    const a = acc(p.cat,14);
+    rating[p.cat] = (fc.includes(p.cat) ? 25 : 0) + (a && a.t >= 5 ? 100 - a.pct : 0);
+    for (let i=0; i<p.scenes.length; i++) {
+      const r = visit(routeKey(p,i));
+      if (r) results.push(r);
+    }
+  }
+  const cities = STOPS.map(p => {
+    const rows = p.scenes.map((c,i) => ({ p, c, i, r:visit(routeKey(p,i)) }));
+    const any = rows.some(x => x.r), todayHere = rows.some(x => x.r && x.r.day === day);
+    const star = rows.every(x => x.r && x.r.star);
+    // Give overdue repairs priority. Spread new destinations out before repeating a city.
+    rows.forEach(x => {
+      const r = x.r;
+      x.due = !!r && r.next <= day;
+      x.mail = hasMail(routeKey(p,x.i),r);
+      x.score = (x.due ? (r.level === 0 ? 550 : 400) + Math.min(100, day - r.next) :
+        !r ? (any ? 160 : 220) : 0) + rating[p.cat] - (todayHere ? 450 : 0);
+    });
+    return { p, rows, any, star, best:rows.reduce((a,b) => a.score >= b.score ? a : b) };
+  });
+  const best = cities.map(s => s.best).reduce((a,b) => a.score >= b.score ? a : b);
+  return { cities, best, results, stamps:cities.filter(s => s.any).length, stars:cities.filter(s => s.star).length };
+}
+function seal(p) {
+  return `<svg class="stamp" viewBox="0 0 72 72" style="color:${p.ink}" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
+    <circle cx="36" cy="36" r="34"/><circle cx="36" cy="36" r="30.5" stroke-width="1" stroke-dasharray="3 2"/>
+    <path transform="translate(4 2)" d="${p.art}"/><text x="36" y="60" fill="currentColor" stroke="none" text-anchor="middle" font-size="9" font-weight="800" letter-spacing="2">${p.id.toUpperCase()}</text></svg>`;
+}
+function tripTicket(short) {
+  const {best:x, stamps} = passport();
+  if (short && ((S.days[dayKey()]?.bl || {}).pasaporte || (x.r && !x.due))) return '';
+  return `<button class="card ticket" data-act="${short || x.mail ? 'tripstart' : 'passport'}" data-id="${x.p.id}" data-i="${x.i}" data-mail="${x.mail ? 1 : 0}">
+    <span class="stub">${seal(x.p)}</span>
+    <span class="trip"><span class="eyebrow">Pasaporte · ${stamps}/${STOPS.length} sellos</span>
+    <b>${x.mail ? 'Postal de ' + x.p.city : x.p.city + ' · ' + esc(x.c.title)}</b><span class="hint">${x.mail ? 'Una frase nueva · 20 s' : (x.due ? 'Repasa la conversación' : 'Conversación de 2 min') + ' · ' + esc(x.p.skill)}</span></span>
+    <span class="arrow" aria-hidden="true">›</span></button>`;
+}
+function tripTop(n) {
+  const back = n ? 'passport' : 'home';
+  return `<div class="run-top"><button class="ib" data-act="${back}" aria-label="${n ? 'Volver al pasaporte' : 'Salir'}">${IC.x}</button>
+    <span class="count">${n === 5 ? 'Pasaporte · Postal' : n ? 'Pasaporte · ' + (n > 3 ? 'Repaso' : n + ' de 3') : 'Conversaciones'}</span>
+    ${n && n !== 5 ? `<span class="tripbar" aria-hidden="true">${[1,2,3].map(i => `<i class="${i < n ? 'past' : i === n ? 'now' : ''}"></i>`).join('')}</span>` : ''}</div>`;
+}
+function vPassport() {
+  const {cities,best,results,stamps,stars} = passport();
+  const here = cities.find(c => c.p.id === S.city) || cities.find(c => c.p === best.p);
+  const p = here.p, x = here.best;
+  const badge = x.due ? 'Toca repasar' : best === x && !x.r ? 'Siguiente parada' : 'Destino';
+  const ear = results.filter(r => r.ear);
+  const post = results.filter(r => typeof r.transfer === 'boolean');
+  return tripTop(0) + `<section class="passbook">
+    <div class="sec-h"><h1>Pasaporte</h1><b>${stamps}/${cities.length} sellos · ${stars} ★</b></div>
+    <div class="stamps">${cities.map(({p,any,star}) => `<button class="${any ? '' : 'blank'}" data-act="city" data-id="${p.id}" aria-pressed="${p === here.p}" aria-label="${p.city}${star ? ', estrella' : any ? ', sello' : ''}">${seal(p)}${star ? '<span class="star">★</span>' : ''}${p.city}</button>`).join('')}</div>
+    <p>Termina una conversación para sellar la ciudad. Gana la estrella si en las dos aciertas a la primera e improvisas sin ayuda.</p></section>
+    <section class="card sec chat"><div class="pass-tag"><span class="chip plain">${badge} · ${p.city}</span><span class="hint">${esc(p.skill)}</span></div>
+    <h1>${esc(x.c.title)}</h1><p>${esc(x.c.goal)}</p>
+    ${here.rows.filter(y=>y.mail).map(y => `<button class="btn gold" data-act="tripstart" data-id="${p.id}" data-i="${y.i}" data-mail="1">Postal · ${esc(y.c.title)} · 20 s</button>`).join('')}
+    <button class="btn" data-act="tripstart" data-id="${p.id}" data-i="${x.i}" id="go">${x.r ? 'Repetir' : 'Empezar'} · 2 min</button>
+    ${here.rows.filter(y => y !== x).map(y => `<button class="link" data-act="tripstart" data-id="${p.id}" data-i="${y.i}">${y.r && y.r.star ? '★ ' : ''}${esc(y.c.title)}${y.due ? ' · repaso' : ''}</button>`).join('')}
+    <p class="hint">Escucha o lee, completa una frase y responde a tu manera. Tú valoras la parte oral. No se graba nada.</p>
+    ${x.r && x.r.star ? '<p class="hint">★ Ya superaste esta escena sin ayuda.</p>' : ''}</section>
+    ${results.length ? `<section class="card sec"><h2>Tu último intento en cada escena</h2><p>${results.filter(r=>r.write).length} de ${results.length} frases a la primera${ear.length ? ' · ' + ear.filter(r=>r.listen).length + ' de ' + ear.length + ' aciertos solo de oído' : ''}</p>
+    ${post.length ? `<p>${post.filter(r=>r.transfer).length} de ${post.length} postales correctas en una situación nueva</p>` : ''}
+    <p class="hint">Las que te costaron vuelven antes. Las estrellas se conservan.</p></section>` : ''}`;
+}
+function tripStart(b) {
+  const p = STOPS.find(s => s.id === b.dataset.id), i = Number(b.dataset.i);
+  if (!p || !Number.isInteger(i) || !p.scenes[i]) return;
+  leave(); S.city = p.id;
+  const key = routeKey(p,i);
+  if (b.dataset.mail === '1' && hasMail(key,visit(key))) {
+    S.trip = { p,i,c:MAIL[key],stage:5 };
+    return setView('viaje');
+  }
+  const c = p.scenes[i];
+  S.trip = { p, c, i, stage:1, order:shuffle([0,1,2]), playId:0, text:!canSpeak(), heard:false };
+  setView('viaje');
+}
+function tripSpeak(line, label) {
+  return canSpeak() ? `<button class="link" data-act="say" data-v="${esc(line)}">${IC.ear}${label || 'Escuchar'}</button>` : '';
+}
+const tripFull = c => c.frame.replace('___', c.answer);
+const tripNext = label => `<button class="btn" data-act="tripnext" id="go">${label}</button>`;
+function tripFeedback(ok, heading, why) {
+  return `<div class="rule${ok ? '' : ' learn'}" role="status"><b>${esc(heading)}</b><p lang="en">${esc(why)}</p></div>`;
+}
+function tripListen(t) {
+  const c = t.c, done = t.choice != null, visible = t.text || !canSpeak() || done;
+  const player = canSpeak() && !done ? `<div class="row"><button class="btn sm" data-act="tripaudio">${IC.ear}${t.heard ? 'Otra vez' : 'Escuchar'}</button><button class="btn sm ghost" data-act="tripaudio" data-v="slow">Despacio</button></div>` : '';
+  const reveal = visible ? `<div class="bubble">${esc(c.line)}${done ? tripSpeak(c.line) : ''}</div>` : '<button class="link" data-act="triptext">Ver el mensaje</button>';
+  const prompt = !t.options && !done ? `<p>Di qué contestarías. Luego elige la respuesta que encaja.</p><button class="btn" data-act="tripopts"${visible || t.heard ? '' : ' disabled'}>Ver respuestas</button>` : '';
+  const replies = t.options && !done ? `<div class="opts">${t.order.map(j => `<button class="opt" data-act="tripreply" data-i="${j}">${esc(c.replies[j])}</button>`).join('')}</div>` : '';
+  const fb = done ? tripFeedback(t.choice === 0, t.choice === 0 ? '¡Eso es!' : 'Fíjate en este detalle', c.listenWhy)
+    + `<div class="bubble mine">${esc(c.replies[0])}${tripSpeak(c.replies[0],'Oír la respuesta')}</div>` + tripNext('Seguir la conversación') : '';
+  return `<h1>${esc(c.title)}</h1><p>${esc(c.goal)}</p>` + player + reveal + prompt + replies + fb;
+}
+function tripWrite(t) {
+  const c = t.c, redo = t.stage === 4, done = !!t.checked;
+  const intro = t.stage === 5 ? '<h1>Una situación nueva</h1>' : redo ? '<h1>Una vez más, de memoria</h1>' : '<h1>Tu turno</h1>';
+  const line = `<div class="bubble">${esc(c.twist)}${tripSpeak(c.twist)}</div>`;
+  const frame = `<p class="turn">${esc(c.frame).replace('___', done ? '<strong>' + esc(c.answer) + '</strong>' : '____')}</p>`;
+  if (!done) return intro + line + frame + `<p class="hint">Escribe lo que falta · ${esc(c.cue)}</p>${txtIn('inp',false,'')}${accBar()}
+    <button class="btn" data-act="tripcheck">Comprobar</button>
+    <button class="link" data-act="tripcheck" data-v="pass">No me sale</button>`;
+  const heading = t.correct ? '¡Bien dicho!' : t.near ? 'Cuidado con la tilde' : t.given ? 'Tu respuesta fue «' + t.given + '»' : 'Así se dice';
+  return intro + frame + tripFeedback(t.correct,heading,c.rule) + tripSpeak(tripFull(c),'Escuchar la frase')
+    + '<p>Di la frase completa en voz alta.</p>' + tripNext(redo || t.stage === 5 ? 'Terminar' : 'Una última pregunta');
+}
+function tripTalk(t) {
+  const c = t.c;
+  return `<h1>Sin guion</h1><div class="bubble">${esc(c.question)}${tripSpeak(c.question)}</div><p>${esc(c.prompt)}</p>` +
+    (t.shown ? `<div class="bubble mine"><p class="eyebrow">Una posibilidad</p>${esc(c.model)}${tripSpeak(c.model,'Oír el ejemplo')}</div>
+    <p>¿Lo has dicho con tus palabras? Puedes usar otra frase distinta.</p>
+    <button class="btn" data-act="triprate" data-v="yes">Sí, me salió</button>
+    <button class="btn ghost" data-act="triprate" data-v="no">Me costó · practicar</button>`
+    : '<p class="hint">Contesta en voz alta antes de ver el ejemplo. Tú decides si lo has conseguido.</p><button class="btn" data-act="tripshow">Comparar mi respuesta</button>');
+}
+function vTrip() {
+  const t = S.trip;
+  if (!t) return vPassport();
+  const retry = '<h1>Hazla tuya</h1><p>Repite el ejemplo y cambia un detalle.</p><div class="bubble mine">' + esc(t.c.model) + tripSpeak(t.c.model) + '</div>' + tripNext('Intentarlo sin leer');
+  const again = '<h1>Ahora sin leer</h1><div class="bubble">' + esc(t.c.question) + tripSpeak(t.c.question) + '</div><p>' + esc(t.c.prompt) + '</p>' + tripNext('Terminar el intento');
+  const body = t.stage === 1 ? tripListen(t) : t.stage === 3 ? (t.practice === 1 ? retry : t.practice === 2 ? again : tripTalk(t)) : tripWrite(t);
+  return tripTop(t.stage) + `<section class="card sec chat"><p class="eyebrow">${t.p.city} · ${esc(t.p.skill)}</p>${body}</section>`;
+}
+
+function tripAudio(b) {
+  const t = S.trip; if (!t || t.stage !== 1 || t.choice != null) return;
+  const token = ++t.playId;
+  sayTap(b,t.c.line,b.dataset.v === 'slow').then(ok => {
+    if (S.trip !== t || t.stage !== 1 || token !== t.playId || t.choice != null) return;
+    if (ok) t.heard = true;
+    else if (!t.heard) t.text = true;
+    keep();
+  });
+}
+function tripCheck(pass) {
+  const t = S.trip, el = $('#ans');
+  if (!t || ![2,4,5].includes(t.stage) || t.checked || !el) return;
+  const value = pass ? '' : el.value.trim().normalize('NFC');
+  if (!pass && !exact(value)) { toast('Escribe una respuesta o toca «No me sale».'); return; }
+  hush(); t.checked = true; t.given = value.slice(0,80);
+  t.correct = exact(value) === exact(t.c.answer);
+  t.near = !t.correct && norm(value) === norm(t.c.answer);
+  if (t.stage === 2) t.write = t.correct;
+  sfx(t.correct ? 'ok' : 'near'); setView('viaje');
+}
+function tripEnd(t) {
+  if (!t || t !== S.trip) return;
+  const {p,c,i,ear,write,said} = t, listen = t.choice === 0, clean = listen && write && said;
+  const key = routeKey(p,i), old = visit(key), day = dayNum();
+  const prior = p.scenes.map((_,j) => visit(routeKey(p,j)));
+  const first = !prior.some(Boolean), paid = prior.some(r => r && r.day === day);
+  const early = old && (old.next > day || hasMail(key,old));
+  // A repeat today can fix a slip. Only a fresh, unaided attempt extends the interval.
+  const level = !clean ? 0 : early ? old.level : Math.min(4,(old ? old.level : 0)+1);
+  const next = clean && early ? Math.max(day+1,old.next) : day + TRIP_DAYS[level];
+  const xp = paid ? 0 : 20;
+  const row = { at:Date.now(), day, level, next, ear, listen, write, said, star:clean || !!(old && old.star) };
+  if (old && typeof old.transfer === 'boolean') row.transfer = old.transfer;
+  S.g.trips = { ...S.g.trips, [key]:row }; S.g.t = row.at;
+  markDone('pasaporte'); addXP(xp); persist();
+  const gold = p.scenes.every((_,j) => visit(routeKey(p,j))?.star);
+  S.done = { kind:'pasaporte', p,c,xp,first,gold,row, repaired:!write && t.correct };
+  leave(); setView('fin'); sfx('fin');
+  if (first || (gold && !(old && old.star))) celebrate(false,44);
+}
+function tripAfterTalk(t) {
+  if (t.write) return tripEnd(t);
+  t.stage = 4; t.checked = false; setView('viaje');
+}
+function tripFinishView(d) {
+  const r = d.row, n = passport().stamps;
+  const title = d.gold ? '★ ' + d.p.city : d.first ? '¡Sello de ' + d.p.city + '!' : '¡Conversación hecha!';
+  return `<section class="fin chat">${seal(d.p)}<p class="eyebrow">Pasaporte · ${n} de ${STOPS.length} sellos${d.xp ? ' · +' + d.xp + ' XP' : ''}</p><h1>${title}</h1>
+    <div class="card sec"><h2>${esc(d.c.title)}</h2>
+    <p>${r.listen ? (r.ear ? 'Entendiste el mensaje de oído.' : 'Entendiste el mensaje por escrito.') : 'Repasa el detalle del mensaje.'}
+    ${r.write ? 'Completaste la frase a la primera.' : d.repaired ? 'Recuperaste la frase al segundo intento.' : 'Vuelve a practicar la frase.'}</p>
+    <p class="turn">${esc(tripFull(d.c))}</p>${tripSpeak(tripFull(d.c),'Volver a escuchar')}
+    <p class="hint">${r.said ? 'Improvisaste tu respuesta.' : 'Practicaste la respuesta con ayuda.'} ${r.level % 2 ? 'Postal con una frase nueva' : 'Repaso'} ${r.next === dayNum()+1 ? 'mañana' : 'el ' + esc(dLabel(dayKey(r.next)))}.</p></div>
+    <button class="btn" id="go" data-act="home">Listo</button><button class="btn ghost" data-act="passport">Ver pasaporte</button></section>`;
+}
+
 /* ---------- render ---------- */
-const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: vClases, mosaico: vMosaico, frases: vFrases };
+const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: vClases, mosaico: vMosaico, frases: vFrases, pasaporte: vPassport, viaje: vTrip };
 function render() {
   const run = TABS.indexOf(S.view) < 0, app = $('#app');
   app.className = (run ? 'in-run' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
@@ -2941,12 +3409,13 @@ function doCheck() {
 /* ---------- capabilities and sync ---------- */
 function mergeSrs(items) { if (!items) return; for (const id in items) { const r = items[id], l = S.srs[id]; if (r && typeof r.d === 'number' && (!l || (r.l || 0) >= (l.l || 0))) S.srs[id] = { b: r.b || 0, s: r.s || 0, w: r.w || 0, d: r.d, l: r.l || 0 }; } }
 function mergeStats(r) {
-  const tot = d => (d ? Object.keys(d.a || {}).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) + (d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(d.ct[k]) && typeof d.ct[k][1] === 'number' && isFinite(d.ct[k][1]) && d.ct[k][1] > 0 ? d.ct[k][1] : 0), 0) : 0) + Object.keys(d.bl || {}).length * 100 + (d.wpm ? 1 : 0) + (d.xp || 0) / 1000 : -1);
+  const tot = d => (d ? postCount(d) + Object.keys(d.a || {}).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) + (d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(d.ct[k]) && typeof d.ct[k][1] === 'number' && isFinite(d.ct[k][1]) && d.ct[k][1] > 0 ? d.ct[k][1] : 0), 0) : 0) + Object.keys(d.bl || {}).length * 100 + (d.wpm ? 1 : 0) + (d.xp || 0) / 1000 : -1);
   const days = r.days || {}; for (const k in days) { if (tot(days[k]) > tot(S.days[k])) S.days[k] = JSON.parse(JSON.stringify(days[k])); }
   S.best = Math.max(S.best, r.best || 0);
 }
 function mergeGame(r) {
   if (!r || typeof r !== 'object') return; const g = S.g, newer = (r.t || 0) > (g.t || 0);
+  mergeTrips(r);
   if (r.tells && typeof r.tells === 'object') for (const id of Object.keys(r.tells)) {
     const a = tellRecord(id, r), b = tellRecord(id);
     if (a && (!b || a.at > b.at)) g.tells = { ...g.tells, [id]:a };
@@ -3018,6 +3487,40 @@ function initCaps() {
 
 /* ---------- actions ---------- */
 const act = {
+  passport() { leave(); S.city = ''; setView('pasaporte'); },
+  city(b) { S.city = b.dataset.id; keep(); },
+  tripstart: tripStart,
+  tripaudio: tripAudio,
+  triptext() { const t = S.trip; if (t && t.stage === 1) { t.text = true; keep(); } },
+  tripopts() {
+    const t = S.trip; if (!t || t.stage !== 1 || (!t.text && !t.heard && canSpeak())) return;
+    t.options = true; keep();
+  },
+  tripreply(b) {
+    const t = S.trip, i = Number(b.dataset.i);
+    if (!t || t.stage !== 1 || !t.options || t.choice != null || !t.order.includes(i)) return;
+    hush(); t.choice = i; t.ear = t.heard && !t.text; sfx(i === 0 ? 'ok' : 'near'); setView('viaje');
+  },
+  tripcheck(b) { tripCheck(b.dataset.v === 'pass'); },
+  tripshow() { if (S.trip && S.trip.stage === 3) { S.trip.shown = true; keep(); } },
+  triprate(b) {
+    const t = S.trip; if (!t || t.stage !== 3 || !t.shown || t.practice) return;
+    hush(); t.said = b.dataset.v === 'yes';
+    if (t.said) return tripAfterTalk(t);
+    t.practice = 1; setView('viaje');
+  },
+  tripnext() {
+    const t = S.trip; if (!t) return;
+    hush();
+    if (t.stage === 1 && t.choice != null) t.stage = 2;
+    else if (t.stage === 2 && t.checked) t.stage = 3;
+    else if (t.stage === 3 && t.practice === 1) t.practice = 2;
+    else if (t.stage === 3 && t.practice === 2) return tripAfterTalk(t);
+    else if (t.stage === 4 && t.checked) return tripEnd(t);
+    else if (t.stage === 5 && t.checked) return deliver(t);
+    else return;
+    setView('viaje');
+  },
   start(b) { // data-v="dose": the dose even when a warm-up is on offer, or the dose left halfway today
     const dose = !!(b && b.dataset && b.dataset.v === 'dose'), R = dose ? runSaved() : null;
     if (R && !R.focus && !R.warm) resumeRun(); else startSession(null, dose);
@@ -3202,6 +3705,7 @@ document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA';
   if (e.key === 'Escape' && S.sheet) { act.closesheet(); return; }
+  if (S.view === 'viaje' && e.key === 'Enter' && typing && e.target.id === 'ans' && !e.isComposing) { e.preventDefault(); tripCheck(false); return; }
   if (S.view === 'sesion' && S.run) {
     const r = S.run;
     if (e.key === 'Enter' && typing && e.target.id === 'ans' && r.st === 'ask') { e.preventDefault(); doCheck(); return; }
@@ -3219,7 +3723,7 @@ document.addEventListener('keydown', e => {
 });
 window.addEventListener('hashchange', () => {
   let h = (location.hash || '').slice(1) || 'hoy'; if (h === 'progreso' || h === 'tarjetas') h = 'mosaico';
-  if (TABS.indexOf(h) >= 0 && S.view !== h && !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st) setView(h);
+  if (TABS.indexOf(h) >= 0 && S.view !== h && !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip) setView(h);
 });
 
 /* ---------- boot ---------- */
@@ -3237,9 +3741,10 @@ function boot() {
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); }, true);
   window.addEventListener('pagehide', pushNow);
   // platform.js asks this before reloading into a new version of the app
-  window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st;
+  window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip;
   if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
+  if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
   if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
   if (window.__mk) Object.assign(window.__mk, { IDK, ONE_W, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
