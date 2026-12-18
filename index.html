@@ -503,6 +503,13 @@ button.chip { border: 0; cursor: pointer; }
 .stl > li { display: flex; flex-direction: column; gap: 8px; }
 .stl .row { align-items: center; justify-content: space-between; }
 .stl .row > .btn { flex: 0 0 auto; }
+.tell { display:grid; gap:16px; overflow-wrap:anywhere; }
+.tell .steps { display:flex; gap:6px; }
+.tell .steps i { height:5px; border-radius:5px; flex:1; background:var(--blue); opacity:.18; }
+.tell .steps i.on { opacity:1; }
+.tell .cue { border-left:4px solid var(--gold); padding-left:14px; line-height:1.6; }
+.tell .st-s[aria-pressed=true] { background:var(--blue); color:white; border-radius:10px; }
+.tell .chip { white-space:normal; max-width:100%; }
 .st-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .st-top b { font: 800 18px/1.2 var(--f-d); }
 .st-top span { font-size: 13px; color: var(--ink2); white-space: nowrap; }
@@ -1938,7 +1945,7 @@ function vHoy() {
   const more = left5 === 5 ? '' : plural(left5, 'respuesta más', 'respuestas más');
   const row1 = st ? `<b>${plural(st, 'día', 'días')}</b> de racha.${on ? '' : ' Con ' + (more || '5 respuestas') + ', hoy cuenta.'}` : 'Racha nueva: con ' + (more || 'cinco respuestas') + ', hoy cuenta.';
   const row2 = wkd.a >= 5 ? `Semana cumplida: <b>${plural(wkd.a, 'día', 'días')}</b>` : !wkd.a && wkd.b ? `Semana nueva. La pasada: <b>${plural(wkd.b, 'día', 'días')}</b>.` : `Esta semana: <b>${wkd.a} de 5 días</b>`;
-  const nx =lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), rf = focusCats()[0], rfp = rf ? (acc(rf, 14) || {}).pct : null, stl = storyList(), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
+  const nx =lv.n < LEVELS.length ? LEVELS[lv.n] : 'el nivel ' + (lv.n + 1), rf = focusCats()[0], rfp = rf ? (acc(rf, 14) || {}).pct : null, stl = storyList(), dueTell = tellDue(stl), stN = stl.find(s => !stDone(s.id)), hw = hwPending(), hwN = hw ? countWords((S.g.hwd || {})[hw.id] || '') : 0;
   const ex = (k, ic, t, s) => `<button class="ex" data-act="mode" data-b="${k}">${ic}<b>${t}</b><span>${s}</span></button>`;
   // progress that moves: tiles in play and tiles at box 3 or above, with the change since a session finished a week or more ago
   const live = n[1] + n[2] + n[3], fu = n[2] + n[3], wk1 = [7, 8, 9, 10, 11, 12, 13, 14].map(i => (S.days[dayKey(dayNum() - i)] || {}).fu).find(x => typeof x === 'number' && x >= 0), up7 = wk1 != null && fu > wk1 ? ' (+' + (fu - wk1) + ' en una semana)' : '';
@@ -1951,7 +1958,7 @@ ${newsCard()}
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
 ${fraseCard()}
 ${planCard()}
-${stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
+${dueTell ? `<section class="card promo"><p class="eyebrow">Cuéntala · repaso oral</p><h2>${esc(dueTell.title)}</h2><p class="hint">¿Puedes contarla sin mirar el texto?</p>${tellButton(dueTell.id, "Contar de memoria")}</section>` : stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
 <section class="extras" aria-label="Más práctica">${ex('verbos', IC.verb, 'Verbos', 'Formas, 60 segundos')}${ex('habla', IC.mic, 'Habla', 'Un minuto en voz alta')}${ex('refuerzo', IC.target, 'Refuerzo', rf ? esc(CAT[rf].s) + (rfp != null ? ' · ' + rfp + '%' : '') : 'Tus fallos')}${ex('historias', IC.book, 'Historias', stl.length ? 'Escucha tus clases' : 'Llegan con tus clases')}${ex('sonidos', IC.wave, 'Sonidos', 'La j y la r')}${ex('sprint', IC.dash, 'Sprint', esc(SPSET[spPre()].h))}</section>
 <section class="card sec"><div class="sec-h"><h2>Nivel ${lv.n} · ${esc(lv.name)}</h2><a class="link" href="#mosaico">Tu mosaico</a></div><div class="bar" role="img" aria-label="Progreso al nivel ${lv.n + 1}"><i style="width:${Math.round(100 * (S.g.xp - lv.lo) / (lv.hi - lv.lo))}%"></i></div><p class="hint">${lv.hi - S.g.xp} XP para ${esc(nx)}. ${bPlural(live, 'azulejo en marcha', 'azulejos en marcha')} · ${bPlural(fu, 'fuerte', 'fuertes')}${up7}</p>${miniWall()}</section>`;
 }
@@ -2107,11 +2114,16 @@ function vSesion() {
 }
 function vFin() {
   const d = S.done; if (!d) return vHoy();
+  if (d.kind === 'cuentala') return `<section class="fin"><p class="eyebrow">Cuéntala</p><h1>¡Historia contada!</h1>
+    <p class="lede">${esc(d.title)}</p><div class="card sec"><h2>${d.next <= dayNum()+1 ? 'Repítela mañana' : 'Repítela el ' + esc(dLabel(dayKey(d.next)))}</h2>
+    <p>La próxima vez, intenta recordar la frase antes de mirar las pistas.</p>
+    <p class="hint">${d.xp ? '+15 XP · ' : ''}Hoy cuenta para tu racha.</p></div>
+    <button class="btn" data-act="home" id="go">Listo</button><button class="link" data-act="mode" data-b="historias">Más historias</button></section>`;
   if (d.kind !== 'sesion') {
     const h = { sprint: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', verbos: plural(d.ok, 'acierto', 'aciertos') + ' en 60 segundos', habla: d.wpm ? d.wpm + ' palabras por minuto' : 'Ronda hecha', sonidos: 'Sonidos repasados', historia: d.ok + ' de ' + d.n + ' preguntas bien', deberes: 'Deberes listos para Olga' }[d.kind] || 'Hecho';
     const cs = d.kind === 'sprint' && SPSET[d.set] && d.set !== 'gen'; // a contrast sprint: its misses are whole sentences, and they lead the next sprint
     const miss = d.miss && d.miss.length ? (d.kind === 'verbos' || cs ? `<div class="card sec"><h2>Para repasar</h2><ul class="fixes">${d.miss.map(m => `<li class="fixl" lang="es">${esc(m)}</li>`).join('')}</ul><p class="hint">${cs ? (d.miss.length === 1 ? 'Vuelve' : 'Vuelven') + ' primero si eliges «' + esc(SPSET[d.set].n) + '» en los próximos días.' : 'Vuelven mañana en tu sesión, para escribirlas.'}</p></div>` : `<div class="card sec"><h2>Para repasar</h2><p lang="es">${d.miss.map(esc).join(', ')}</p><p class="hint">Vuelven en tus sesiones.</p></div>`) : '';
-    const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
+    const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>${tellButton(d.id, "Cuéntala en voz alta")}` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
     return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
@@ -2543,16 +2555,74 @@ function stOpen(id) {
   S.st = { id, i: -1, play: false, slow: false, heard: false, hide: canSpeak() && !stDone(id), en: {}, ans: {}, qo: stQs(s).map(q => shuffle(q.o)) };
   setView('historia'); warm(s.s.slice(0, 4).map(x => x.es));
 }
+// Retell the story, choose one sentence to repair, then recall it without the text.
+function tellRecord(id, g = S.g) {
+  const r = g.tells && g.tells[id];
+  return r && Number.isInteger(r.day) && Number.isInteger(r.next) && Number.isInteger(r.level) &&
+    r.level >= 0 && r.level <= 3 && Number.isFinite(r.at) ? r : null;
+}
+function tellDue(list) {
+  const todayN = dayNum();
+  return list.filter(s => { const r = tellRecord(s.id); return r && r.next <= todayN; })
+    .sort((a,b) => tellRecord(a.id).next - tellRecord(b.id).next)[0];
+}
+function tellButton(id, label) {
+  return `<button class="btn ghost sm" data-act="tell" data-id="${esc(id)}">${label}</button>`;
+}
+function tellView(s, t, head) {
+  const hints = [...new Set((Array.isArray(s.v) ? s.v : []).filter(w => typeof w === 'string' && w.trim()))].slice(0, 3);
+  const selected = s.s[t.pick], sp = canSpeak();
+  const step = t.step;
+  const line = `<p class="eyebrow">Cuéntala · ${step} de 3</p><div class="steps" aria-hidden="true">${[1,2,3].map(i => '<i class="' + (i <= step ? 'on' : '') + '"></i>').join('')}</div>`;
+  let body;
+  if (step === 1) {
+    body = `<h2>¿Qué recuerdas?</h2><p>Habla unos 45 segundos sin leer. Cuenta tres ideas con tus propias palabras. No se graba nada.</p>
+      <div class="cue">Al principio…<br>Luego…<br>Al final…</div>
+      ${hints.length ? t.help ? `<div class="topics">${hints.map(w => '<span class="chip plain">' + esc(w) + '</span>').join('')}</div>` : '<button class="link" data-act="tellhint">Dame una pista</button>' : ''}
+      <button class="btn" data-act="tellcompare">Comparar con la historia</button>`;
+  } else if (step === 2) {
+    const prior = tellRecord(s.id);
+    const saved = prior && Number.isInteger(prior.pick) && s.s[prior.pick];
+    body = `<h2>Elige una frase</h2>
+      ${saved ? `<div class="cue"><p class="eyebrow">¿Recordaste tu última frase?</p>${esc(saved.es)}</div>` : ''}
+      <p>Busca una idea que te faltó o una expresión que quieras usar. Toca la frase${sp ? ' para escucharla' : ''} y repítela.</p>
+      <div class="st-text">${s.s.map((x,i) => `<button class="st-s" aria-pressed="${t.pick === i}" data-act="tellpick" data-i="${i}">${stHi(x.es, s.v)}</button>`).join('')}</div>
+      ${selected && selected.en ? `<p class="hint" lang="en">${esc(selected.en)}</p>` : ''}
+      <button class="btn" data-act="tellagain"${selected ? '' : ' disabled'}>Otra vez sin leer</button>`;
+  } else {
+    body = `<h2>Ahora, a tu manera</h2><p>Vuelve a contar la historia. Incluye la frase que elegiste y añade tu opinión.</p>
+      <div class="cue">Lo que más me llamó la atención fue…<br>Creo que…</div>
+      ${t.reveal ? `<p>${esc(selected.es)}</p><h2>¿Cómo te ha salido?</h2>
+        <button class="btn" data-act="tellrate" data-v="1">La usé de memoria</button>
+        <button class="btn ghost" data-act="tellrate" data-v="0">Necesité ayuda</button>` : '<button class="btn" data-act="tellreveal">Ya lo he contado · ver frase</button>'}`;
+  }
+  return head + `<section class="card tell">${line}<h1>${esc(s.title)}</h1>${body}</section>`;
+}
+function tellFinish(easy) {
+  const s = stCur(), t = S.st && S.st.tell;
+  if (!s || !t || t.step !== 3 || !t.reveal) return;
+  const now = dayNum(), old = tellRecord(s.id);
+  const advance = easy && !t.help && (!old || old.next <= now);
+  const level = advance ? Math.min(3, (old ? old.level : 0) + 1) : easy && !t.help ? old.level : 0;
+  const next = !advance && level ? old.next : now + [1,1,3,7][level];
+  S.g.tells = { ...S.g.tells, [s.id]: { day:now, level, next, pick:t.pick, at:Date.now() } };
+  S.g.t = Date.now();
+  const xp = today().bl.cuentala ? 0 : 15;
+  markDone('cuentala'); addXP(xp); persist(); leave();
+  S.done = { kind:'cuentala', xp, next, title:s.title };
+  setView('fin');
+}
 function vHistorias() {
   const L = storyList();
   return `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><span class="count">Historias</span></div>
 <section class="sec"><p class="eyebrow">Historias</p><h1>Escucha tus clases</h1><p class="lede">Cada clase trae una historia corta con tus palabras y tus correcciones. Primero escúchala sin leer, luego léela y responde tres preguntas.</p></section>
-${L.length ? `<ul class="stl">${L.map(s => { const d = (S.g.hs || {})[s.id]; return `<li class="card"><div class="st-top"><b lang="es">${esc(s.title)}</b><span>${esc(dLabel(s.lesson || s.id))}</span></div>${s.en ? `<p class="hint" lang="en">${esc(s.en)}</p>` : ''}<div class="row"><span class="chip ${d ? 'plain' : 'cat-vocab'}">${d ? 'Hecha: ' + d.sc + ' de ' + d.n : 'Nueva'}</span><button class="btn sm${d ? ' ghost' : ''}" data-act="stopen" data-id="${esc(s.id)}">${d ? 'Repetir' : 'Empezar'}</button></div></li>`; }).join('')}</ul>` : '<p class="note">Todavía no hay historias. Llegan solas con cada clase nueva.</p>'}`;
+${L.length ? `<ul class="stl">${L.map(s => { const d = (S.g.hs || {})[s.id]; return `<li class="card"><div class="st-top"><b lang="es">${esc(s.title)}</b><span>${esc(dLabel(s.lesson || s.id))}</span></div>${s.en ? `<p class="hint" lang="en">${esc(s.en)}</p>` : ''}<div class="row"><span class="chip ${d ? 'plain' : 'cat-vocab'}">${d ? 'Hecha: ' + d.sc + ' de ' + d.n : 'Nueva'}</span><button class="btn sm${d ? ' ghost' : ''}" data-act="stopen" data-id="${esc(s.id)}">${d ? 'Repetir' : 'Empezar'}</button></div>${d || tellRecord(s.id) ? tellButton(s.id, 'Cuéntala de memoria') : ''}</li>`; }).join('')}</ul>` : '<p class="note">Todavía no hay historias. Llegan solas con cada clase nueva.</p>'}`;
 }
 function vHistoria() {
   const st = S.st, s = stCur(); if (!s) return vHistorias();
-  const sp = canSpeak(), hide = st.hide && sp, qs = stQs(s), all = qs.length > 0 && qs.every((q, i) => st.ans[i] != null), okN = qs.filter((q, i) => st.ans[i] === q.a).length;
   const head = `<div class="run-top"><button class="ib" data-act="sthome" aria-label="Volver a las historias">${IC.x}</button><span class="count">Historia · ${esc(dLabel(s.lesson || s.id))}</span></div>`;
+  if (st.tell) return tellView(s, st.tell, head);
+  const sp = canSpeak(), hide = st.hide && sp, qs = stQs(s), all = qs.length > 0 && qs.every((q, i) => st.ans[i] != null), okN = qs.filter((q, i) => st.ans[i] === q.a).length;
   const top = `<section class="sec"><h1 lang="es">${esc(s.title)}</h1>${s.en ? `<p class="lede" lang="en">${esc(s.en)}</p>` : ''}</section>`;
   const ctrl = sp ? `<div class="st-ctrl"><button class="btn${st.play ? ' ghost' : ' gold'}" data-act="stplay" id="stp">${st.play ? IC.stop + 'Parar' : IC.play + (st.heard ? 'Otra vez' : 'Escuchar')}</button><button class="btn ghost sm" data-act="stslow" aria-pressed="${st.slow ? 'true' : 'false'}">Despacio</button><button class="btn ghost sm" data-act="sthide">${hide ? 'Ver texto' : 'Ocultar'}</button></div><p class="hint">${hide ? 'Primero escucha sin leer. Cuando quieras, toca «Ver texto».' : 'Toca una frase para oírla y ver qué significa.'}</p>` : '<p class="hint">Toca una frase para ver qué significa.</p>';
   const text = `<div class="st-text${hide ? ' st-hide' : ''}" lang="es">${s.s.map((x, i) => {
@@ -2877,6 +2947,10 @@ function mergeStats(r) {
 }
 function mergeGame(r) {
   if (!r || typeof r !== 'object') return; const g = S.g, newer = (r.t || 0) > (g.t || 0);
+  if (r.tells && typeof r.tells === 'object') for (const id of Object.keys(r.tells)) {
+    const a = tellRecord(id, r), b = tellRecord(id);
+    if (a && (!b || a.at > b.at)) g.tells = { ...g.tells, [id]:a };
+  }
   g.xp = Math.max(g.xp || 0, Number(r.xp) || 0);
   const un = new Set(g.un); (Array.isArray(r.un) ? r.un : []).forEach(x => { if (typeof x === 'string') un.add(x); }); g.un = EXPR.map(x => x.id).filter(id => un.has(id));
   if (r.fzd && typeof r.fzd === 'object') for (const k in r.fzd) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) g.fzd[k] = 1; }
@@ -3049,6 +3123,24 @@ const act = {
     setTimeout(() => { if (S.vb !== vb || vb.st !== 'go') return; vb.lock = false; vb.i++; vbNext(); paintVb(); }, 1600);
   },
   stopen(b) { stOpen(b.dataset.id); },
+  tell(b) {
+    const id = b.dataset.id;
+    if (!storyList().some(s => s.id === id)) return;
+    leave(); S.st = { id, tell:{ step:1, pick:-1 } }; setView('historia');
+  },
+  tellhint() { S.st.tell.help = true; keep(); },
+  tellcompare() { S.st.tell.step = 2; setView('historia'); },
+  tellpick(b) {
+    const s = stCur(), i = Number(b.dataset.i);
+    if (!s || !s.s[i]) return;
+    S.st.tell.pick = i; keep(); if (canSpeak()) speak(s.s[i].es);
+  },
+  tellagain() {
+    if (!stCur().s[S.st.tell.pick]) return;
+    stStop(); S.st.tell.step = 3; setView('historia');
+  },
+  tellreveal() { S.st.tell.reveal = true; keep(); },
+  tellrate(b) { tellFinish(b.dataset.v === '1'); },
   sthome() { stStop(); S.st = null; setView('historias'); },
   stplay() { const st = S.st, s = stCur(); if (!st || !s) return; if (st.play) { stStop(); stPaint(); } else stPlay(st.i >= 0 && st.i < s.s.length - 1 ? st.i : 0); },
   stslow() { const st = S.st; if (!st) return; st.slow = !st.slow; const was = st.play, i = Math.max(0, st.i); keep(); if (was) stPlay(i); },
@@ -3071,7 +3163,7 @@ const act = {
     const xp = first ? modeXP('historias', 20 + 10 * okN) : 5 * okN, prev = (S.g.hs || {})[s.id];
     S.g.hs = S.g.hs || {}; if (!prev || okN >= (prev.sc || 0)) S.g.hs[s.id] = { d: dayKey(), sc: okN, n: qs.length };
     markDone('historia'); addXP(xp); stStop(); persist();
-    S.done = { kind: 'historia', xp, ok: okN, n: qs.length, title: s.title }; S.st = null; S.afterRender = focusGo; setView('fin'); sfx('fin');
+    S.done = { kind: 'historia', id:s.id, xp, ok: okN, n: qs.length, title: s.title }; S.st = null; S.afterRender = focusGo; setView('fin'); sfx('fin');
   },
   try(b) { tryStart(Number(b.dataset.i)); },
   sdone() { leave(); const first = !(S.days[dayKey()] || { bl: {} }).bl.sonidos; markDone('sonidos'); const xp = first ? modeXP('sonidos', 20) : 0; addXP(xp); persist(); S.done = { kind: 'sonidos', xp }; S.afterRender = focusGo; setView('fin'); },
