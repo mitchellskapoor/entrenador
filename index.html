@@ -88,6 +88,14 @@ main { display: flex; flex-direction: column; gap: 18px; outline: none; }
 .pill.fire svg { color: var(--c-prep); }
 .pill.fire.off svg { color: var(--clay2); }
 .pill.xp svg { color: var(--gold-d); }
+.brand { min-width:0; overflow:hidden; }
+.brand svg, .pills { flex:none; }
+@media (max-width:400px) {
+  .brand { font-size:17px; gap:5px; }
+  .pills { gap:4px; }
+  .pill { font-size:14px; gap:3px; padding:8px 7px; }
+}
+@media (max-width:350px) { .brand { font-size:0; } }
 .ib { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--card); color: var(--ink2); }
 .ib svg { width: 18px; height: 18px; }
 
@@ -527,6 +535,24 @@ button.chip { border: 0; cursor: pointer; }
 .st-q { display: flex; flex-direction: column; gap: 8px; }
 .st-q .opt { min-height: 50px; font-size: 16.5px; font-weight: 600; text-align: left; }
 
+.hero .quick { grid-column:1 / -1; display:flex; gap:7px; align-items:center; justify-content:center; background:rgba(0,0,0,.14); border:1px solid rgba(255,255,255,.32); color:#fff; border-radius:14px; padding:10px; min-height:44px; font:700 16px/1.2 var(--f-d); }
+.quick svg { color:var(--gold); width:17px; height:17px; }
+.rr-lead { color:var(--ink2); font-size:15px; }
+.rr-links { display:flex; justify-content:space-evenly; gap:6px; flex-wrap:wrap; }
+.rr-links button { min-height:44px; }
+.rr-meter { display:flex; height:12px; border-radius:8px; overflow:hidden; background:var(--clay2); }
+.rr-meter i:first-child, .rr-key span:first-child:before { background:var(--ok); }
+.rr-meter i:last-child, .rr-key span:nth-child(2):before { background:var(--gold); }
+.rr-key { display:flex; gap:6px 14px; flex-wrap:wrap; font-size:13px; }
+.rr-key span:before { content:""; display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--clay2); margin-right:5px; }
+.quick-dots { display:flex; gap:6px; flex:1; justify-content:center; }
+.quick-dots i { height:25px; width:25px; border-radius:8px; background:var(--clay); border:2px solid var(--clay2); display:grid; place-items:center; }
+.quick-dots i.current { border-color:var(--blue); background:var(--blue-l); }
+.quick-dots i.solo { background:var(--ok-l); border-color:var(--ok); color:var(--ok-t); }
+.quick-dots i.help { background:var(--gold-l); border-color:var(--gold-d); color:var(--near-t); }
+.quick-dots i.miss { background:var(--no-l); border-color:var(--no); color:var(--no-t); }
+.quick-dots svg { width:15px; height:15px; }
+@media(max-width:360px) { .quick-dots { gap:4px; } .quick-dots i { width:22px; height:22px; } }
 /* Pasaporte */
 .ticket { display:flex; padding:0; align-items:stretch; text-align:left; overflow:hidden; border:none; width:100%; }
 .ticket .stub { display:grid; place-items:center; flex:0 0 80px; background:#fff3d2; border-right:2px dashed #b98a46; }
@@ -999,13 +1025,17 @@ function vTip(inf, V, tn, lead) {
   return n ? base + ' ' + n : base;
 }
 /* a verb item is a gap card built fresh each time: same verb and tense, a different person and trigger */
-function verbItem(id) {
+// Keep a generated prompt stable across pauses. For haber, vi is the sentence
+// index. For other verbs the six people repeat once per subjunctive lead-in.
+function verbItem(id, vi) {
+  const saved = Number.isInteger(vi) && vi >= 0;
   const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); if (!m || !vOk(m[1], m[2])) return null;
   const inf = m[1], tn = m[2], base = { id, t: 'gap', vb: 1, src: 'Verbos', cat: TCAT[tn], inf, tn };
-  if (inf === 'haber') { const H = HAB[tn]; return Object.assign(base, { s: pick(H.s), a: H.a, o: [H.a].concat(H.d), why: H.why, vh: 'haber (hay)', tab: ['hay', 'haya', 'hubo', 'habrá'], pi: ['pres', 'subj', 'indef', 'fut'].indexOf(tn) }); }
-  const V = VERB[inf], p = Math.floor(Math.random() * 6), comp = V.comp[p >= 3 && V.comp[1] ? 1 : 0];
+  if (inf === 'haber') { const H = HAB[tn], i = saved && vi < H.s.length ? vi : Math.floor(Math.random() * H.s.length); return Object.assign(base, { s: H.s[i], vi:i, a: H.a, o: [H.a].concat(H.d), why: H.why, vh: 'haber (hay)', tab: ['hay', 'haya', 'hubo', 'habrá'], pi: ['pres', 'subj', 'indef', 'fut'].indexOf(tn) }); }
+  const V = VERB[inf], p = saved ? vi % 6 : Math.floor(Math.random() * 6), comp = V.comp[p >= 3 && V.comp[1] ? 1 : 0];
+  base.vi = p;
   let s, lead = '';
-  if (tn === 'subj') { const tr = pick(TRIG[p]); lead = tr[0]; s = tr[0] + ' ' + tr[1] + ' ___ ' + comp + '.'; }
+  if (tn === 'subj') { const tr = (saved && TRIG[p][Math.floor(vi / 6)]) || pick(TRIG[p]); base.vi += 6 * TRIG[p].indexOf(tr); lead = tr[0]; s = tr[0] + ' ' + tr[1] + ' ___ ' + comp + '.'; }
   else if (tn === 'part') s = 'Hoy ' + VSUBJ[p] + ' ' + AUX[p] + ' ___ ' + comp + '.';
   else s = { indef: 'Ayer', fut: 'Mañana', pres: 'Ahora' }[tn] + ' ' + VSUBJ[p] + ' ___ ' + comp + '.';
   const a = tn === 'part' ? V.part : V[tn][p];
@@ -1498,6 +1528,230 @@ function oneWord(input, list) {
   return null;
 }
 
+/* ---------- Revancha: recall yesterday's misses before seeing choices ----------
+   Find cards whose most recent grade is still the miss in the error log, or
+   a correct answer with help. No new due dates just because a card was hard
+   once. Day records keep ids, times and outcomes, never a second answer log. */
+const QUICK = 5, BACK_DAYS = 45;
+function returnRows(d) {
+  return d && Array.isArray(d.rr) ? d.rr.filter(x => x && typeof x.id === 'string' && Number.isFinite(x.t) && ['solo','help','miss'].includes(x.out)) : [];
+}
+function pendingReturns() {
+  const t = dayNum(), pending = new Map();
+  function add(id, at, line) {
+    const e = S.srs[id];
+    if (!e || !(e.d <= t) || !Number.isFinite(e.l) || !Number.isFinite(at) || Math.abs(e.l - at) > 2000) return;
+    const age = t - dayNum(at);
+    if (age <= 0 || age > BACK_DAYS || Date.now() - at < 4 * 36e5) return;
+    if (!pending.has(id) || pending.get(id).at < at) pending.set(id, { at, line });
+  }
+  for (const x of S.errs) if (x && typeof x.k === 'string') add(x.k, x.t, typeof x.s === 'string' ? x.s : '');
+  for (let i = 1; i <= BACK_DAYS; i++) for (const x of returnRows(S.days[dayKey(t - i)])) {
+    if (x.out === 'help') add(x.id, x.t, '');
+  }
+  return pending;
+}
+// A short gap needs enough context to supply an answer without seeing options.
+function recallType(c) {
+  if (c.t === 'flash') return c.q && !leaks(c) && words(alts(c.a)[0] || c.a).length <= 4 ? 'vtype' : '';
+  if (c.a === '—' || !exact(c.a) || words(c.a).length > 3 || c.a.length > 25) return '';
+  return c.en || c.vb || c.id.startsWith('g:') ? 'escribir' : '';
+}
+function returnPicks(plan, limit) {
+  const due = pendingReturns(), candidates = [];
+  for (const base of plan.rev) {
+    const prior = due.get(base.id);
+    if (!prior) continue;
+    let c = vary(base,'rev');
+    if (prior.line && exact(full(c)) === exact(prior.line)) {
+      if (base.vb) {
+        for (let i = 0; i < 4 && exact(full(c)) === exact(prior.line); i++) c = item(base.id);
+      } else {
+        for (let i = 0; i < varN(base.id); i++) {
+          const alt = withVar(base,i);
+          if (recallType(alt) && exact(full(alt)) !== exact(prior.line)) { c = alt; break; }
+        }
+      }
+    }
+    if (!recallType(c)) c = base;
+    const type = recallType(c); if (!type) continue;
+    candidates.push({ c, type, kind:'rev', back:prior.at });
+  }
+  // A recent, repeated miss is especially useful. Mix categories when possible.
+  const score = x => (dayNum() - dayNum(x.back)) - Math.min(4, S.srs[x.c.id].w || 0) * 2 + plan.tier(x.c);
+  candidates.sort((a,b) => score(a) - score(b));
+  const picks = [], cats = new Set();
+  for (const x of candidates) {
+    if (picks.length >= limit) break;
+    if (!cats.has(x.c.cat)) { picks.push(x); cats.add(x.c.cat); }
+  }
+  for (const x of candidates) if (picks.length < limit && !picks.includes(x)) picks.push(x);
+  return picks;
+}
+function quickReady() {
+  if (runSaved(true)) return false;
+  const t = dayNum(); let n = 0;
+  for (const id in S.srs) {
+    const e = S.srs[id];
+    if (e && e.d <= t && (!e.l || dayNum(e.l) < t) && known(id) && ++n === QUICK) return true;
+  }
+  return false;
+}
+function buildQuick() {
+  const p = plan(), t = dayNum();
+  p.rev = p.rev.filter(c => !S.srs[c.id].l || dayNum(S.srs[c.id].l) < t);
+  if (p.rev.length < QUICK) return [];
+  const picks = returnPicks(p,3), seen = new Set(picks.map(it => it.c.id));
+  // Don't spend another pending recall test on a multiple-choice warm-up.
+  const fill = [], cats = new Set(picks.map(it => it.c.cat)), pending = pendingReturns();
+  for (const pass of [0,1,2]) for (const base of p.rev) {
+    if (picks.length + fill.length === QUICK) break;
+    if (seen.has(base.id) || (pass === 0 && cats.has(base.cat)) || (pass < 2 && pending.has(base.id))) continue;
+    const c = vary(base,'rev');
+    const type = boxOf(c.id) >= 3 && recallType(c) || typeFor(c,0);
+    fill.push({ c, type, kind:'rev' }); seen.add(c.id); cats.add(c.cat);
+  }
+  const out = [];
+  while (fill.length || picks.length) {
+    if (fill.length) out.push(fill.shift());
+    if (picks.length) out.push(picks.shift());
+  }
+  return out;
+}
+function backSource(it) {
+  const x = S.errs.find(x => x && x.k === it.c.id && x.t === it.back);
+  if (!x) return '';
+  if (typeof x.s === 'string' && x.s.trim()) return x.s;
+  const base = it.c.base || it.c;
+  return !base.vb && base.t === 'gap' ? full(base) : '';
+}
+function logReturn(it, res) {
+  const d = today(), line = backSource(it);
+  const changed = !!line && exact(line) !== exact(full(it.c));
+  const out = res !== 'ok' ? 'miss' : it.aid ? 'help' : 'solo';
+  it.out = out;
+  d.rr = returnRows(d).concat({ id:it.c.id, t:S.srs[it.c.id].l, out, changed }).slice(-100);
+}
+function returnTotals(rows) {
+  const n = rows.length, solo = rows.filter(x=>x.out === 'solo').length;
+  const help = rows.filter(x=>x.out === 'help').length;
+  const changed = rows.filter(x=>x.out === 'solo' && x.changed).length;
+  return { n, solo, help, changed };
+}
+function returnWeek() {
+  const rows = [], t = dayNum();
+  for (let i=0; i<7; i++) rows.push(...returnRows(S.days[dayKey(t-i)]));
+  const {n,solo,help,changed} = returnTotals(rows);
+  if (!n) return '';
+  return `<section class="card sec"><p class="eyebrow">Revancha · últimos 7 días</p>
+    <h2>${solo} de ${n} sin ayuda</h2>
+    <p class="hint">Volviste a probar lo que te costó otros días.${changed ? ' ' + plural(changed,'acierto sin pistas en otra frase.','aciertos sin pistas en otras frases.') : ''}</p>
+    <div class="rr-meter" aria-hidden="true"><i style="width:${100*solo/n}%"></i><i style="width:${100*help/n}%"></i></div>
+    <div class="rr-key"><span>${solo} sin ayuda</span><span>${help} con ayuda</span><span>${n-solo-help} por repasar</span></div></section>`;
+}
+
+// Optional cues are sticky across leaving and resuming the question.
+function returnHint(it) {
+  const c = it.c, a = it.type === 'vtype' ? alts(c.a)[0] || c.a : c.a;
+  if (c.vb) return 'Va en ' + TNAME[c.tn] + '.';
+  if (it.type === 'escribir' && c.id.startsWith('g:')) return 'Piensa en ' + (FEMSET.has(c.id.slice(2)) ? 'femenino.' : 'masculino.');
+  return maskOf(a).includes('_') ? maskOf(a) : plural(a.length,'letra','letras');
+}
+function returnCue(it) {
+  const c = it.c;
+  if (!c.id.startsWith('g:')) return c.vb ? `<p class="vb-h">Verbo · <b>${esc(c.vh)}</b></p>` : c.en ? enCue(c.en) : '';
+  const frame = ['the','this','the same','our'][c.vi || 0];
+  return `<p class="q-en" lang="en"><small>En inglés</small>${frame} …</p>`;
+}
+function returnQuestion(it, done, ui, fb) {
+  const c = it.c, flash = it.type === 'vtype', age = dayNum() - dayNum(it.back);
+  const pre = flash ? enCue(cueOf(c)) : returnCue(it);
+  const text = flash ? '' : `<p class="sent" lang="es">${done ? markedFull(c) : esc(c.s).replace('___','<span class="gap"></span>')}</p>`;
+  if (done) return pre + text;
+  const intro = `<p class="rr-lead">${age === 1 ? 'Ayer' : 'El ' + esc(dLabel(dayKey(dayNum(it.back))))} te costó. ${it.aid ? 'Con ayuda, volverá antes.' : '¿Te sale sin pistas?'}</p>`;
+  const hint = it.aid === 1 ? `<p class="pista">${esc(returnHint(it))}</p>` : '';
+  if (it.aid === 2 && ui.opts) return intro + pre + text + optsHtml(ui.opts,c.a,fb,false);
+  const canPick = !flash || CARDS.some(x=>x.t === 'flash' && x.q && norm(x.a) !== norm(c.a));
+  const help = !it.aid ? '<button class="link" data-act="rrhint">Una pista</button>' : '';
+  const show = canPick ? '<button class="link" data-act="rrchoices">Ver opciones</button>' : '';
+  return intro + pre + text + hint + txtIn('inp', false, '') + accBar() +
+    `<button class="btn" data-act="check" id="chk">Comprobar</button><div class="rr-links">${help}${show}<button class="link" data-act="idk">No lo sé</button></div>`;
+}
+function returnHelp(level) {
+  const r = S.run, it = r && r.q[r.i];
+  if (!it || !it.back || r.st !== 'ask' || it.aid >= level) return;
+  const el = $('#ans'), val = el && el.value;
+  it.aid = level;
+  if (level === 2) r.ui.opts = returnChoices(it);
+  saveRun(); keep();
+  const next = $('#ans'); if (next && val) next.value = val;
+}
+function returnChoices(it) {
+  const c = it.c;
+  const opts = it.type === 'escribir' ? c.o : [c.a].concat(vocPool(c));
+  return opts.length >= 2 ? shuffle(opts) : null;
+}
+function returnNote(it) {
+  if (!it.back) return '';
+  const line = backSource(it), diff = line && exact(line) !== exact(full(it.c));
+  const note = it.out === 'solo' ? (diff ? 'Te salió en otra frase, sin ayuda.' : 'Esta vez te salió sin ayuda.') :
+    it.out === 'help' ? 'Mantienes el nivel. Volverá a partir de mañana.' : 'La volverás a practicar otro día.';
+  return `<p class="fb-you">${esc(note)}</p>${diff ? `<p class="fb-you">La frase anterior · <span lang="es">${esc(line)}</span></p>` : ''}`;
+}
+function returnBadge(d) {
+  if (!d.rr || !d.rr.n) return '';
+  const {solo,n,help} = d.rr;
+  return `<div class="card sec"><p class="eyebrow">Revancha</p><h2>${solo} de ${n} sin ayuda</h2>
+    <p class="hint">${solo === n ? '¡Hoy te salieron todas de memoria!' : (help ? plural(help,'acierto con ayuda. ','aciertos con ayuda. ') : '') + 'Las que te costaron vuelven antes.'}</p></div>`;
+}
+function quickFinish(r) {
+  const d = today();
+  if (r.n1 >= QUICK) markDone('express');
+  const lv = levelOf(S.g.xp);
+  S.done = { kind:'express', xp:r.xp, ok:r.ok1, n:r.n1, level:lv.n > levelOf(S.g.xp-r.xp).n ? lv : null,
+    rr:returnTotals(r.q.filter(it => it.back && it.out)), retos:r.retos || [] };
+  S.run = null; persist(); setView('fin'); sfx('fin');
+  if (r.ok1 === r.n1) celebrate(false,42);
+}
+function quickFinishView(d) {
+  const done = activeReal(dayNum()), dose = (S.days[dayKey()] || {}).bl?.dosis;
+  return `<section class="fin"><p class="eyebrow">Repaso exprés</p><h1>${plural(d.ok,'acierto','aciertos')} de ${d.n}</h1>
+    <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p>
+    ${d.level ? `<p class="banner">Subes al nivel ${d.level.n} · ${esc(d.level.name)}</p>` : ''}
+    <p class="lede">${done ? 'Hoy cuenta para tu racha.' : 'Tus respuestas se han guardado.'}${dose ? '' : ' Tu dosis sigue disponible.'}</p>
+    ${returnBadge(d)}
+    <button class="btn" id="go" data-act="home">Listo</button>
+    ${!dose ? '<button class="btn ghost" data-act="start" data-v="dose">Hacer la dosis</button>' : ''}
+    <div class="card sec">${retosHtml(d.retos)}</div></section>`;
+}
+
+function quickHead(r) {
+  const icons = { solo:IC.check, help:IC.bolt, miss:IC.x };
+  return `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir del repaso">${IC.x}</button>
+    <div class="quick-dots" role="img" aria-label="Pregunta ${r.i+1} de ${r.q.length}">${r.q.map((it,i) => `<i class="${it.out || (i === r.i ? 'current' : '')}">${icons[it.out] || ''}</i>`).join('')}</div>
+    <span class="chip plain">Exprés · ${r.i+1}/${r.q.length}</span></div>`;
+}
+// Only the run's ids, variant numbers and progress flags need to survive a pause.
+function saveStep(it) {
+  const step = { id:it.c.id, type:it.type, kind:it.kind };
+  if (Number.isInteger(it.c.vi)) step.v = it.c.vi;
+  return step;
+}
+function saveReturnSteps(q) {
+  return q.filter(it => it.kind === 'rev' && (it.back || it.out))
+    .map(it => ({ id:it.c.id, back:it.back, aid:it.aid, out:it.out }));
+}
+function restoredStep(it,steps) {
+  const x = it.kind === 'rev' && Array.isArray(steps) && steps.find(s => s && s.id === it.c.id);
+  if (!x) return it;
+  if (Number.isFinite(x.back) && x.back > 0 && recallType(it.c) === it.type) {
+    it.back = x.back;
+    if (x.aid === 1 || x.aid === 2) it.aid = x.aid;
+  }
+  if (['solo','help','miss'].includes(x.out)) it.out = x.out;
+  return it;
+}
+
 /* ---------- what to practice ---------- */
 function plan() {
   const t = dayNum(), rev = [], neu = [], fc = focusCats(), bs = new Set(boostIds()), tv = new Map();
@@ -1571,7 +1825,11 @@ function buildSession(kind) {
   // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
   // (in a comeback the easy ones first), those included, so a comeback with few easy tiles due is still a dose of six, never "nothing pending".
   const R = size - first.length, cap = [R - 3, 2, 1], got = [0, 0, 0], grp = c => clamp(p.tier(c) - 3, 0, 2), hard = c => ease && (neverRight(c.id) || tough(c.id));
-  for (const c of p.rev) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
+  // Keep the lesson and category quotas. Two existing review slots can become
+  // unprompted rematches, never extra steps, and never in a warm-up or comeback.
+  const backs = ease ? [] : returnPicks(p,2);
+  const order = backs.length ? backs.map(x => x.c.base || x.c).concat(p.rev.filter(c=>!backs.some(x=>x.c.id===c.id))) : p.rev;
+  for (const c of order) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
   for (const any of ease ? [false, true] : [true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !hard(c))) put(c, typeFor(c), 'rev'); }
   // still short: two of your shakiest items from the kinds of mistake you are working on, even before they are due; then other tiles not yet due
   // (never one answered today: a second dose would serve again what you just did)
@@ -1588,6 +1846,10 @@ function buildSession(kind) {
   const ord = arrange(first), last = ord.length - 1;
   if (last > 0 && p.tier(ord[last].c) <= 3) for (let j = last - 1; j >= 0; j--) { if (p.tier(ord[j].c) >= 4) { const x = ord[j]; ord[j] = ord[last]; ord[last] = x; break; } }
   // a second pass for new class cards, your own first, while first tries and second passes stay within 12 steps (15 prompts with three retries)
+  for (const x of backs) {
+    const i = ord.findIndex(it=>it.kind === 'rev' && it.c.id === x.c.id);
+    if (i >= 0) ord[i] = x;
+  }
   if (!ease) listenIn(ord);
   const two = new Set(ord.filter(it => it.kind === 'new' && newClass(it.c) === 'c' && typeFor(vary(it.c, 'new2'), 1) !== it.type).sort((a, b) => p.tier(a.c) - p.tier(b.c)).slice(0, Math.max(0, 12 - ord.length)).map(it => it.c.id));
   const q = [], wait = [];
@@ -1605,7 +1867,7 @@ function buildSession(kind) {
 const OIDO_LS = 'mk-es-oido-v1', canListen = () => { if (!canSpeak()) return false; try { return localStorage.getItem(OIDO_LS) !== dayKey(); } catch (e) { return true; } };
 function listenIn(ord) {
   if (!canListen()) return;
-  const L = ord.filter(x => (x.kind === 'rev' || x.kind === 'early') && x.c.base && x.c.t === 'gap' && x.type !== 'genero' && boxOf(x.c.id) >= 2 && !neverRight(x.c.id) && words(full(x.c)).length >= 4 && words(full(x.c)).length <= 10);
+  const L = ord.filter(x => !x.back && (x.kind === 'rev' || x.kind === 'early') && x.c.base && x.c.t === 'gap' && x.type !== 'genero' && boxOf(x.c.id) >= 2 && !neverRight(x.c.id) && words(full(x.c)).length >= 4 && words(full(x.c)).length <= 10);
   const it = L.find(x => x.type !== 'decir') || L[0]; if (it) it.type = 'dictado';
 }
 /* the last step, once a day: a sentence of your own with a rule of this dose that has other sentences to compare with, best one you have met
@@ -1627,21 +1889,23 @@ function prepItem() {
   else if (t === 'genero') ui = { opts: c.o.slice() };
   else if (t === 'vchoose') ui = { opts: shuffle([c.a].concat(vocPool(c))) };
   else if (t === 'ordenar' || t === 'vbuild') { const b = buildSpec(c); ui = { target: b.target, pool: b.pool, placed: [] }; }
-  else if (t === 'vtype') ui = { mask: boxOf(c.id) <= 1 ? maskOf(alts(c.a)[0] || c.a) : '' };
+  else if (t === 'vtype') ui = { mask: !it.back && boxOf(c.id) <= 1 ? maskOf(alts(c.a)[0] || c.a) : '' };
   else if (t === 'caza') ui = huntSpec(c);
   else if (t === 'vflip' || t === 'decir') ui = { shown: false };
+  if (it.back && it.aid === 2) ui.opts = returnChoices(it);
   r.st = 'ask'; r.fb = null; r.ui = ui;
   warm((r.i ? r.q.slice(r.i, r.i + 4) : r.q).filter(x => x.type !== 'genero').map(x => sayOf(x.c))); // the whole session at its start: a sentence never heard takes the server a few seconds
   if (t === 'dictado') speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
-function startSession(focus, dose) {
+function startSession(focus, dose, quick) {
   if (focus) { const R = runSaved(true); if (R && R.focus === focus && resumeRun()) return; } // the same focus round, left halfway today: it goes on where it was
-  leave(); const kind = focus ? '' : doseKind(dose), q =focus ? buildFocus(focus) : buildSession(kind);
+  if (quick && !quickReady()) { toast('Termina primero la ronda pendiente o vuelve cuando haya cinco repasos.'); return; }
+  leave(); const kind = focus || quick ? '' : doseKind(dose), q = quick ? buildQuick() : focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
-  S.run = { q, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
+  S.run = { q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
   const fc = focusCats(), bs = new Set(boostIds()), d = today();
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
-  d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
+  if (!quick) d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   sfx('tap'); prepItem(); persist(); saveRun(); setView('sesion'); // a new session replaces any saved one; the start is saved at once, so a reload cannot leave more sessions finished than started
 }
@@ -1653,7 +1917,13 @@ function resolve(res, info) {
   let again = false;
   if (root) {
     if (res !== 'ok') logErr(c, it.type, info && (info.given != null ? info.given : info.pick), res);
-    const wasTough = tough(c.id), g = grade(c.id, res, { jump: jumpOf(c), early: it.kind === 'early', one: it.type === 'decir' || it.type === 'vflip' });
+    const assisted = !!(it.aid || r.ui.hint);
+    const wasTough = tough(c.id), g = grade(c.id, res, {
+      jump:jumpOf(c), early:it.kind === 'early' || (assisted && !!S.srs[c.id]),
+      one:!!it.back || !!r.quick || it.type === 'decir' || it.type === 'vflip'
+    });
+    if (it.back) logReturn(it,res);
+    else if (r.quick) it.out = res !== 'ok' ? 'miss' : assisted ? 'help' : 'solo';
     if (res === 'ok' && g.b1 > g.b0) r.ups.push({ id: c.id, b: g.b1 });
     rec(c.cat, res === 'ok'); r.n1++; if (res === 'ok') r.ok1++;
     if (r.own && r.own.has(c.id)) { const dd = today(), o = Array.isArray(dd.own) && dd.own.length === 2 ? dd.own : (dd.own = [0, 0]); o[1]++; if (res === 'ok') o[0]++; }
@@ -1665,11 +1935,12 @@ function resolve(res, info) {
   else {
     r.combo = 0; if (res === 'near') xp = 3;
     const n = r.tries[c.id] || 0;
-    if (n < 1 && (r.nre || 0) < 3) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; const rc = vary(c, 'retry', c.vi), end = r.q[r.q.length - 1].kind === 'libre' ? r.q.length - 1 : r.q.length; r.q.splice(Math.min(end, r.i + 4), 0, { c: rc, type: it.type === 'decir' && (rc === c || canDecir(rc)) ? 'decir' : retryType(rc), kind: 'retry' }); if (rc !== c && it.type !== 'genero') warm([sayOf(rc)]); } else r.pts++;
+    if (!r.quick && n < 1 && (r.nre || 0) < 3) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; const rc = vary(c, 'retry', c.vi), end = r.q[r.q.length - 1].kind === 'libre' ? r.q.length - 1 : r.q.length; r.q.splice(Math.min(end, r.i + 4), 0, { c: rc, type: it.type === 'decir' && (rc === c || canDecir(rc)) ? 'decir' : retryType(rc), kind: 'retry' }); if (rc !== c && it.type !== 'genero') warm([sayOf(rc)]); } else r.pts++;
   }
+  if (it.out === 'help') xp = Math.min(xp, 5);
   if (xp) { addXP(xp); r.xp += xp; }
   const five = res === 'ok' && it.kind !== 'libre' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
-  r.fb = Object.assign({ res, xp, again, head: res === 'ok' ? (it.kind === 'libre' ? 'Guardada' : five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
+  r.fb = Object.assign({ res, xp, again, head: it.out === 'help' ? 'Con ayuda' : it.back && it.out === 'solo' ? '¡Revancha ganada!' : res === 'ok' ? (it.kind === 'libre' ? 'Guardada' : five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
   persist(); saveRun(); render();
   sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
   if (five || nr.length) celebrate(false, 45);
@@ -1688,6 +1959,7 @@ function unlockNext() {
 }
 function finish() {
   dropRun(); // finished: nothing left to continue
+  if (S.run.quick) return quickFinish(S.run);
   const r = S.run, d = today(), firstToday = !(d.ses > 0), lv0 = levelOf(S.g.xp - r.xp).n, perfect = r.n1 > 0 && r.ok1 === r.n1; // the level before this session's answers
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
   if (d.st == null) { if ((d.ses || 0) > 0) d.bl.dosis = 1; d.st = 1; } // an older version's day keeps its dose; started before midnight: without st this day would read as an older version's, where any finished session was the dose
@@ -1701,7 +1973,7 @@ function finish() {
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
   d.dv = p2.rev.filter(c => p2.tier(c) <= 3).length; // class material still due after this session: the backlog that matters
   const nt = tally(); d.fu = nt[2] + nt[3]; // tiles at box 3 or above, so home can show the change over a week
-  S.done = { kind: 'sesion', warm: !!r.warm, xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
+  S.done = { kind: 'sesion', rr:returnTotals(r.q.filter(it => it.back && it.out)), warm: !!r.warm, xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
@@ -1723,7 +1995,7 @@ const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype'
 function saveRun() {
   const r = S.run; if (!r) return;
   try {
-    localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, q: r.q.map(x => (Number.isInteger(x.c.vi) ? { id: x.c.id, type: x.type, kind: x.kind, v: x.c.vi } : { id: x.c.id, type: x.type, kind: x.kind })),
+    localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, quick:!!r.quick, rr:saveReturnSteps(r.q), q:r.q.map(saveStep),
       total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
   } catch (e) { dropRun(); } // storage full or blocked: the session goes on without a copy, and an older copy must not outlive an answer it lacks
 }
@@ -1749,9 +2021,9 @@ function runSaved(peek) {
 function resumeRun() {
   const S0 = runSaved(); if (!S0) return false;
   const { pos, keep, R } = S0, num1 = x => typeof x === 'number' && isFinite(x) && x >= 0, n = x => (num1(x) ? x : 0), arr = x => (Array.isArray(x) ? x : []), m = new Map(); leave();
-  const q = keep.map(x => { const mk = x.id + '|' + (Number.isInteger(x.v) ? x.v : ''); if (!m.has(mk)) m.set(mk, withVar(m.get(x.id + '|') || item(x.id), x.v)); const c = m.get(mk); return { c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind }; }); // one instance per id, as in the session
+  const q = keep.map(x => { const mk = x.id + '|' + (Number.isInteger(x.v) ? x.v : ''); if (!m.has(mk)) m.set(mk, x.id.startsWith('v:') ? verbItem(x.id,x.v) : withVar(m.get(x.id + '|') || item(x.id), x.v)); const c = m.get(mk); return restoredStep({ c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind },R.rr); }); // one instance per id, as in the session
   const tries = {}; if (R.tries && typeof R.tries === 'object' && !Array.isArray(R.tries)) Object.keys(R.tries).forEach(k => { if (k !== '__proto__' && num1(R.tries[k])) tries[k] = R.tries[k]; });
-  S.run = { q, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
+  S.run = { q, quick:R.quick === true, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
     t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), day: R.day };
   if (S0.done) { finish(); return true; }
   sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
@@ -1971,7 +2243,8 @@ function weekDays() { const t = dayNum(), mon = t - DOW(); let a = 0, b = 0; for
 function heroText(d) {
   // a dose, an extra round or a warm-up left halfway today comes before everything else; a focus round left halfway never hides the dose
   // (it goes on when the same round is started again: startSession)
-  const R = runSaved(true); if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: R.keep.slice(R.pos).some(x => x.kind === 'libre') && R.keep.slice(R.pos).every(x => x.kind === 'libre') ? 'Solo falta tu frase.' : (n => 'Ibas por el ' + (Math.min(R.pos, n - 1) + 1) + ' de ' + n + '.')(R.keep.filter(x => x.kind !== 'libre').length), btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
+  const R = runSaved(true); if (R && R.R.quick) return {h1:'Repaso exprés', sub:R.done ? 'Ya tienes tu resultado.' : (R.keep.length-R.pos === 1 ? 'Te queda una pregunta.' : 'Te quedan ' + (R.keep.length-R.pos) + ' preguntas.'), btn:'Seguir', act:'resume'};
+  if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: R.keep.slice(R.pos).some(x => x.kind === 'libre') && R.keep.slice(R.pos).every(x => x.kind === 'libre') ? 'Solo falta tu frase.' : (n => 'Ibas por el ' + (Math.min(R.pos, n - 1) + 1) + ' de ' + n + '.')(R.keep.filter(x => x.kind !== 'libre').length), btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
@@ -1999,7 +2272,8 @@ function vHoy() {
   return `<section class="hero">
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
-<button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${esc(hero.btn)}</button></section>
+<button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${esc(hero.btn)}</button>
+${quickReady() ? `<button class="quick" data-act="quick">${IC.bolt}Exprés · 5 repasos</button>` : ''}</section>
 ${newsCard()}
 ${tripTicket(false)}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
@@ -2103,12 +2377,12 @@ function fbPanel(it, fb) {
   const said = res === 'no' && c.t === 'gap' && c.said && c.said.length <= 70 ? `<p class="fb-you">En clase dijiste: <s lang="es">${esc(c.said)}</s></p>` : '';
   const sub = c.t === 'gap' ? c.en : c.q;
   // a miss in a new sentence: the card it belongs to, side by side
-  const B = c.base, link = B && res !== 'ok' && c.id.indexOf('g:') !== 0 ? (B.t === 'flash' ? `<p class="fb-you"><b lang="es">${esc(B.a)}</b>: <span lang="en">${esc(B.q || '')}</span></p>` : `<p class="fb-you">${B.k === 'tema' || B.k === 'refuerzo' || !CARDSET.has(B.id) ? 'Compara' : 'Compara con la de clase'}: <span lang="es">«${esc(full(B))}»</span></p>`) : '';
+  const B = c.base, link = !it.back && B && res !== 'ok' && c.id.indexOf('g:') !== 0 ? (B.t === 'flash' ? `<p class="fb-you"><b lang="es">${esc(B.a)}</b>: <span lang="en">${esc(B.q || '')}</span></p>` : `<p class="fb-you">${B.k === 'tema' || B.k === 'refuerzo' || !CARDSET.has(B.id) ? 'Compara' : 'Compara con la de clase'}: <span lang="es">«${esc(full(B))}»</span></p>`) : '';
   const main = it.type === 'dictado' && fb.diff ? fb.diff : c.t === 'gap' ? (tg ? gapHtml(c.s, c.a, [tg.i, tg.j]) : markedFull(c)) : esc(c.a);
   // a missed subjunctive: the word that decides it, underlined above and named here (a time word: when it does); a verb item's own tip and the rule of a new sentence name it already
   const trig = tg && !c.vb && !(c.base && c.why) ? `<p class="fb-why" lang="en">«<span lang="es">${esc(tg.x)}</span>»${tg.tm ? ' + something still to come' : ''} calls for the subjunctive.</p>` : '';
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${link}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${returnNote(it)}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${said}${c.why ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${link}${conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
 }
 /* your own sentence, kept: what you wrote, next to two others with the same rule, so you can check it yourself before the correction comes */
@@ -2121,10 +2395,11 @@ ${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</
 function vSesion() {
   const r = S.run; if (!r) return vHoy();
   const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, fb = r.fb, done = r.st === 'fb', parts = c.t === 'gap' ? c.s.split('___') : ['', ''];
-  const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}${r.combo >= 5 ? ' hot' : ''}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
+  const head = r.quick ? quickHead(r) : `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}${r.combo >= 5 ? ' hot' : ''}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
   const hard = ((S.srs[c.id] || {}).w || 0) >= 3;
-  const tag = it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
+  const tag = it.back ? 'Revancha' : it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
   const qh = `<div class="q-h"><h2>${esc(t === 'genero' && c.base ? '¿Masculino o femenino?' : ASK[t])}</h2><span class="chip cat-${c.cat}">${esc(tag)}</span></div>`;
+  if (it.back) return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${returnQuestion(it,done,ui,fb)}</section>` + (done ? fbPanel(it,fb) : '');
   // items you keep missing offer the rule before you answer
   const tip = c.vb ? 'Va en ' + TNAME[c.tn] + '.' : c.why;
   const pista = !done && tip && tough(c.id) && t !== 'genero' && t !== 'libre' ? (ui.hint ? `<p class="pista" lang="${c.vb ? 'es' : 'en'}">${esc(tip)}</p>` : '<button class="link pista-b" data-act="hint">Ver una pista</button>') : '';
@@ -2162,6 +2437,7 @@ function vSesion() {
 }
 function vFin() {
   const d = S.done; if (!d) return vHoy();
+  if (d.kind === 'express') return quickFinishView(d);
   if (d.kind === 'pasaporte') return tripFinishView(d);
   if (d.kind === 'postal') return mailFinish(d);
   if (d.kind === 'cuentala') return `<section class="fin"><p class="eyebrow">Cuéntala</p><h1>¡Historia contada!</h1>
@@ -2181,6 +2457,7 @@ function vFin() {
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
 ${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
+${returnBadge(d)}
 ${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
 ${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div>${((S.days[dayKey()] || {}).bl || {}).dosis ? '<p class="hint">Mañana, otra dosis.</p>' : ''}</div>` : ''}
 ${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
@@ -2264,6 +2541,7 @@ function calendar() {
 function vMosaico() {
   const n = tally(), G = groupCards(), st = streakLen(), parked = plan().parked;
   return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: ${parked === 1 ? 'espera' : 'esperan'} fuera de la dosis; los practicas en Refuerzo.</p>` : ''}</section>
+${returnWeek()}
 ${toughHtml()}
 ${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><span>${plural(g.cards.filter(c => strong(c.id) >= 2).length, 'fuerte', 'fuertes')} de ${g.cards.length}</span></div><div class="wall">${g.cards.map(c => tileHtml(c.id)).join('')}</div></section>`).join('')}
 <section class="card sec"><h2>Velocidad al hablar</h2>${speedChart()}</section>
@@ -3380,6 +3658,7 @@ function paintBuild() {
 }
 function doCheck() {
   const r = S.run; if (!r || r.st !== 'ask') return; const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, el = $('#ans'), val = el ? el.value.trim() : '';
+  if (it.back && it.aid === 2 && ui.opts) return;
   if (t === 'ordenar' || t === 'vbuild') {
     if (!ui.placed.length) return; const got = ui.placed.map(id => ui.pool.find(x => x.id === id).w).join(' ');
     if (exact(got) === exact(ui.target.join(' '))) return resolve('ok', { given: got });
@@ -3398,7 +3677,7 @@ function doCheck() {
   }
   if (el) el.blur();
   let res;
-  if (t === 'escribir' || t === 'caza') res = checkText(val, [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
+  if (t === 'escribir' || t === 'caza') res = checkText(val, it.back && c.id.startsWith('g:') ? [c.a,full(c)] : [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
   else if (t === 'vtype') { res = checkText(val, [c.a].concat(alts(c.a)), { art: true }); if (res.res === 'no') res = oneWord(val, alts(c.a)) || res; } // the whole answer as the panel shows it, or any one of its alternatives; one word short or over is a near miss
   else if (t === 'traducir') res = checkGapSentence(c, val);
   else if (t === 'dictado') { res = checkGapSentence(c, val); return resolve(res.res, { given: val, tilde: res.tilde, note: res.note, diff: wordDiff(val, full(c)) }); }
@@ -3487,6 +3766,9 @@ function initCaps() {
 
 /* ---------- actions ---------- */
 const act = {
+  quick() { startSession(null, false, true); },
+  rrhint() { returnHelp(1); },
+  rrchoices() { returnHelp(2); },
   passport() { leave(); S.city = ''; setView('pasaporte'); },
   city(b) { S.city = b.dataset.id; keep(); },
   tripstart: tripStart,
@@ -3538,7 +3820,7 @@ const act = {
     setView('hoy');
   },
   mode(b) { startMode(b.dataset.b, b.dataset.v); },
-  pick(b) { const r = S.run; if (!r || r.st !== 'ask') return; const c = r.q[r.i].c, v = b.dataset.v; resolve(v === c.a ? 'ok' : 'no', { pick: v }); },
+  pick(b) { const r = S.run; if (!r || r.st !== 'ask') return; const c = r.q[r.i].c, v = b.dataset.v; if (r.q[r.i].back && (!r.ui.opts || !r.ui.opts.includes(v))) return; resolve(v === c.a ? 'ok' : 'no', { pick: v }); },
   tile(b) { const r = S.run; if (!r || r.st !== 'ask' || !r.ui.pool) return; const id = Number(b.dataset.i); if (r.ui.placed.indexOf(id) < 0) { r.ui.placed.push(id); sfx('tap'); paintBuild(); } },
   untile(b) { const r = S.run; if (!r || r.st !== 'ask' || !r.ui.pool) return; const id = Number(b.dataset.i), k = r.ui.placed.indexOf(id); if (k >= 0) { r.ui.placed.splice(k, 1); paintBuild(); } },
   check() { doCheck(); },
