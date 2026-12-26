@@ -498,6 +498,15 @@ u.dm { text-decoration: none; background: var(--no-l); color: var(--no-t); borde
 
 /* home cards for homework, stories and focus */
 .promo { display: flex; flex-direction: column; gap: 8px; }
+.sit { padding: 10px 12px; border-radius: 12px; background: var(--blue-l); color: var(--ink); font-size: 15px; line-height: 1.35; }
+.vd { display: grid; gap: 8px; }
+.vd li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; }
+.vd span { font: 600 16px/1.3 var(--f-b); overflow-wrap: anywhere; }
+.vd .say { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--blue-l); color: var(--blue); }
+.vd .say svg { width: 20px; height: 20px; }
+.vd .link { min-height: 44px; white-space: nowrap; }
+.vida .did { display: flex; align-items: center; gap: 8px; }
+.vida .did svg { flex: none; width: 18px; height: 18px; color: var(--blue); }
 .promo h2 { font-size: 19px; }
 .promo .row > .btn { flex: 0 1 auto; }
 .promo.hw { border: 2px solid var(--gold); background: var(--gold-l); box-shadow: none; }
@@ -1363,6 +1372,7 @@ function buildWarm() {
     if (!e) { if (nw <= 0 || !CARDSET.has(c.id)) return; nw--; have.add(c.id); out.push({ c, type: typeFor(c, 0), kind: 'new' }); return; }
     have.add(c.id); out.push({ c, type: c.t === 'gap' && canDecir(c) ? 'decir' : c.t === 'flash' && !c.q ? 'vflip' : typeFor(c), kind: e.d <= t ? 'rev' : 'early' });
   };
+  vidaNow().slice(0, 2).forEach(add);
   bs.forEach(id => add(item(id)));
   const mine = CARDS.filter(c => cardDate(c) && tierOf(c, fc, bs) === 1), two = Array.from(new Set(mine.map(cardDate))).sort().reverse().slice(0, 2);
   two.forEach(k => mine.filter(c => cardDate(c) === k).forEach(add));
@@ -1379,7 +1389,12 @@ function putLocal(list, x) { const i = list.findIndex(y => y && y.id === x.id); 
 function grade(id, res, o) {
   const t = dayNum(), had = S.srs[id], e = had || { b: 0, s: 0, w: 0 }, first = !had, b0 = e.b || 0; o = o || {}; e.s = (e.s || 0) + 1;
   if (had && e.d > t && res === 'ok') o = Object.assign({}, o, { early: true }); // right before it is due: no promotion
-  if (res === 'ok') { if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w || o.one ? 1 : 2), 6); e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b]; }
+  if (res === 'ok') {
+    if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w || o.one ? 1 : 2), 6);
+    // produced without help days or weeks late: it survived that long, so the next gap is not shorter than the one just survived
+    if (!o.early && !first && o.prod && b0 >= 2 && (e.w || 0) < 3 && e.l) { const gone = t - dayNum(e.l); while (e.b < 6 && IV[e.b] < gone) e.b++; }
+    e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b];
+  }
   else { if (res === 'near') e.b = Math.max(b0, 1); else { e.w = (e.w || 0) + 1; e.b = Math.max(1, b0 - 2); } e.d = t + 1; }
   e.l = Date.now(); S.srs[id] = e; return { b0, b1: e.b };
 }
@@ -1454,6 +1469,7 @@ function huntSpec(c) {
 /* answered, and never right yet: keeps the first, easiest format until it is (a miss never leads to a harder exercise) */
 const neverRight = id => { const e = S.srs[id]; return !!e && (e.s || 0) > 0 && (e.s || 0) <= (e.w || 0); };
 function typeFor(c, b) {
+  if (c.k === 'vida') return 'decir';
   b = b == null ? (neverRight(c.id) ? 0 : boxOf(c.id)) : b; const k = kindOf(c);
   if (k === 'gen') return 'genero';
   if (k === 'gap') {
@@ -1752,11 +1768,48 @@ function restoredStep(it,steps) {
   return it;
 }
 
+/* ---------- real life ----------
+   Whole phrases for real situations (cards with k 'vida': en, sit, the situation in English). They are only ever said aloud, each dose brings
+   one due and one new, and they stay out of the other lists. S.g.us: {id: day} of the phrases used with a real person */
+const isVida = c => !!c && c.k === 'vida';
+const vidaIds = (a, b) => a.id.localeCompare(b.id, 'en', { numeric: true });
+function vidaPick(n, fresh) {
+  const t = dayNum(), V = CARDS.filter(isVida), due = V.filter(c => isDue(c.id) && !(S.srs[c.id].l && dayNum(S.srs[c.id].l) === t)).sort((a, b) => S.srs[a.id].d - S.srs[b.id].d);
+  const neu = fresh && newLeft() > 0 ? V.filter(c => !S.srs[c.id]).sort(vidaIds) : [], out = [];
+  if (due.length) out.push({ c: due[0], type: 'decir', kind: 'rev' });
+  if (out.length < n && neu.length) out.push({ c: neu[0], type: 'decir', kind: 'new' });
+  due.slice(1).forEach(c => { if (out.length < n) out.push({ c, type: 'decir', kind: 'rev' }); });
+  return out;
+}
+const vidaUsed = () => Object.keys(S.g.us || {}).filter(id => IDX[id] && isVida(IDX[id]));
+/* three phrases you already know, to use with somebody; the ones said most recently first, none used in the last two weeks */
+function vidaNow() {
+  const t = dayNum(), us = S.g.us || {};
+  return CARDS.filter(c => isVida(c) && S.srs[c.id] && !(us[c.id] && t - keyNum(us[c.id]) < 14)).sort((a, b) => (S.srs[b.id].l || 0) - (S.srs[a.id].l || 0)).slice(0, 3);
+}
+function vidaCard() {
+  const L = vidaNow(), n = vidaUsed().length, t = dayNum(), P = S.coach;
+  const heard = (P && Array.isArray(P.used) ? P.used : []).filter(x => x && typeof x.es === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date || '') && t - keyNum(x.date) <= 7).slice(0, 3);
+  if (!L.length && !heard.length) return '';
+  const cx = classCtx(), near = cx && cx.next && cx.next - Date.now() <= 72 * 36e5;
+  return `<section class="card promo vida"><p class="eyebrow">Vida real${n ? ' · ' + plural(n, 'frase usada', 'frases usadas') : ''}</p>
+${heard.length ? `<div class="own"><h2>Lo dijiste en clase</h2>${heard.map(x => `<p class="sent sm did" lang="es">${IC.check}<span>${esc(x.es)}</span></p>`).join('')}</div>` : ''}
+${L.length ? `<h2>${near ? 'Úsalas en tu próxima clase' : 'Úsalas esta semana'}</h2>${near ? `<p class="hint">${esc(classAt(cx.next))}</p>` : '<p class="hint">Con quien sea: un amigo, un camarero, tu tutora.</p>'}
+<ul class="vd">${L.map(c => `<li><button class="say" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar: ${esc(sayOf(c))}">${IC.ear}</button><span lang="es">${esc(sayOf(c))}</span><button class="link" data-act="lause" data-id="${esc(c.id)}">La usé</button></li>`).join('')}</ul>` : ''}</section>`;
+}
+/* days you started and did not finish the dose, among the last five you opened this: three or more, and the dose is a short one until it fits again */
+function shortDose() {
+  const t = dayNum(); let seen = 0, open = 0;
+  for (let i = 1; i <= 21 && seen < 5; i++) { const d = S.days[dayKey(t - i)]; if (!d || !(d.st > 0)) continue; seen++; if (!(d.bl && d.bl.dosis)) open++; }
+  return seen >= 4 && open >= 3;
+}
+const HEAVY = 60; // due tiles from which a dose stops adding drills and vocabulary: only your own corrections come in new
+
 /* ---------- what to practice ---------- */
 function plan() {
   const t = dayNum(), rev = [], neu = [], fc = focusCats(), bs = new Set(boostIds()), tv = new Map();
   const tier = c => { let v = tv.get(c.id); if (v == null) { v = tierOf(c, fc, bs); tv.set(c.id, v); } return v; };
-  for (const c of CARDS) { const e = S.srs[c.id]; if (!e) neu.push(c); else if (e.d <= t) rev.push(c); }
+  for (const c of CARDS) { if (isVida(c)) continue; const e = S.srs[c.id]; if (!e) neu.push(c); else if (e.d <= t) rev.push(c); }
   for (const id in S.srs) { if (CARDSET.has(id)) continue; if (S.srs[id].d <= t) { const it = item(id); if (it) rev.push(it); } }
   // reviews by value, then lowest box (a 1-day tile five days late is more at risk than a 7-day one), then the oldest due date
   rev.sort((a, b) => (tier(a) - tier(b)) || ((S.srs[a.id].b || 0) - (S.srs[b.id].b || 0)) || (S.srs[a.id].d - S.srs[b.id].d));
@@ -1791,7 +1844,7 @@ function buildFocus(cat) {
   seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
   const out = seen.slice(0, 9).map(c => ({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' })), have = () => new Set(out.map(x => x.c.id));
   if (!fallos) {
-    CARDS.filter(c => !S.srs[c.id] && c.cat === cat).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length), newLeft())).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' })); // within the day's new-tile limit
+    CARDS.filter(c => !S.srs[c.id] && c.cat === cat && !isVida(c)).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length), newLeft())).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' })); // within the day's new-tile limit
     if (cat === 'subj' || cat === 'past') verbPick(Math.min(3, Math.max(0, 13 - out.length)), have(), cat).forEach(c => out.push({ c, type: 'elegir', kind: 'verb' }));
     BANK.filter(x => !S.srs[x.id] && x.cat === cat).slice(0, Math.max(0, Math.min(2, 12 - out.length))).forEach(c => out.push({ c, type: 'elegir', kind: 'bank' }));
   }
@@ -1799,7 +1852,7 @@ function buildFocus(cat) {
 }
 function earlyPick(n, skip) {
   const t = dayNum();
-  return CARDS.filter(c => S.srs[c.id] && S.srs[c.id].d > t && !skip.has(c.id)).sort((a, b) => (boxOf(a.id) - boxOf(b.id)) || (S.srs[a.id].d - S.srs[b.id].d)).slice(0, Math.max(0, n));
+  return CARDS.filter(c => S.srs[c.id] && S.srs[c.id].d > t && !skip.has(c.id) && !isVida(c)).sort((a, b) => (boxOf(a.id) - boxOf(b.id)) || (S.srs[a.id].d - S.srs[b.id].d)).slice(0, Math.max(0, n));
 }
 function arrange(items) {
   const g = items.filter(x => x.c.cat !== 'vocab'), v = items.filter(x => x.c.cat === 'vocab'), out = []; let turn = v.length ? 'v' : 'g';
@@ -1810,7 +1863,8 @@ function arrange(items) {
 }
 function buildSession(kind) {
   kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
-  const p = plan(), ease = kind === 'ease', size = ease ? 6 : DOSE, first = [], inS = new Set();
+  const p = plan(), ease = kind === 'ease', short = !ease && shortDose(), heavy = p.rev.length >= HEAVY;
+  const vida = vidaPick(ease ? 1 : 2, !ease || !CARDS.some(c => isVida(c) && S.srs[c.id])), size = (ease || short ? 6 : DOSE) - vida.length, first = [], inS = new Set(vida.map(x => x.c.id));
   const put = (c, type, kind) => { first.push(varied({ c, type, kind })); inS.add(c.id); };
   // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry;
   // with corrections waiting (p.three) at least three tiles: two from list A, one from list B, then list A again
@@ -1819,18 +1873,23 @@ function buildSession(kind) {
     // after a class whose own corrections are all seen, the first tile from list B is one of that lesson (or, when B has none, the first from list A);
     // unseen corrections of that lesson already open list A
     if (les && !(les === p.les && p.ownN > 0) && !up(B, B.findIndex(c => cardDate(c) === les))) up(A, A.findIndex(c => cardDate(c) === les));
-    for (let i = 0; i < p.today; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
+    if (heavy && A.length) B.length = 0;
+    const nNew = Math.min(p.today, heavy || short ? (kind === 'post' ? 2 : 1) : p.today);
+    for (let i = 0; i < nNew; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
   // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
   // (in a comeback the easy ones first), those included, so a comeback with few easy tiles due is still a dose of six, never "nothing pending".
-  const R = size - first.length, cap = [R - 3, 2, 1], got = [0, 0, 0], grp = c => clamp(p.tier(c) - 3, 0, 2), hard = c => ease && (neverRight(c.id) || tough(c.id));
+  const R = size - first.length, cap = short ? [Math.max(1, R - 1), 1, 1] : [R - 3, 2, 1], got = [0, 0, 0], grp = c => clamp(p.tier(c) - 3, 0, 2), hard = c => ease && (neverRight(c.id) || tough(c.id));
   // Keep the lesson and category quotas. Two existing review slots can become
   // unprompted rematches, never extra steps, and never in a warm-up or comeback.
-  const backs = ease ? [] : returnPicks(p,2);
+  const backs = ease ? [] : returnPicks(p, short ? 1 : 2);
   const order = backs.length ? backs.map(x => x.c.base || x.c).concat(p.rev.filter(c=>!backs.some(x=>x.c.id===c.id))) : p.rev;
-  for (const c of order) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c)) continue; got[g]++; put(c, typeFor(c), 'rev'); }
-  for (const any of ease ? [false, true] : [true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !hard(c))) put(c, typeFor(c), 'rev'); }
+    // most of a dose is things you can get right: at most four in ten reviews are ones never right yet or missed twice (the queue asks lowest level first,
+  // so without this a backlog makes every review of every dose a hard one)
+  const uphill = c => neverRight(c.id) || tough(c.id), maxUp = Math.max(1, Math.round(R * 0.4)); let up = 0;
+  for (const c of order) { if (first.length >= size) break; const g = grp(c); if (got[g] >= cap[g] || hard(c) || (!ease && uphill(c) && up >= maxUp)) continue; if (uphill(c)) up++; got[g]++; put(c, typeFor(c), 'rev'); }
+  for (const any of [false, true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !uphill(c))) put(c, typeFor(c), 'rev'); }
   // still short: two of your shakiest items from the kinds of mistake you are working on, even before they are due; then other tiles not yet due
   // (never one answered today: a second dose would serve again what you just did)
   const fc = focusCats(), t = dayNum(), todayDone = c => !!S.srs[c.id].l && dayNum(S.srs[c.id].l) === t;
@@ -1850,8 +1909,13 @@ function buildSession(kind) {
     const i = ord.findIndex(it=>it.kind === 'rev' && it.c.id === x.c.id);
     if (i >= 0) ord[i] = x;
   }
+  // a dose opens with something you know: a miss on the very first tile is when a round gets left
+  const calm = it => (it.kind !== 'rev' && it.kind !== 'early') || it.back ? -99 : boxOf(it.c.id) * 2 - ((S.srs[it.c.id] || {}).w || 0) * 3 + (['genero', 'elegir', 'vchoose', 'ordenar', 'vbuild'].indexOf(it.type) >= 0 ? 3 : 0);
+  let best = 0; ord.forEach((it, i) => { if (calm(it) > calm(ord[best])) best = i; });
+  if (best > 0) ord.unshift(ord.splice(best, 1)[0]);
   if (!ease) listenIn(ord);
-  const two = new Set(ord.filter(it => it.kind === 'new' && newClass(it.c) === 'c' && typeFor(vary(it.c, 'new2'), 1) !== it.type).sort((a, b) => p.tier(a.c) - p.tier(b.c)).slice(0, Math.max(0, 12 - ord.length)).map(it => it.c.id));
+  vida.forEach((x, i) => ord.splice(Math.min(i ? 6 : 1, ord.length), 0, x)); // the first one early, so even a round left halfway had it
+  const two = new Set(ord.filter(it => it.kind === 'new' && newClass(it.c) === 'c' && (isVida(it.c) || typeFor(vary(it.c, 'new2'), 1) !== it.type)).sort((a, b) => p.tier(a.c) - p.tier(b.c)).slice(0, Math.max(0, 12 - ord.length)).map(it => it.c.id));
   const q = [], wait = [];
   ord.forEach(it => {
     while (wait.length && wait[0].at <= q.length) q.push(wait.shift().it);
@@ -1859,7 +1923,7 @@ function buildSession(kind) {
     if (it.kind === 'new' && two.has(it.c.id)) { const c2 = vary(it.c, 'new2'); wait.push({ at: q.length + 4, it: { c: c2, type: typeFor(c2, 1), kind: 'new2' } }); }
   });
   wait.forEach(w => q.push(w.it));
-  const own = ease ? null : ownPick(ord, p.tier); if (own) q.push({ c: own, type: 'libre', kind: 'libre' });
+  const own = ease || short ? null : ownPick(ord.filter(x => !isVida(x.c)), p.tier); if (own) q.push({ c: own, type: 'libre', kind: 'libre' });
   return q;
 }
 /* one item of the dose is for the ear: a sentence not met before, of a rule you already have at level 2 or more. Off for the rest of the day
@@ -1920,7 +1984,8 @@ function resolve(res, info) {
     const assisted = !!(it.aid || r.ui.hint);
     const wasTough = tough(c.id), g = grade(c.id, res, {
       jump:jumpOf(c), early:it.kind === 'early' || (assisted && !!S.srs[c.id]),
-      one:!!it.back || !!r.quick || it.type === 'decir' || it.type === 'vflip'
+      one:!!it.back || !!r.quick || it.type === 'decir' || it.type === 'vflip',
+      prod:!assisted && ['escribir', 'vtype', 'traducir', 'dictado', 'ordenar', 'vbuild'].indexOf(it.type) >= 0
     });
     if (it.back) logReturn(it,res);
     else if (r.quick) it.out = res !== 'ok' ? 'miss' : assisted ? 'help' : 'solo';
@@ -1988,7 +2053,7 @@ function leave() {
 /* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
    Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
    graded and saved when given, so continuing only rebuilds the run: nothing is graded or rewarded twice */
-const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '3';
+const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '4';
 let newsOff = false; // "Vale" tapped while storage refused to keep it
 const known = id => { if (id.indexOf('v:') !== 0) return !!item(id); const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); return !!m && vOk(m[1], m[2]); }; // as item(), without building a verb sentence
 const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype', 'vchoose', 'vflip', 'vbuild'].indexOf(t) >= 0 ? c.t === 'flash' : c.t === 'gap');
@@ -2032,7 +2097,7 @@ function resumeRun() {
 function newsCard() {
   let seen = newsOff; try { seen = seen || localStorage.getItem(NEWS_LS) === NEWS_V; } catch (e) { seen = true; }
   if (seen) return '';
-  const L = ['Cada regla vuelve con otra frase, en otra situación. Aprenderse la de clase ya no basta.', 'La voz se carga antes de empezar y, si una frase no suena, te dice por qué. Pruébala en Ajustes.', 'En cada dosis, una frase para escuchar. Y una vez al día, una tuya, que te llega corregida.'];
+  const L = ['Vida real: en cada dosis dices en voz alta frases para fiestas, viajes y restaurantes. Cuando uses una con alguien, toca «La usé».', 'Las dosis empiezan con algo que ya sabes y son más cortas si últimamente no las terminas.', 'Si recuerdas algo semanas después, tarda más en volver. Los repasos atrasados bajan antes.'];
   return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>Tres cosas nuevas</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
 }
 
@@ -2257,7 +2322,7 @@ function heroText(d) {
   // after a class: said only when the dose really starts something of that lesson
   if (kind === 'post' && q.some(x => x.kind === 'new' && cardDate(x.c) === cx.les)) return { h1: 'Tu clase del ' + dLabel(cx.les) + ' ya está aquí', sub: tiles + ', unos ' + eta(n) + ' minutos. Estrenas lo de esa clase.' + soon, btn: 'Empezar' };
   const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2);
-  return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (mine ? ' Primero, tus frases de clase.' : '') + soon, btn: 'Empezar' };
+  return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (shortDose() ? ' Corta, para terminarla.' : mine ? ' Primero, tus frases de clase.' : '') + soon, btn: 'Empezar' };
 }
 function vHoy() {
   const d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
@@ -2278,6 +2343,7 @@ ${newsCard()}
 ${tripTicket(false)}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
 ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · clase del ${esc(dLabel(hw.date))}</p><h2 lang="en">${esc(hw.homework)}</h2><p class="hint">${hwN ? plural(hwN, 'palabra escrita', 'palabras escritas') + '. El borrador se guarda solo.' : 'Escríbelos aquí: el borrador se guarda solo.'}</p><div class="row"><button class="btn sm" data-act="mode" data-b="deberes">${IC.pen}${hwN ? 'Seguir escribiendo' : 'Escribir'}</button></div></section>` : ''}
+${vidaCard()}
 ${fraseCard()}
 ${planCard()}
 ${dueTell ? `<section class="card promo"><p class="eyebrow">Cuéntala · repaso oral</p><h2>${esc(dueTell.title)}</h2><p class="hint">¿Puedes contarla sin mirar el texto?</p>${tellButton(dueTell.id, "Contar de memoria")}</section>` : stN ? `<section class="card promo"><p class="eyebrow">Historia nueva · clase del ${esc(dLabel(stN.lesson || stN.id))}</p><h2 lang="es">${esc(stN.title)}</h2><p class="hint">Tus palabras y tus correcciones en una historia corta. Escúchala, léela y responde tres preguntas.</p><div class="row"><button class="btn sm" data-act="stopen" data-id="${esc(stN.id)}">${IC.ear}Escuchar</button></div></section>` : ''}
@@ -2397,7 +2463,7 @@ function vSesion() {
   const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, fb = r.fb, done = r.st === 'fb', parts = c.t === 'gap' ? c.s.split('___') : ['', ''];
   const head = r.quick ? quickHead(r) : `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}${r.combo >= 5 ? ' hot' : ''}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
   const hard = ((S.srs[c.id] || {}).w || 0) >= 3;
-  const tag = it.back ? 'Revancha' : it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
+  const tag = isVida(c) && it.kind !== 'retry' ? 'Vida real' : it.back ? 'Revancha' : it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
   const qh = `<div class="q-h"><h2>${esc(t === 'genero' && c.base ? '¿Masculino o femenino?' : ASK[t])}</h2><span class="chip cat-${c.cat}">${esc(tag)}</span></div>`;
   if (it.back) return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${returnQuestion(it,done,ui,fb)}</section>` + (done ? fbPanel(it,fb) : '');
   // items you keep missing offer the rule before you answer
@@ -2430,7 +2496,7 @@ function vSesion() {
   } else if (t === 'decir') {
     // say the whole sentence from its meaning, then see it, hear it and rate yourself
     // once rated, the feedback panel carries the sentence, so it is not shown twice
-    body = enCue(c.en) + (done ? '' : ui.shown ? `<div class="flip dilo"><p class="back" lang="es">${markedFull(c)}</p>${canSpeak() ? `<button class="btn ghost" data-act="dsay" aria-label="Escuchar otra vez">${IC.ear}</button>` : ''}</div>` : '<p class="hint">En voz alta, la frase entera. Luego compara.</p>')
+    body = (isVida(c) && c.sit ? `<p class="sit" lang="en">${esc(c.sit)}</p>` : '') + enCue(c.en) + (done ? '' : ui.shown ? `<div class="flip dilo"><p class="back" lang="es">${markedFull(c)}</p>${canSpeak() ? `<button class="btn ghost" data-act="dsay" aria-label="Escuchar otra vez">${IC.ear}</button>` : ''}</div>` : '<p class="hint">En voz alta, la frase entera. Luego compara.</p>')
       + (done ? '' : ui.shown ? '<div class="row rate" role="group" aria-label="¿Cómo te salió?"><button class="btn no" data-act="self" data-v="0">No me salió</button><button class="btn nr" data-act="self" data-v="2">Casi</button><button class="btn ok" data-act="self" data-v="1">Lo dije bien</button></div>' : `<button class="btn" data-act="show" id="go">${canSpeak() ? 'Ver y escuchar' : 'Ver la frase'}</button>`);
   }
   return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${pista}${body}</section>` + (done ? fbPanel(it, fb) : '');
@@ -2485,7 +2551,7 @@ function countUp() {
 /* ---------- mosaic and progress ---------- */
 function groupCards() {
   const groups = new Map(), put = (k, label, date, c) => { if (!groups.has(k)) groups.set(k, { k, label, date, cards: [] }); const g = groups.get(k); if (date > g.date) g.date = date; g.cards.push(c); };
-  CARDS.forEach(c => { const dt = cardDate(c); if (c.x) put('x', 'Colección', '', c); else if (/^c\d/.test(c.id)) put('voz', 'De tu voz', '', c); else if (c.k === 'refuerzo') put('ref', 'Para tus fallos', /^\d{4}-\d{2}-\d{2}$/.test(c.added || '') ? c.added : '', c); else if (dt) put('d' + dt, 'Clase del ' + dLabel(dt), dt, c); else put('mias', 'Añadidas por ti', '', c); });
+  CARDS.forEach(c => { const dt = cardDate(c); if (c.x) put('x', 'Colección', '', c); else if (/^c\d/.test(c.id)) put('voz', 'De tu voz', '', c); else if (isVida(c)) put('vida', 'Vida real', '9999', c); else if (c.k === 'refuerzo') put('ref', 'Para tus fallos', /^\d{4}-\d{2}-\d{2}$/.test(c.added || '') ? c.added : '', c); else if (dt) put('d' + dt, 'Clase del ' + dLabel(dt), dt, c); else put('mias', 'Añadidas por ti', '', c); });
   Object.keys(S.srs).forEach(id => { if (CARDSET.has(id)) return; const it = item(id), k = id.slice(0, 2); if (it) put(k === 'g:' ? 'gen' : k === 'v:' ? 'verb' : 'bank', k === 'g:' ? 'Género: el o la' : k === 'v:' ? 'Verbos' : 'Práctica', '', it); });
   return Array.from(groups.values()).sort((a, b) => (b.date || '').localeCompare(a.date || '') || a.label.localeCompare(b.label));
 }
@@ -3703,6 +3769,7 @@ function mergeGame(r) {
   const un = new Set(g.un); (Array.isArray(r.un) ? r.un : []).forEach(x => { if (typeof x === 'string') un.add(x); }); g.un = EXPR.map(x => x.id).filter(id => un.has(id));
   if (r.fzd && typeof r.fzd === 'object') for (const k in r.fzd) { if (/^\d{4}-\d{2}-\d{2}$/.test(k)) g.fzd[k] = 1; }
   g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0); g.ch = Math.max(g.ch || 0, Number(r.ch) || 0);
+  if (r.us && typeof r.us === 'object') { if (!g.us || typeof g.us !== 'object') g.us = {}; for (const k in r.us) { if (/^\d{4}-\d{2}-\d{2}$/.test(r.us[k]) && r.us[k] > (g.us[k] || '')) g.us[k] = r.us[k]; } }
   if (typeof r.boostDay === 'string' && r.boostDay > (g.boostDay || '')) g.boostDay = r.boostDay;
   ['hs', 'hw', 'hwd'].forEach(k => { if (!g[k] || typeof g[k] !== 'object') g[k] = {}; });
   if (r.hs && typeof r.hs === 'object') for (const k in r.hs) { const a = r.hs[k], b = g.hs[k]; if (a && typeof a === 'object' && (!b || (a.sc || 0) > (b.sc || 0))) g.hs[k] = a; }
@@ -3891,6 +3958,11 @@ const act = {
   hint() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const el = $('#ans'), v = el ? el.value : ''; r.ui.hint = true; render(); const e2 = $('#ans'); if (e2 && v) e2.value = v; },
   focus(b) { const v = b.dataset.v; if (v !== 'fallos' && !CAT[v]) return; S.sheet = null; startSession(v); },
   cofre() { openChest(); },
+  lause(b) {
+    const c = IDX[b.dataset.id]; if (!isVida(c)) return; const us = S.g.us && typeof S.g.us === 'object' ? S.g.us : (S.g.us = {});
+    us[c.id] = dayKey(); S.g.t = Date.now(); addXP(25); persist(); sfx('reto'); buzz([14, 40, 22]); celebrate(false, 45);
+    toast('Ya es tuya: la has usado de verdad. +25 XP'); const y = window.scrollY; render(); window.scrollTo(0, y);
+  },
   voz(b) { const v = b.dataset.v; if (!VOCES[v]) return; S.g.voz = v; S.g.t = Date.now(); persist(); speak(v === 'tel' ? 'Hola. Esta es la voz de tu teléfono.' : 'Hola. Soy tu voz para practicar español.'); renderSheet(); },
   pace(b) { const v = Number(b.dataset.v); if (!(v >= -1 && v < PACE.length)) return; S.g.ritmo = v; S.g.t = Date.now(); persist(); renderSheet(); if (!S.run) { const y = window.scrollY; render(); window.scrollTo(0, y); } },
   vbf(b) { const vb = S.vb; if (!vb || vb.st !== 'ready' || !VFOCUS[b.dataset.v]) return; vb.focus = b.dataset.v; render(); },
@@ -4024,7 +4096,7 @@ function boot() {
   window.addEventListener('pagehide', pushNow);
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip;
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
+  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
