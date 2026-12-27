@@ -1,3 +1,4 @@
+/* version v18.1 */
 /* Platform layer for the standalone app.
    Inside Claude the trainer got its database, dictation, voice and Claude calls from the artifact
    runtime through window.claude.use(name). This file provides the same capabilities for a phone
@@ -383,15 +384,25 @@
 
   /* ---------- installable, and usable with no signal ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    // a new version takes over: reload into it, but never in the middle of an exercise
-    const hadOne = !!navigator.serviceWorker.controller; let reloading = false;
-    const reload = () => { if (!reloading) { reloading = true; location.reload(); } };
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadOne) return;
-      if (!window.mkIdle || window.mkIdle()) reload();
-      else document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') reload(); }, { once: true });
+    // A new version takes over: load the page again, but only on the home page with nothing open (mkHome), where there is nothing to lose. Anywhere else it waits until you are back there.
+    const PART = 'v18.1', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
+    let had = !!navigator.serviceWorker.controller, waiting = 0, gone = false;
+    const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
+    const renew = () => { if (!gone && !typing() && (!window.mkHome || window.mkHome())) { gone = true; clearInterval(waiting); location.reload(); } };
+    const pending = () => { if (!waiting) { waiting = setInterval(renew, 1500); renew(); } };
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) pending(); had = true; }); // the very first one is no news: the page came from the server
+    // the page of one version with this file of another, when the change fell between the two: load both again, once
+    if (PAGE !== PART) { let k = ''; try { k = sessionStorage.getItem(ONCE); sessionStorage.setItem(ONCE, PAGE + PART); } catch (e) { k = PAGE + PART; } if (k !== PAGE + PART) pending(); }
+    // An app on the home screen stays open for days, and the browser itself only looks for a new version when a page is loaded: so look each time you come back to it
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').then(reg => {
+        let last = Date.now();
+        const look = n => { last = Date.now(); reg.update().catch(() => { last = 0; if (n < 3) setTimeout(() => look(n + 1), 3000); }); }; // no signal yet, as right after waking the phone
+        // a version that could not be taken because its files were not all there yet: again in a minute, for as long as GitHub may need
+        let tries = 0; reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'redundant' && !waiting && tries++ < 12) setTimeout(() => look(3), 6e4); }); });
+        document.addEventListener('visibilitychange', () => { if (!waiting && document.visibilityState === 'visible' && Date.now() - last > 6e4) look(1); });
+      }).catch(() => { /* the app still works online */ });
     });
-    addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* the app still works online */ }); });
   }
   // ask the browser not to evict saved progress when the phone runs low on space
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});

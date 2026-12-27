@@ -1,5 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
+<meta name="version" content="v18.1">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2005,6 +2006,7 @@ function probe(r, k) {
 /* a check has no options, so for a word he could not guess it shows something about it, never what the question is. Where the choice is between an infinitive and something longer (que nos
    acostumbremos, de beber): the verb. Else how the word begins: what it shares with every wrong form; nothing when the wrong ones are other words, because then the word itself is the
    question. Little words (el, por, que, está...) need no help: the sentence and its English say enough */
+const VERSION = ((document.querySelector('meta[name=version]') || {}).content || '').replace(/^v/, ''); // shown in Ajustes; the same as in sw.js
 const LITTLE = new Set('el la los las un una unos unas a de en con por para sin sobre al del que quien cual donde se me te le les nos os lo no ya más muy tan y e o ni si es son está están era eran fue soy estoy estás somos estamos hay haya he has ha hemos han mucho mucha muchos muchas poco poca pocos pocas tanto tanta este esta ese esa estos estas esos esas buen buena bueno yo cuando como hasta desde hacia entre'.split(' '));
 function verbOf(c) { const m = c.vb || c.t !== 'gap' ? null : /^(\p{L}*[aeií]r)(me|te|se|nos|os|lo|la|los|las|le|les)?$/u.exec(exact(c.a)); return m && c.o.some(o => o !== c.a && words(o).length > 1) ? m[1] + (/^(me|te|se|nos|os)$/.test(m[2] || '') ? 'se' : '') : ''; }
 function startOf(c) {
@@ -3203,7 +3205,7 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
     return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + (S.caps.ear || S.caps.mind ? sw('gem', 'Escucharme y revisar mis respuestas con Google', S.g.gem === 1) + (S.g.gem === 1 && S.mudo ? '<p class="hint">El micrófono no responde ahora. Apaga este ajuste y enciéndelo para probar otra vez.</p>' : '') + '<button class="link" data-act="sheet" data-k="permiso">Qué se envía y qué hace Google con ello</button>' : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Para la racha bastan cinco respuestas al día.</p>`
-      + '<p class="hint">Azulejos nuevos: hasta seis al día. Los de tus últimas clases tienen sitio en cada ronda; en Clases puedes practicar una clase entera.</p>';
+      + '<p class="hint">Azulejos nuevos: hasta seis al día. Los de tus últimas clases tienen sitio en cada ronda; en Clases puedes practicar una clase entera.</p>' + (VERSION ? `<p class="hint">Versión ${esc(VERSION)}</p>` : '');
   }
   return '';
 }
@@ -4991,10 +4993,11 @@ function boot() {
   window.addEventListener('mk-pulled', () => { if (db && !syncing) syncDown(); }); // a download that came late
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && db && Date.now() - lastSync > 3e5 && !S.run) syncDown(); });
   // hidden or closing: send what is waiting for the upload timer. Captured on window, so it is queued before platform.js flushes on the same event
-  window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') pushNow(); }, true);
+  window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (S.h && S.h.write) hwSave(S.h); pushNow(); } }, true); // the last words of a homework text too, which are otherwise saved a second after the last key
   window.addEventListener('pagehide', pushNow);
-  // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
+  // platform.js asks this before it loads a new version: on the home page with nothing open, nothing chosen for a class being added, and nobody speaking, nothing is lost
+  window.mkHome = () => window.mkIdle() && S.view === 'hoy' && !S.sheet && !sounding && S.imp.st === 'idle' && !S.imp.text && !S.imp.files.length;
   if (window.__MKTEST) window.__mk = { S, setRules, know, knowAll, toCheck, probe, onPoint, tells, startOf, verbOf, noDuda, otherEnd, lastH, otraPersona, joinH, pickChecks, buildChequeo, reglasNow, reglasSheet, reglasCard, chequeoFin, pastOf, ansAt, rules: () => RULES, ruleOf: id => RULEOF.get(id), plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
