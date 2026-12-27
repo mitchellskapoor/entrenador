@@ -595,6 +595,16 @@ button.chip { border: 0; cursor: pointer; }
 .esc span:first-child i { border-radius:5px 0 0 5px; } .esc span:last-child i { border-radius:0 5px 5px 0; }
 .esc u { display:block; height:100%; background:var(--gold); }
 .sh .meter { --cat:var(--blue); }
+.fb-regla { display:flex; gap:8px; align-items:flex-start; padding:9px 11px; border-radius:12px; background:var(--gold-l); font-size:15px; line-height:1.35; }
+.fb-regla svg { flex:none; width:18px; height:18px; margin-top:1px; }
+.fb-regla.si { background:var(--ok-l); color:var(--ok-t); } .fb-regla.no { background:var(--no-l); color:var(--no-t); }
+.card.reglas { display:grid; grid-template-columns:1fr auto; gap:7px 12px; align-items:center; text-align:left; width:100%; border:none; color:inherit; }
+.card.reglas > * { grid-column:1; } .card.reglas > b { font:750 18px/1.15 var(--f-d); } .card.reglas .arrow { grid-column:2; grid-row:1 / span 4; font:700 27px/1 var(--f-d); color:var(--ink2); }
+.trio { display:flex; gap:3px; height:12px; width:100%; } .trio i { display:block; min-width:8px; border-radius:3px; } .trio i:first-child { border-radius:6px 3px 3px 6px; } .trio i:last-child { border-radius:3px 6px 6px 3px; }
+i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { background:var(--no); } i.tema { background:var(--line, rgba(120,130,150,.35)); }
+.regs { display:grid; gap:10px; } .regs + .regs { margin-top:4px; } .regs summary, .regs .lab { display:flex; gap:9px; align-items:center; } .regs summary { min-height:44px; font:700 17px/1.2 var(--f-d); cursor:pointer; } .regs summary b { margin-left:auto; font-variant-numeric:tabular-nums; }
+.regs summary i, .regs .lab i { flex:none; width:12px; height:12px; border-radius:4px; }
+.regs ul { display:grid; gap:13px; margin:0; padding:0; list-style:none; } .regs li { display:grid; gap:3px; } .regs li > div { display:flex; gap:12px; align-items:baseline; justify-content:space-between; } .regs li span { font-size:14px; line-height:1.4; color:var(--ink2); overflow-wrap:anywhere; }
 .pasos { display:grid; gap:12px; margin:0; padding:0; list-style:none; }
 .pasos li { display:grid; gap:3px; justify-items:start; }
 .lvc { font-weight:700; color:var(--ink); }
@@ -1296,6 +1306,7 @@ function loadLocal() {
   // the class cards of the last sync, so the first session of the day has them even before the backend answers (deleted-card markers kept)
   try { const rc = JSON.parse(localStorage.getItem(CARDS_LS) || '[]'); if (Array.isArray(rc)) S.remote = rc.filter(c => c && (c.off || validCard(c))); } catch (e) { /* no cached cards */ }
   try { const L = JSON.parse(localStorage.getItem(VARS_LS) || '[]'); if (Array.isArray(L)) setVars(L); } catch (e) { /* no copy yet */ }
+  try { setRules(JSON.parse(localStorage.getItem(RULES_LS) || 'null')); } catch (e) { /* no copy yet */ }
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
@@ -1439,14 +1450,14 @@ const classAt = ms => { const n = dayNum(ms) - dayNum(); return 'Clase ' + (n ==
    newest lesson in a focus category. A tile not started yet comes in new (two at most, within the day's limit); a seen sentence is said aloud.
    Gender nouns stay out: an el/la tap is not a sentence to say, and the dose and the sprint review them */
 function buildWarm() {
-  const fc = focusCats(), bs = new Set(boostIds()), t = dayNum(), out = [], have = new Set(); let nw = Math.min(2, newLeft());
+  const fc = focusCats(), bs = new Set(boostIds()), t = dayNum(), out = [], have = new Set(), rests = restsOf(knowAll()); let nw = Math.min(2, newLeft()), all = false;
   const add = c => {
-    if (out.length >= 6 || !c || have.has(c.id) || c.id.indexOf('g:') === 0 || (c.vb && out.filter(x => x.c.vb).length >= (again.length ? 1 : 2))) return; const e = S.srs[c.id];
+    if (out.length >= 6 || (c && rests(c.id) && !all) || !c || have.has(c.id) || c.id.indexOf('g:') === 0 || (c.vb && out.filter(x => x.c.vb).length >= (again.length ? 1 : 2))) return; const e = S.srs[c.id];
     if (!e) { if (nw <= 0 || !CARDSET.has(c.id)) return; nw--; have.add(c.id); out.push({ c, type: typeFor(c, 0), kind: 'new' }); return; }
     have.add(c.id); out.push({ c, type: c.t === 'gap' && canDecir(c) ? 'decir' : c.t === 'flash' && !c.q ? 'vflip' : typeFor(c), kind: e.d <= t ? 'rev' : 'early' });
   };
   const say = vidaNow().slice(0, 2), aloud = c => { const x = vary(c, S.srs[c.id] ? 'rev' : 'new'); return canDecir(x) || canDecir(c); };
-  const again = planList('say').map(id => IDX[id]).filter(Boolean).sort((a, b) => ((S.srs[a.id] || {}).l || 0) - ((S.srs[b.id] || {}).l || 0)); // the one not said for longest first
+  const again = planList('say').map(id => IDX[id]).filter(c => c && !rests(c.id)).sort((a, b) => ((S.srs[a.id] || {}).l || 0) - ((S.srs[b.id] || {}).l || 0)); // the one not said for longest first
   again.filter(canDecir).forEach(c => { if (out.length >= 3 || have.has(c.id)) return; const e = S.srs[c.id]; if (e && e.d > t && boxOf(c.id) >= 4) return; if (!e && nw-- <= 0) return; /* known and not due: no need */ have.add(c.id); out.push({ c, type: 'decir', kind: !e ? 'new' : e.d <= t ? 'rev' : 'early' }); });
   nw = Math.max(nw, out.length ? 1 : 0); say.concat(vidaPick(2, true).map(x => x.c)).slice(0, out.length ? 1 : 2).forEach(add);
   metOnce(CARDS).filter(aloud).slice(0, 2).forEach(add);
@@ -1457,6 +1468,7 @@ function buildWarm() {
   B.forEach(add);
   CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean)).filter(c => !isVida(c) && fc.indexOf(c.cat) >= 0 && tough(c.id)).sort((a, b) => (S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)).forEach(add);
   const L = allLessons()[0]; if (L) CARDS.filter(c => c.k === 'tema' && cardDate(c) === L.date && fc.indexOf(c.cat) >= 0).forEach(add);
+  if (out.length < 6) { all = true; CARDS.filter(c => S.srs[c.id] && rests(c.id) && canDecir(c)).sort((a, b) => (cardDate(b) || '').localeCompare(cardDate(a) || '')).forEach(add); }
   return out.map(x => { const c = again.indexOf(x.c) >= 0 ? x.c : vary(x.c, x.kind); return c === x.c ? x : { c, type: canDecir(c) ? 'decir' : typeFor(c), kind: x.kind }; });
 }
 function lastWpm() { const t = dayNum(); for (let i = 0; i < 150; i++) { const d = S.days[dayKey(t - i)]; if (d && d.wpm) return { wpm: d.wpm, key: dayKey(t - i) }; } return null; }
@@ -1466,7 +1478,7 @@ function putLocal(list, x) { const i = list.findIndex(y => y && y.id === x.id); 
 
 /* ---------- memory ---------- */
 function grade(id, res, o) {
-  const t = dayNum(), had = S.srs[id], e = had || { b: 0, s: 0, w: 0 }, first = !had, b0 = e.b || 0; o = o || {}; e.s = (e.s || 0) + 1;
+  const t = dayNum(), had = S.srs[id], h0 = !had ? [] : pastH(id, had), e = had || { b: 0, s: 0, w: 0 }, first = !had, b0 = e.b || 0; o = o || {}; e.s = (e.s || 0) + 1;
   if (had && e.d > t && res === 'ok') o = Object.assign({}, o, { early: true }); // right before it is due: no promotion
   if (res === 'ok') {
     if (!o.early) e.b = first ? o.jump || 1 : Math.min(b0 + (e.w || o.one ? 1 : 2), 6);
@@ -1475,14 +1487,15 @@ function grade(id, res, o) {
     e.d = o.early ? Math.max(e.d || 0, t + 1) : t + IV[e.b];
   }
   else { if (res === 'near') e.b = Math.max(b0, 1); else { if (!(first && o.fresh)) e.w = (e.w || 0) + 1; e.b = Math.max(1, b0 - 2); } e.d = t + 1; }
-  e.l = Date.now(); S.srs[id] = e; return { b0, b1: e.b };
+  e.l = Date.now(); e.h = res === 'near' || o.off || (res === 'no' && o.half) ? h0 : lastH(h0.concat(ansAt(e.l, res !== 'ok' ? 0 : o.prod || o.two ? 2 : 1))); // a new list each time: the copy for "mark it again" keeps the old one
+  S.srs[id] = e; return { b0, b1: e.b };
 }
 const boxOf = id => (S.srs[id] ? S.srs[id].b || 1 : 0);
 const strong = id => { const b = boxOf(id); return b >= 5 ? 3 : b >= 3 ? 2 : b >= 1 ? 1 : 0; };
 const isDue = id => !!S.srs[id] && S.srs[id].d <= dayNum();
 const STR = ['Nueva', 'Aprendiendo', 'Fuerte', 'Dominada'];
 function tally() { const n = [0, 0, 0, 0]; CARDS.forEach(c => { n[strong(c.id)]++; }); return n; }
-function dueOn(n) { let k = 0; CARDS.forEach(c => { const e = S.srs[c.id]; if (e && e.d <= n) k++; }); for (const id in S.srs) { if (!CARDSET.has(id) && S.srs[id].d <= n && item(id)) k++; } return k; }
+function dueOn(n) { let k = 0; const rests = restsOf(knowAll()); CARDS.forEach(c => { const e = S.srs[c.id]; if (e && e.d <= n && !rests(c.id)) k++; }); for (const id in S.srs) { if (!CARDSET.has(id) && S.srs[id].d <= n && !rests(id) && item(id)) k++; } return k; }
 
 /* ---------- cards as exercises ---------- */
 const alts = a => String(a).split(/[;,]/).map(x => x.trim()).filter(Boolean);
@@ -1698,10 +1711,10 @@ function returnPicks(plan, limit) {
 }
 function quickReady() {
   if (runSaved(true)) return false;
-  const t = dayNum(); let n = 0;
+  const t = dayNum(), rests = restsOf(knowAll()); let n = 0;
   for (const id in S.srs) {
     const e = S.srs[id];
-    if (e && e.d <= t && (!e.l || dayNum(e.l) < t) && known(id) && !isVida(IDX[id]) && ++n === QUICK) return true;
+    if (e && e.d <= t && !rests(id) && (!e.l || dayNum(e.l) < t) && known(id) && !isVida(IDX[id]) && ++n === QUICK) return true;
   }
   return false;
 }
@@ -1896,6 +1909,162 @@ function shortDose() {
   for (let i = 1; i <= 21 && seen < 5; i++) { const d = S.days[dayKey(t - i)]; if (!d || !(d.st > 0)) continue; seen++; if (!(d.bl && d.bl.dosis) && d.st > (d.ses || 0)) open++; }
   return seen >= 4 && open >= 3;
 }
+/* ---------- rules: what you really have ----------
+   An old mistake is neither learned nor still there just because it is old: people get better between classes, and they slip back too. So nothing is assumed.
+   coach/rules, kept by the lesson sync, puts every grammar tile under a rule: {day, list: [{id, n: its name, en, cat, need: 1 to 3, ids: its tiles, nouns (g:) and
+   verb forms (v:), ev: [[date, right, wrong], ...], what you said in each class, ok and no: [date, quote]}]}. Not every sentence of a tile tests its rule, so there may
+   also be w: the words the rule is about (radio), p: the persons in which it shows (0 yo to 5 ellos), x: answers of its tiles that test something else (onPoint),
+   y: answers that are right too, so never a mistake (de for como in trabajo como).
+   know() adds up what has happened to a rule since it last went wrong, here or in class, and says
+     'si'   you have it: right without help on enough different days since the last mistake (need: two, three where there are only two ways to say it; right with the answer in sight
+            counts half, a class where you said it well counts one, or two for three times). Its tiles rest, two weeks to four months, the surer the longer; then it is
+            asked about once more
+     'no'   it still slips: the last thing that happened is a mistake, two weeks ago at most. Its tiles are practised
+     'ver'  nobody knows: it is asked about ('check': one question without help, in a new sentence), one or two in a round, twelve in a "Chequeo". Once right, it waits a few
+            days (HALF) for the next question: a second right answer on another day is worth more than ten in a row. A miss counts only when the app is sure of it (noDuda)
+   (test-env/mide-reglas.mjs measures how often these verdicts are true) */
+const RULES_LS = 'mk-es-rules-v1', REST = [14, 30, 60, 120], RECENT_MISS = 14, HALF = 7;
+let RULES = [], RULEOF = new Map();
+const cita = q => (Array.isArray(q) && /^\d{4}-\d{2}-\d{2}$/.test(q[0] || '') && typeof q[1] === 'string' && q[1].trim() ? { d: q[0], x: q[1].trim().slice(0, 90) } : null);
+function setRules(P) {
+  const seen = new Set(); RULES = []; RULEOF = new Map();
+  (P && Array.isArray(P.list) ? P.list : []).forEach(r => {
+    if (!r || typeof r.id !== 'string' || !r.id || seen.has(r.id) || typeof r.n !== 'string' || !r.n.trim() || !Array.isArray(r.ids)) return; seen.add(r.id);
+    const x = { id: r.id, n: r.n.trim().slice(0, 44), en: typeof r.en === 'string' ? r.en.trim().slice(0, 220) : '', cat: Object.prototype.hasOwnProperty.call(CAT, r.cat) && r.cat !== 'vocab' ? r.cat : 'other', need: clamp(Math.round(Number(r.need)) || 2, 1, 3), ok: cita(r.ok), no: cita(r.no),
+      ids: r.ids.filter(i => typeof i === 'string' && i && !RULEOF.has(i)).slice(0, 90), ev: (Array.isArray(r.ev) ? r.ev : []).filter(e => Array.isArray(e) && /^\d{4}-\d{2}-\d{2}$/.test(e[0] || '') && [e[1], e[2]].every(n => typeof n === 'number' && n >= 0)).slice(-60) };
+    const L = f => (Array.isArray(r[f]) ? r[f].filter(v => typeof v === 'string' && v.trim()) : []); if (L('w').length) x.w = new Set(L('w').map(norm)); ['x', 'y'].forEach(f => { if (L(f).length) x[f] = new Set(L(f).map(exact)); }); const P = (Array.isArray(r.p) ? r.p : []).filter(v => Number.isInteger(v) && v >= 0 && v < 6); if (P.length) x.p = P;
+    x.ids.forEach(i => RULEOF.set(i, x)); RULES.push(x);
+  });
+}
+/* does this sentence test the rule? "una moto nueva" says nothing about la radio, nor "llegaste" about the spelling of llegué */
+function onPoint(r, c) {
+  if (!r || !c || c.t !== 'gap') return true; if (c.vb) return !r.p || r.p.indexOf(c.pi) >= 0;
+  if (r.x && r.x.has(exact(c.a))) return false; return !r.w || norm(full(c)).split(' ').some(w => r.w.has(w));
+}
+/* an answer as one number: its minute, then 0 wrong, 1 right with the answer in sight or with help, 2 right without. Taps against the clock are not kept */
+const ansAt = (ms, how) => Math.floor(ms / 6e4) * 10 + how, lastErr = (id, near) => S.errs.reduce((m, x) => (x && x.k === id && (x.r === 'near') === near && x.t > m ? x.t : m), 0);
+/* the last answers of a tile: three right ones of a day at most (more say nothing new), eight in all, so that a day of much practice does not push out the days before it */
+const lastH = h => { const n = new Map(); return h.slice().sort((a, b) => a - b).reverse().filter(x => { const d = dayNum(Math.floor(x / 10) * 6e4), k = n.get(d) || 0; if (x % 10) n.set(d, k + 1); return !(x % 10) || k < 3; }).reverse().slice(-8); };
+/* answers from before the app kept them one by one (srs h): the last mistake from the list of mistakes, what came after it from the level. Almost right (near) is neither */
+function pastOf(e, miss, near) {
+  const l = e.l || 0, out = []; if (!l) return out; if (!(e.s > 0)) return (e.w || 0) > 0 ? [ansAt(l, 0)] : out;
+  const m = (e.w || 0) > 0 ? miss || l - 864e5 : 0; if (m) out.push(ansAt(m, 0));
+  if (e.s > (e.w || 0) && l > m + 6e4 && Math.abs(l - (near || 0)) > 9e4) { if (!m && e.s > 1 && (e.b || 1) >= 3) out.push(ansAt(l - 2 * 864e5, 1)); out.push(ansAt(l, (e.b || 1) >= 3 ? 2 : 1)); }
+  return out;
+}
+const pastH = (id, e, M) => (Array.isArray(e.h) ? e.h : pastOf(e, M ? M.miss.get(id) || 0 : lastErr(id, false), M ? M.near.get(id) || 0 : lastErr(id, true)));
+/* M: the last mistakes and near misses by tile, to save time; on: the verdict as it was at the end of that day */
+function know(r, M, on) {
+  const t = on || dayNum(), by = new Map(), at = d => by.get(d) || by.set(d, { no: 0, ok: 0, app: 0, cl: 0, bad: 0 }).get(d), all = []; let app = 0;
+  r.ev.forEach(e => { const d = keyNum(e[0]); if (d > t) return; const x = at(d); if (e[2] > 0 && e[1] < 3 * e[2]) x.no = 1; else if (e[1] > 0 && !e[2]) x.cl = e[1] >= 3 ? 2 : 1; });
+  r.ids.forEach(id => { const e = S.srs[id]; if (!e) return; app = Math.max(app, e.l ? dayNum(e.l) : 0); pastH(id, e, M).forEach(n => all.push(n)); });
+  // day by day. Several right answers on one day count once. After a mistake they do not count that day: the correction had just been on the screen. One slip after three right ones, as in
+  // class, is neither a mistake nor a proof
+  all.sort((a, b) => a - b).forEach(n => { const d = dayNum(Math.floor(n / 10) * 6e4); if (d > t) return; const x = at(d), how = n % 10; if (!how) x.bad++; else if (!x.bad) { x.ok++; x.app = Math.max(x.app, how === 2 ? 1 : 0.5); } });
+  let pts = 0, last = 0, no = 0, bad = 0; Array.from(by.keys()).sort((a, b) => a - b).forEach(d => { const x = by.get(d); if (x.no || (x.bad && x.ok < 3 * x.bad)) { pts = 0; no = d; bad++; } else if (!x.bad && x.app + x.cl) { pts += x.app + x.cl; last = d; } });
+  const need = Math.min(3, r.need + (bad >= 3 ? 1 : 0)), have = last > no && pts >= need;
+  const st = no > last ? (t - no <= RECENT_MISS ? 'no' : 'ver') : have && t - last <= REST[Math.min(3, Math.floor(pts - need))] ? 'si' : 'ver';
+  return { st, pts, need, last, no, bad, app, again: have, wait: st === 'ver' && !have && pts >= 1 && t - last < HALF };
+}
+function knowAll(on) {
+  const M = { miss: new Map(), near: new Map() }, K = new Map(); if (!RULES.length) return K; S.errs.forEach(x => { const m = x && (x.r === 'near' ? M.near : M.miss); if (m && x.t > (m.get(x.k) || 0)) m.set(x.k, x.t); });
+  RULES.forEach(r => K.set(r.id, know(r, M, on))); return K;
+}
+/* a tile rests while you have its rule, and for a few days when it has just come out right; verb forms never do, each of them has to be known by itself */
+const restsOf = K => id => { const r = id.indexOf('v:') === 0 ? null : RULEOF.get(id), k = r && K.get(r.id); return !!k && (k.st === 'si' || k.wait); };
+const tileDay = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; };
+/* the gender of the noun shows elsewhere in the sentence ("la catedral iluminada", "la actividad está ___"): a poor question about the noun */
+const DETF = /^(la|las|una|unas|esta|estas|esa|esas|nuestra|nuestras|toda|todas|mucha|muchas|otra|otras|poca|pocas|tanta|tantas|demasiada|demasiadas|alguna|ninguna)$/, DETM = /^(el|los|un|unos|este|estos|ese|esos|nuestro|nuestros|todo|todos|mucho|muchos|otro|otros|poco|pocos|tanto|tantos|demasiado|demasiados|algún|ningún)$/;
+function tells(c) {
+  if (c.vb || c.cat !== 'art' || c.a === '—') return false; const sex = w => (/as?$/.test(w) ? 'f' : /os?$/.test(w) ? 'm' : ''), a = exact(c.a).split(' ').pop(), g = DETF.test(a) ? 'f' : DETM.test(a) ? 'm' : sex(a); if (!g) return false;
+  const cut = x => exact(x.split(/[,.;:!?¿¡«»]/)[0]).split(' ').filter(Boolean), P = c.s.split('___'), T = cut(P[1] || ''), B = exact(P[0]).split(' ').filter(Boolean), no = /^(la|las|los|una|unas|unos|lo|a|o|para|contra|hasta|hacia|como|cuando|nunca|cada|ahora|luego|pronto|mañana|todos|todas|casa|cierra|dura|llega|lleva)$/;
+  if (!DETF.test(a) && !DETM.test(a) && !/^(un )?(buen|gran|primer|tercer|algún|ningún|buen[oa]s?|un buen|una buena)$/.test(exact(c.a))) { const d = B.find(w => DETF.test(w) || DETM.test(w)); return !!d && (DETF.test(d) ? 'f' : 'm') === g; } // an adjective is asked for: the article before the noun
+  const like = w => !!w && !no.test(w) && sex(w) === g; if (/^(mism|otr|nuev|únic|primer|últim|segund|sol|buen|mal|propi|nuestr)[oa]s?$/.test(T[0] || '')) return true; if (/^(tan|muy|más|bien|poco)$/.test(T[1] || '') ? like(T[2]) : like(T[1])) return true;
+  const v = T.findIndex((w, k) => k && /^(es|son|era|eran|fue|está|están|estaba|estaban|parece|sigue|queda)$/.test(w)); return v > 0 && (like(T[v + 1]) || (/^(tan|muy|más|un|bastante|demasiado)$/.test(T[v + 1] || '') && like(T[v + 2])));
+}
+/* the question that finds out: a tile never asked, or the one not asked for longest, in a sentence you have not seen that is about the rule (onPoint; they come in
+   fours, and the third may be about the opposite case, so it is left out). It is typed: the ear that writes down what you say tidies small mistakes. A noun is asked by a tap, el or la, every other
+   time: with two ways to say it, seeing both is no help. k: what is known about the rule */
+function probe(r, k) {
+  const t = dayNum(), L = r.ids.filter(known), by = (a, b) => (S.srs[a] ? 1 : 0) - (S.srs[b] ? 1 : 0) || ((S.srs[a] || {}).l || 0) - ((S.srs[b] || {}).l || 0) || hashId(a + t) - hashId(b + t);
+  const N = L.filter(id => id.indexOf('g:') === 0).sort(by), T = L.filter(id => id.indexOf('g:') && IDX[id]).sort(by), F = L.filter(id => id.indexOf('v:') === 0).sort(by), tap = N.length ? { c: item(N[0]), type: 'genero', kind: 'check' } : null;
+  if (tap && Math.floor((k || know(r)).pts) % 2 === 0) return tap;
+  // first the sentences that leave the question open, then those with the gender in sight (only a problem where the gender is the question), then vosotros. The next sentence each time the
+  // tile has been answered: what he has just seen solved proves nothing a week later
+  const open = r.cat === 'art' && r.need > 2 ? x => !tells(x) : () => true, turn = id => (S.srs[id] || {}).s || 0, sets = T.map(id => {
+    const c = item(id), A = [], B = [], V = []; if (!c || c.t !== 'gap') return { id, A, B, V, c: null };
+    Array.from({ length: varN(id) }, (x, i) => i).filter(i => i % 4 !== 2).concat(-1).forEach(i => { const x = i < 0 ? c : withVar(c, i); if (recallType(x) && onPoint(r, x)) (deVos(x) || words(x.a).length > 2 ? V : open(x) ? A : B).push(x); }); return { id, A, B, V, c };
+  }), one = L => id => ({ c: L[turn(id) % L.length], type: 'escribir', kind: 'check' });
+  for (const x of sets) if (x.A.length) return one(x.A.length > 1 ? x.A : x.A.concat(x.B))(x.id);
+  if (tap) return tap;
+  for (const x of sets) if (x.B.length) return one(x.B)(x.id);
+  for (const x of sets) { if (x.V.length) return one(x.V)(x.id); const c = x.c, n = c ? words(full(c)).length : 0; if (c && c.a === '—' && c.en && n >= 3 && n <= 9) return { c, type: 'traducir', kind: 'check' }; } // nothing goes in the gap: the whole sentence
+  for (const id of F) { const P = (r.p || [0, 1, 2, 3, 5]).slice(), k1 = hashId(id) + turn(id), p = P[k1 % P.length], x = verbItem(id, p + 6 * (id.slice(-5) === ':subj' && TRIG[p] ? k1 % TRIG[p].length : 0)); if (x && recallType(x)) return { c: x, type: 'escribir', kind: 'check' }; }
+  return null;
+}
+/* a check has no options, so for a word he could not guess it shows something about it, never what the question is. Where the choice is between an infinitive and something longer (que nos
+   acostumbremos, de beber): the verb. Else how the word begins: what it shares with every wrong form; nothing when the wrong ones are other words, because then the word itself is the
+   question. Little words (el, por, que, está...) need no help: the sentence and its English say enough */
+const LITTLE = new Set('el la los las un una unos unas a de en con por para sin sobre al del que quien cual donde se me te le les nos os lo no ya más muy tan y e o ni si es son está están era eran fue soy estoy estás somos estamos hay haya he has ha hemos han mucho mucha muchos muchas poco poca pocos pocas tanto tanta este esta ese esa estos estas esos esas buen buena bueno yo cuando como hasta desde hacia entre'.split(' '));
+function verbOf(c) { const m = c.vb || c.t !== 'gap' ? null : /^(\p{L}*[aeií]r)(me|te|se|nos|os|lo|la|los|las|le|les)?$/u.exec(exact(c.a)); return m && c.o.some(o => o !== c.a && words(o).length > 1) ? m[1] + (/^(me|te|se|nos|os)$/.test(m[2] || '') ? 'se' : '') : ''; }
+function startOf(c) {
+  const a = String(c.a || ''), w = a.toLowerCase(); if (c.vb || c.t !== 'gap' || w.length < 3 || w.indexOf(' ') >= 0 || LITTLE.has(w) || verbOf(c)) return '';
+  const O = c.o.filter(o => o !== c.a).map(o => o.toLowerCase()), same = x => { let i = 0; while (i < w.length && x[i] === w[i]) i++; return i === x.length ? i - 1 : i; }, L = O.filter(o => o.indexOf(' ') < 0).map(same).filter(n => n > 0); if (!L.length) return '';
+  const h = w.slice(0, clamp(Math.min.apply(null, L), 1, Math.max(1, w.length - 2))); return O.some(o => o.indexOf(' ') >= 0 && o.indexOf(h) !== 0) ? '' : a.slice(0, h.length);
+}
+/* is the app sure that this typed answer is wrong? Yes for a wrong form of the card, any other form of the same verb (he hecho for hice, and hací, which does not exist), the same words with other
+   little ones around them (de ir for ir) or with another ending, and one little word for another (en for al), unless it shows that the gender is known (esta for esa). Any other word may be right too
+   (envió for mandó), and so may what the rule itself says (y): unless the judge says no, it counts neither way */
+function noDuda(c, typed) {
+  if (c.t !== 'gap' || c.id.indexOf('g:') === 0) return true;
+  const x = exact(typed), y = exact(c.a), r = RULEOF.get(c.id), no = c.o.filter(o => o !== c.a && o !== '—').map(exact); if (!x) return true; if (r && r.y && r.y.has(x)) return false; if (no.some(o => norm(o) === norm(x))) return true;
+  if (c.vb) return !(c.tn === 'subj' && /(ra|ras|ramos|rais|ran|se|ses|semos|seis|sen)$/.test(x) && !formsOf(x).length); // fuera for sea: another subjunctive, right in its place
+  const W = w => w.split(' ').filter(Boolean), core = w => W(w).filter(z => !LITTLE.has(z)), inf = w => w.reduce((L, z) => L.concat(formsOf(z).map(f => f.inf)), []), I = inf(W(y)), g = w => (DETF.test(w) ? 'f' : DETM.test(w) ? 'm' : '') + (/s$/.test(w) ? 's' : '');
+  if (c.cat === 'art' && W(x).length === 1 && g(x)[0] && g(x) === g(y)) return false;
+  const A = core(x), has = w => { const F = inf([w]); return F.length ? F.some(i => I.indexOf(i) >= 0) : I.some(i => VERB[i] && ['pres', 'subj', 'indef', 'fut'].some(k => (VERB[i][k] || []).some(f => norm(f).length > 3 && norm(f).slice(0, 3) === norm(w).slice(0, 3)))); };
+  if (!A.length || (A.length === 1 && has(A[0]))) return true;
+  const kin = (u, v) => { let i = 0; while (i < u.length && u[i] === v[i]) i++; return u === v || (i >= 3 && i >= Math.min(u.length, v.length) - 3); };
+  return [y].concat(no).some(o => { const B = core(o); return B.length === A.length && B.every((w, k) => kin(norm(w), norm(A[k]))); });
+}
+/* one letter of difference is a slip of the finger, unless it is the ending that agrees or not (mucha for muchas, un for una) */
+function otherEnd(a, b) {
+  const A = norm(a).split(' '), B = norm(b).split(' '); if (A.length !== B.length) return false; const D = A.map((w, i) => [w, B[i]]).filter(x => x[0] !== x[1]); if (D.length !== 1) return false;
+  let i = 0; const u = D[0][0], v = D[0][1]; while (i < u.length && u[i] === v[i]) i++; return i >= 2 && [u, v].every(w => /^([aeo]?[snr]?)$/.test(w.slice(i)) && /[aeosnr]$/.test(w));
+}
+/* what was typed is the right verb in the right mood and tense, only for somebody else (abran for abráis, tuve for tuvimos), and the card is not about that. Yo and él in the past (yo hizo)
+   are the usual mix-up, so that one is a mistake */
+function otraPersona(c, given) {
+  if (c.t !== 'gap') return false;
+  const f = x => String(x == null ? '' : x).split(/\s+/).reduce((L, w) => L.concat(formsOf(w)), []), A = f(c.a), G = f(given), subj = c.cat === 'subj';
+  if (!subj && c.o.some(o => o !== c.a && norm(o) === norm(given == null ? '' : given))) return false;
+  return G.some(g => (subj ? g.tn === 'subj' : g.ex && ['pres', 'indef', 'fut'].indexOf(g.tn) >= 0) && A.some(a => a.tn === g.tn && a.inf === g.inf && (subj || (a.ex && a.p !== g.p && !(g.tn === 'indef' && a.p + g.p === 2 && a.p !== 1)))));
+}
+const deVos = c => /\byou guys\b/i.test(c.en || '') || /(?:áis|éis|ís|steis)$/.test(c.a); // vosotros: asked elsewhere, a check is about the rule
+/* the rules to ask about, the most useful to know first: those that have gone wrong, on several days, with many tiles waiting, in a category you are working on, or
+   half shown already; a topic of a class that never went wrong comes last. None asked about today or yesterday */
+function toCheck(K) {
+  const t = dayNum(), fc = focusCats(), val = x => (x.k.bad ? 4 : 0) + 3 * Math.min(3, x.k.bad) + 0.8 * Math.min(4, x.r.ids.filter(id => CARDSET.has(id) && (!S.srs[id] || isDue(id))).length) + (fc.indexOf(x.r.cat) >= 0 ? 2 : 0) + (x.k.again ? -3 : x.k.pts > 0 ? 2 : 0) + (hashId(x.r.id + t) % 100) / 100;
+  return RULES.map(r => ({ r, k: K.get(r.id) })).filter(x => x.k.st === 'ver' && !x.k.wait && x.k.app < t - 1 && x.r.ids.some(known)).map(x => Object.assign(x, { v: val(x) })).sort((a, b) => b.v - a.v);
+}
+function pickChecks(n, skip, K) {
+  const L = toCheck(K), out = [], cats = new Set(), had = new Set();
+  for (const pass of [0, 1]) for (const x of L) { if (out.length >= n) return out; if (had.has(x.r.id) || (!pass && cats.has(x.r.cat))) continue; if (x.r.ids.some(id => skip.has(id))) continue; const p = probe(x.r, x.k); if (!p) continue; had.add(x.r.id); cats.add(x.r.cat); out.push(p); }
+  return out;
+}
+/* a check-up: eight rules, up to four nouns more by a tap, and two old words nobody has asked you about */
+function buildChequeo() {
+  const K = knowAll(), out = pickChecks(8, new Set(), K), t = dayNum(), have = new Set(), got = new Set(out.map(x => RULEOF.get(x.c.id)));
+  toCheck(K).filter(x => !got.has(x.r)).map(x => probe(x.r, x.k)).filter(p => p && p.type === 'genero').slice(0, 4).forEach(p => out.push(p));
+  const W = planList('words').map(id => IDX[id]).filter(Boolean).concat(CARDS.filter(c => c.t === 'flash' && c.q)).filter(c => !S.srs[c.id] && !have.has(c.id) && have.add(c.id) && t - tileDay(c) > 14 && recallType(c));
+  if (out.length < 2) return []; return arrange(out).concat(W.slice(0, 2).map(c => ({ c, type: 'vtype', kind: 'check' })));
+}
+/* one rule, up to six sentences: its new tiles, then what is due, then more sentences of the same tiles, which are practice only */
+function buildRegla(id) {
+  const r = RULES.find(x => x.id === id); if (!r) return []; const C = r.ids.filter(known).map(item).filter(Boolean), neu = C.filter(c => !S.srs[c.id]).sort((a, b) => CARDSET.has(b.id) - CARDSET.has(a.id)).slice(0, 3), seen = C.filter(c => S.srs[c.id]).sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || (boxOf(a.id) - boxOf(b.id)));
+  const out = neu.map(c => ({ c, type: typeFor(c, 0), kind: c.vb ? 'verb' : 'new' })).concat(seen.slice(0, 6 - neu.length).map(c => varied({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' }))), q = arrange(out);
+  for (const c of out.map(x => x.c.base || x.c)) for (let i = 0; i < varN(c.id) && q.length < 6; i++) { const x = withVar(c, i); if (!q.some(y => full(y.c) === full(x))) q.push({ c: x, type: recallType(x) || 'elegir', kind: 'new2' }); }
+  return q;
+}
 const HEAVY = 60; // due tiles from which only your own corrections come in new, two a day (three after a class)
 /* how surely a tile is still remembered. Its level stands for the days it has lasted so far (fewer after misses), and recall fades with the days since the
    last answer. Within each kind of material the queue asks first what sits nearest to SURE: about to be lost, and still there to be saved. Asking the
@@ -1909,13 +2078,14 @@ const newDone = () => { const d = S.days[dayKey()] || {}; return (d.nc || 0) + (
 
 /* ---------- what to practice ---------- */
 function plan() {
-  const t = dayNum(), rev = [], neu = [], fc = focusCats(), bs = new Set(boostIds()), tv = new Map();
-  const tier = c => { let v = tv.get(c.id); if (v == null) { v = tierOf(c, fc, bs); tv.set(c.id, v); } return v; };
-  for (const c of CARDS) { if (isVida(c)) continue; const e = S.srs[c.id]; if (!e) neu.push(c); else if (e.d <= t) rev.push(c); }
-  for (const id in S.srs) { if (CARDSET.has(id)) continue; if (S.srs[id].d <= t) { const it = item(id); if (it) rev.push(it); } }
+  const t = dayNum(), rev = [], neu = [], fc = focusCats(), bs = new Set(boostIds()), tv = new Map(), K = knowAll(), rests = restsOf(K), stOf = c => { const r = RULEOF.get(c.id); return r ? K.get(r.id).st : ''; };
+  const tier = c => { let v = tv.get(c.id); if (v == null) { v = tierOf(c, fc, bs); if ((v === 2 || v === 3) && stOf(c.base || c) === 'no') v = 1; tv.set(c.id, v); } return v; }; // a rule that has just gone wrong: its drills count like your own corrections
+  // a rule you have: its tiles rest. A rule nobody has asked you about in the last two weeks: its old tiles do not come in as new, a check asks first
+  for (const c of CARDS) { if (isVida(c) || rests(c.id)) continue; const e = S.srs[c.id]; if (!e) { if (stOf(c) !== 'ver' || bs.has(c.id) || t - tileDay(c) <= 14) neu.push(c); } else if (e.d <= t) rev.push(c); }
+  for (const id in S.srs) { if (CARDSET.has(id) || rests(id)) continue; if (S.srs[id].d <= t) { const it = item(id); if (it) rev.push(it); } }
   // reviews by value, then what is about to be lost and can still be saved (sureOf nearest to SURE), then the oldest due date
   const off = new Map(rev.map(c => [c.id, Math.abs(sureOf(c.id) - SURE)]));
-  rev.sort((a, b) => (tier(a) - tier(b)) || (off.get(a.id) - off.get(b.id)) || (S.srs[a.id].d - S.srs[b.id].d));
+  rev.sort((a, b) => (tier(a) - tier(b)) || ((stOf(b) === 'no') - (stOf(a) === 'no')) || (off.get(a.id) - off.get(b.id)) || (S.srs[a.id].d - S.srs[b.id].d));
   const fresh = c => { const k = c.k === 'refuerzo' ? c.added : cardDate(c); return /^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0; }, byNew = (a, b) => (tier(a) - tier(b)) || (fresh(b) - fresh(a));
   const age = c => { const f = fresh(c); return f ? t - f : 1e9; }; // no date counts as old
   // new tiles. A: the fresh lesson's own corrections not yet seen, in id order; then what the coach asked for and your other corrections, newest first, never parked.
@@ -1934,7 +2104,7 @@ function plan() {
   const open = A.length + B.length - vb.length, three = A.length >= 6 && newLeft() >= 3, nNew = Math.min(newLeft(), Math.max(three ? 3 : 0, clamp(DOSE - rev.length, 2, 4)), A.length + B.length);
   const cap = capsNow(), q = { c: [], t: [], v: [] }, d = S.days[dayKey()] || {}, left = { c: Math.max(0, cap.c - (d.nc || 0)), t: Math.max(0, cap.t - (d.nt || 0)), v: Math.max(0, cap.v - (d.nv || 0)) };
   A.concat(B).forEach(c => { if (!c.vb) q[newClass(c)].push(c); });
-  return { rev, q, left, fresh: open, today: nNew, three, les, ownN, A, B, W: word ? W : [], parked: Math.max(0, neu.length - open), tier };
+  return { rev, q, left, fresh: open, today: nNew, three, les, ownN, A, B, W: word ? W : [], parked: Math.max(0, neu.length - open), tier, K };
 }
 function verbPick(n, skip, cat) {
   const out = []; if (n <= 0) return out;
@@ -1948,7 +2118,7 @@ function weakCat() {
   return best;
 }
 /* a short focused round: one weak kind of mistake, or ('fallos') the items you have missed most */
-const claseDe = f => ((/^clase:(\d{4}-\d{2}-\d{2})$/.exec(String(f || '')) || [])[1] || ''), focusName = f => (claseDe(f) ? 'Clase del ' + dLabel(claseDe(f)) : 'Refuerzo: ' + (f === 'fallos' ? 'tus fallos' : CAT[f].n.toLowerCase())), isFocus = f => f === 'fallos' || !!CAT[f] || !!claseDe(f);
+const claseDe = f => ((/^clase:(\d{4}-\d{2}-\d{2})$/.exec(String(f || '')) || [])[1] || ''), reglaDe = f => { const m = /^regla:(.+)$/.exec(String(f || '')); return m ? RULES.find(r => r.id === m[1]) || null : null; }, focusName = f => (claseDe(f) ? 'Clase del ' + dLabel(claseDe(f)) : f === 'chequeo' ? 'Chequeo' : /^regla:/.test(String(f || '')) ? 'Regla' + (reglaDe(f) ? ': ' + reglaDe(f).n : '') : 'Refuerzo: ' + (f === 'fallos' ? 'tus fallos' : CAT[f].n.toLowerCase())), isFocus = f => f === 'fallos' || f === 'chequeo' || (typeof f === 'string' && Object.prototype.hasOwnProperty.call(CAT, f)) || !!claseDe(f) || !!reglaDe(f);
 /* one class: what has not been asked yet first (its corrections, then its words), then what is due, then the weakest of the rest; ten at most */
 function buildClase(date) {
   const mine = CARDS.filter(c => cardDate(c) === date && S.srs[c.id] && !isVida(c)), out = recents(date).slice(0, clamp(newLeft(), 4, 7)).map(c => ({ c, type: typeFor(c, 0), kind: 'new' }));
@@ -1956,13 +2126,13 @@ function buildClase(date) {
   return arrange(out.map(varied));
 }
 function buildFocus(cat) {
-  if (claseDe(cat)) return buildClase(claseDe(cat));
+  if (claseDe(cat)) return buildClase(claseDe(cat)); if (cat === 'chequeo') return buildChequeo(); if (reglaDe(cat)) return buildRegla(reglaDe(cat).id);
   const fallos = cat === 'fallos', all = CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean)).filter(c => !isVida(c));
-  const seen = all.filter(c => S.srs[c.id] && (fallos ? (S.srs[c.id].w || 0) > 0 : c.cat === cat));
+  const rests = restsOf(knowAll()), seen = all.filter(c => S.srs[c.id] && !rests(c.id) && (fallos ? (S.srs[c.id].w || 0) > 0 : c.cat === cat)); // what you have by now is not brought up again
   seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
   const out = seen.slice(0, 9).map(c => ({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' })), have = () => new Set(out.map(x => x.c.id));
   if (!fallos) {
-    CARDS.filter(c => !S.srs[c.id] && c.cat === cat && !isVida(c)).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length), newLeft())).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' })); // within the day's new-tile limit
+    CARDS.filter(c => !S.srs[c.id] && !rests(c.id) && c.cat === cat && !isVida(c)).sort((a, b) => ((b.k === 'refuerzo') - (a.k === 'refuerzo')) || (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).slice(0, Math.min(4, Math.max(0, 11 - out.length), newLeft())).forEach(c => out.push({ c, type: typeFor(c, 0), kind: 'new' })); // within the day's new-tile limit
     if (cat === 'subj' || cat === 'past') verbPick(Math.min(3, Math.max(0, 13 - out.length)), have(), cat).forEach(c => out.push({ c, type: 'elegir', kind: 'verb' }));
     BANK.filter(x => !S.srs[x.id] && x.cat === cat).slice(0, Math.max(0, Math.min(2, 12 - out.length))).forEach(c => out.push({ c, type: 'elegir', kind: 'bank' }));
   }
@@ -1985,13 +2155,13 @@ const metOnce = L => L.filter(c => { const e = S.srs[c.id]; return !!e && e.b ==
 /* what came up in the classes of the last two weeks (or in the class of that date) and has not been asked yet: two corrections or drills for every word,
    the newest class first, and its words in the coach's order of use */
 function recents(date) {
-  const t = dayNum(), W = planList('words'), at = c => { const i = W.indexOf(c.id); return i < 0 ? 99 : i; }, L = CARDS.filter(c => { if (S.srs[c.id] || isVida(c) || (c.k && c.k !== 'tema')) return false; const d = cardDate(c); return !!d && (date ? d === date : keyNum(d) <= t && t - keyNum(d) <= 14); });
+  const t = dayNum(), rests = date ? () => false : restsOf(knowAll()), W = planList('words'), at = c => { const i = W.indexOf(c.id); return i < 0 ? 99 : i; }, L = CARDS.filter(c => { if (S.srs[c.id] || rests(c.id) || isVida(c) || (c.k && c.k !== 'tema')) return false; const d = cardDate(c); return !!d && (date ? d === date : keyNum(d) <= t && t - keyNum(d) <= 14); });
   const word = c => c.t === 'flash' && !!c.q, day = (a, b) => (cardDate(a) < cardDate(b) ? 1 : cardDate(a) > cardDate(b) ? -1 : 0), fix = L.filter(c => !word(c)).sort((a, b) => day(a, b) || (a.k ? 1 : 0) - (b.k ? 1 : 0) || a.id.localeCompare(b.id, 'en', { numeric: true })), // his own corrections, then the drills on the grammar of that class
     wd = L.filter(word).sort((a, b) => day(a, b) || at(a) - at(b)), out = [];
   while (fix.length || wd.length) out.push.apply(out, fix.splice(0, 2).concat(wd.splice(0, 1))); return out;
 }
 /* what the coach asked for and was never asked yet: a tile still waiting whose mistake came back in class, or a verb form from class */
-const asked = () => boostIds().filter(id => !S.srs[id] && id.indexOf('g:') !== 0).map(item).filter(c => c && !isVida(c));
+const asked = () => { const rests = restsOf(knowAll()); return boostIds().filter(id => !S.srs[id] && id.indexOf('g:') !== 0 && !rests(id)).map(item).filter(c => c && !isVida(c)); };
 function buildSession(kind) {
   kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
   const p = plan(), ease = kind === 'ease', short = !ease && shortDose(), heavy = p.rev.length >= HEAVY;
@@ -2025,6 +2195,8 @@ function buildSession(kind) {
     rc.forEach(c => { put(c, c.vb ? 'elegir' : typeFor(c, 0), c.vb ? 'verb' : 'new'); [A, B].forEach(L => { const i = L.findIndex(x => x.id === c.id); if (i >= 0) L.splice(i, 1); }); });
     for (let i = rc.length, k = Math.min(Math.max(kind === 'post' ? 1 : 0, nNew - again.length), free); i < k; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
+  // an old mistake is neither learned nor still there: one question without help (two in a full round with nothing new from class) finds out
+  if (!ease) pickChecks(short ? clamp(size - first.length, 0, 1) : clamp(size - first.length - 1, 0, kind === 'post' || rcN ? 1 : 2), inS, p.K).forEach(x => { first.push(x); inS.add(x.c.id); const g = RULEOF.get(x.c.id); if (g) g.ids.forEach(id => inS.add(id)); }); // once about a rule, not twice in a round
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
   // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
   // (in a comeback the easy ones first), those included, so a comeback with few easy tiles due is still a dose of six, never "nothing pending".
@@ -2115,7 +2287,7 @@ function prepItem() {
   else if (t === 'genero') ui = { opts: c.o.slice() };
   else if (t === 'vchoose') ui = { opts: shuffle([c.a].concat(vocPool(c))) };
   else if (t === 'ordenar' || t === 'vbuild') { const b = buildSpec(c); ui = { target: b.target, pool: b.pool, placed: [] }; }
-  else if (t === 'vtype') ui = { mask: !it.back && (boxOf(c.id) <= 1 || it.kind === 'retry' || it.kind === 'new2') ? maskOf(alts(c.a)[0] || c.a) : '' };
+  else if (t === 'vtype') ui = { mask: !it.back && it.kind !== 'check' && (boxOf(c.id) <= 1 || it.kind === 'retry' || it.kind === 'new2') ? maskOf(alts(c.a)[0] || c.a) : '' };
   else if (t === 'escribir' && it.kind === 'retry') { const m = maskOf(c.a); ui = { mask: m.indexOf('_') >= 0 && c.cat !== 'art' ? m : '' }; } // "a", or u__ for una, would be the answer itself
   else if (t === 'caza') ui = huntSpec(c);
   else if (t === 'vflip' || t === 'decir') ui = { shown: false };
@@ -2128,7 +2300,7 @@ function startSession(focus, dose, quick) {
   if (focus) { const R = runSaved(true); if (R && R.focus === focus && resumeRun()) return; } // the same focus round, left halfway today: it goes on where it was
   if (quick && !quickReady()) { toast('Termina primero la ronda pendiente o vuelve cuando haya cinco repasos.'); return; }
   leave(); const kind = focus || quick ? '' : doseKind(dose), q = quick ? buildQuick() : focus ? buildFocus(focus) : buildSession(kind);
-  if (!q.length) { toast(focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
+  if (!q.length) { toast(focus === 'chequeo' ? 'Hoy no hay nada que comprobar. Vuelve en un par de días.' : focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   S.run = { q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
   const fc = focusCats(), bs = new Set(boostIds()), d = today();
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
@@ -2140,7 +2312,7 @@ const EXTRA = ['retry', 'new2', 'libre'];
 /* the state before an answer, so one marked unfairly can be marked again as if the first time had not happened */
 function before(r, c) {
   const u = { i: r.i, id: c.id, k: dayKey(), srs: S.srs[c.id] ? Object.assign({}, S.srs[c.id]) : null, day: JSON.stringify(today()), t: Date.now(), ui: r.ui, ref: today(), xp: S.g.xp, run: {} };
-  ['q', 'ups', 'retos'].forEach(k => { u.run[k] = Array.isArray(r[k]) ? r[k].slice() : r[k]; }); u.run.tries = Object.assign({}, r.tries); ['pts', 'combo', 'best', 'xp', 'ok1', 'n1', 'nre'].forEach(k => { u.run[k] = r[k]; }); return u;
+  ['q', 'ups', 'retos', 'chk'].forEach(k => { u.run[k] = Array.isArray(r[k]) ? r[k].slice() : r[k]; }); u.run.tries = Object.assign({}, r.tries); ['pts', 'combo', 'best', 'xp', 'ok1', 'n1', 'nre'].forEach(k => { u.run[k] = r[k]; }); return u;
 }
 function redo(res, info) {
   const r = S.run, u = r && r.undo; if (!r || r.st !== 'fb' || !u || u.i !== r.i || u.k !== dayKey()) return false;
@@ -2156,18 +2328,23 @@ function resolve(res, info) {
   const it = r.q[r.i], c = it.c, root = it.kind !== 'retry' && it.kind !== 'new2' && it.kind !== 'libre';
   if (it.kind === 'new') { const d = today(), k = 'n' + newClass(c); d[k] = (d[k] || 0) + 1; if (c.id.indexOf('g:') === 0) d.ng = 1; }
   if (it.kind === 'verb') { const d = today(); d.nvb = (d.nvb || 0) + 1; }
-  let again = false;
+  let again = false, regla = null;
   if (root) {
-    const oida = !!(info && info.heard);
-    if (res !== 'ok') logErr(c, it.type, info && (info.given != null ? info.given : info.pick != null ? info.pick : info.heard), res);
+    const oida = !!(info && info.heard), chk = it.kind === 'check', rule = RULEOF.get(c.id), k0 = rule ? know(rule) : null;
     if (it.type === 'decir') { const d = today(), k = Array.isArray(d.dk) && d.dk.length === 2 && d.dk.every(n => typeof n === 'number' && n >= 0) ? d.dk : (d.dk = [0, 0]); k[1]++; if (res === 'ok') k[0]++; } // sentences said aloud today: [said well, total]
     const assisted = !!(it.aid || r.ui.hint);
     const wasTough = tough(c.id), g = grade(c.id, res, {
-      jump:oida && it.kind === 'new' ? 3 : jumpOf(c), early:it.kind === 'early' || (assisted && !!S.srs[c.id]), // said right before ever seeing it: already yours
+      jump:chk || (oida && it.kind === 'new') ? 3 : jumpOf(c), early:it.kind === 'early' || (assisted && !!S.srs[c.id]), // said right before ever seeing it: already yours
       one:!!it.back || !!r.quick || (it.type === 'decir' && !oida) || it.type === 'vflip' || it.type === 'dictado' || !!r.ui.mask || !!(info && info.half), // half: finished after "Te falta una palabra"
       prod:!assisted && !r.ui.mask && (oida || ['escribir', 'vtype', 'traducir'].indexOf(it.type) >= 0),
-      fresh:it.type === 'decir' && it.kind === 'new'
+      two:it.type === 'genero' && !assisted, // el or la: seeing both is no help
+      half:!!info && otraPersona(c, info.given), // the right tense in another person: the form was wrong, the rule was right
+      off:!!rule && !onPoint(rule, c), // about something else than its rule
+      fresh:chk || (it.type === 'decir' && it.kind === 'new') // a check of something never practised here: a miss is news, not a mark against you
     });
+    if (res !== 'ok') logErr(c, it.type, info && (info.given != null ? info.given : info.pick != null ? info.pick : info.heard), res); // after grade: what the tile did before is read from this list
+    if (rule) { const k1 = know(rule); if (chk || (k1.st === 'si' && k0.st !== 'si')) regla = { id: rule.id, n: rule.n, st: k1.st, was: k0.st, pts: k1.pts, need: k1.need, new: !k0.bad && !k0.last ? 1 : 0, ok: res === 'ok' ? 1 : 0, near: res === 'near' || (res === 'no' && k1.st === k0.st && k1.no < dayNum()) ? 1 : 0, rest: k1.st === 'si' ? rule.ids.filter(id => CARDSET.has(id) && id !== c.id && (!S.srs[id] || isDue(id))).length : 0 }; }
+    if (chk) (r.chk = r.chk || []).push(rule ? { r: rule.id, st: regla.st, res: regla.near ? 'near' : res } : { w: c.id, res });
     if (it.back) logReturn(it,res);
     else if (r.quick) it.out = res !== 'ok' ? 'miss' : assisted ? 'help' : 'solo';
     if (res === 'ok' && g.b1 > g.b0) r.ups.push({ id: c.id, b: g.b1 });
@@ -2181,17 +2358,17 @@ function resolve(res, info) {
   else {
     r.combo = 0; if (res === 'near') xp = info && info.heard && it.kind !== 'retry' ? 8 : 3;
     const n = r.tries[c.id] || 0;
-    if (!r.quick && n < 1 && (r.nre || 0) < 3 && !(it.kind === 'new' && r.q.slice(r.i + 1).some(x => x.kind === 'new2' && x.c.id === c.id))) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; const rc = vary(c, 'retry', c.vi), end = r.q[r.q.length - 1].kind === 'libre' ? r.q.length - 1 : r.q.length; r.q.splice(Math.min(end, r.i + 4), 0, { c: rc, type: it.type === 'decir' && (rc === c || canDecir(rc)) ? 'decir' : retryType(rc, it.type), kind: 'retry' }); if (rc !== c && it.type !== 'genero') warm([sayOf(rc)]); } else r.pts++;
+    if (!r.quick && r.focus !== 'chequeo' && n < 1 && (r.nre || 0) < 3 && !(it.kind === 'new' && r.q.slice(r.i + 1).some(x => x.kind === 'new2' && x.c.id === c.id))) { r.tries[c.id] = n + 1; r.nre = (r.nre || 0) + 1; again = true; const rc = vary(c, 'retry', c.vi), end = r.q[r.q.length - 1].kind === 'libre' ? r.q.length - 1 : r.q.length; r.q.splice(Math.min(end, r.i + 4), 0, { c: rc, type: it.type === 'decir' && (rc === c || canDecir(rc)) ? 'decir' : retryType(rc, it.type), kind: 'retry' }); if (rc !== c && it.type !== 'genero') warm([sayOf(rc)]); } else r.pts++;
   }
   if (root && !r.focus && !r.warm && !r.quick && r.q.slice(r.i + 1).every(x => EXTRA.indexOf(x.kind) >= 0)) markDone('dosis'); // the first tries are the dose; what follows is extra
   if (it.out === 'help') xp = Math.min(xp, 5);
   if (xp) { addXP(xp); r.xp += xp; }
   const five = res === 'ok' && it.kind !== 'libre' && r.combo >= 5 && r.combo % 5 === 0, nr = retoTick(); if (nr.length) r.retos = (r.retos || []).concat(nr);
   if (r.undo) r.undo.xp1 = S.g.xp;
-  r.fb = Object.assign({ res, xp, again, head: it.out === 'help' ? 'Con ayuda' : it.back && it.out === 'solo' ? '¡Revancha ganada!' : res === 'ok' ? (it.kind === 'libre' ? 'Guardada' : five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '' }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
+  r.fb = Object.assign({ res, xp, again, head: it.out === 'help' ? 'Con ayuda' : it.back && it.out === 'solo' ? '¡Revancha ganada!' : res === 'ok' ? (it.kind === 'libre' ? 'Guardada' : five ? '¡' + r.combo + ' seguidas!' : pick(CHEER)) : res === 'near' ? 'Casi' : 'Así se dice', reto: nr.length ? nr[0].txt : '', regla }, info || {}); r.st = 'fb'; S.afterRender = () => { const g = $('#go'); if (g) g.focus({ preventScroll: true }); };
   persist(); saveRun(); render();
   sfx(nr.length ? 'reto' : res, res === 'ok' ? Math.min(r.combo - 1, 9) : 0); buzz(res === 'ok' ? (five || nr.length ? [14, 40, 22] : 12) : [18, 50, 18]); // each answer in a row sounds a step higher
-  if (five || nr.length) celebrate(false, 45);
+  if (five || nr.length || (regla && regla.st === 'si' && regla.was !== 'si')) celebrate(false, 45);
   if (S.g.auto && canSpeak() && it.type !== 'genero' && (it.type !== 'decir' || (info && info.heard && !r.fb.read)) && it.type !== 'libre') speak(sayOf(c));
 }
 function advance() {
@@ -2213,8 +2390,9 @@ function finish() {
   const bonus = 15 + (perfect ? 10 : 0), tip = pick([5, 5, 10, 10, 15, 20]);
   if (d.st == null) { if ((d.ses || 0) > 0) d.bl.dosis = 1; d.st = 1; } // an older version's day keeps its dose; started before midnight: without st this day would read as an older version's, where any finished session was the dose
   addXP(bonus + tip); d.ses = (d.ses || 0) + 1; d.dur = (d.dur || 0) + clamp(Math.round((Date.now() - r.t0) / 1000), 20, 600); markDone('sesion'); if (!r.focus && !r.warm) markDone('dosis'); // a focus round or a warm-up is not the day's dose
+  if (r.focus === 'chequeo') d.chq = 1;
   if (r.warm) d.wu = Date.now(); // when the warm-up was done, so it counts for the next class only (classCtx)
-  d.s1 = (d.s1 || 0) + r.ok1; d.sn = (d.sn || 0) + r.n1; // first-answer score of the day's sessions, for the automatic pace
+  { const L = r.chk || []; d.s1 = (d.s1 || 0) + Math.max(0, r.ok1 - L.filter(x => x.res === 'ok').length); d.sn = (d.sn || 0) + Math.max(0, r.n1 - L.length); } // first-answer score of the day's sessions, for the automatic pace; a check asks what nobody knows, so it says nothing about that
   const nr = retoTick(), others = Object.keys(S.days).filter(k => k !== dayKey()), pXP = others.reduce((m, k) => Math.max(m, S.days[k].xp || 0), 0), pRun = others.reduce((m, k) => Math.max(m, S.days[k].cb || 0), r.cb0 || 0);
   const recXP = pXP > 0 && (d.xp || 0) > pXP && (r.xp0 || 0) <= pXP ? d.xp : 0, recRun = r.best >= 5 && r.best > pRun ? r.best : 0;
   const st = streakLen(); let gotFz = false;
@@ -2222,7 +2400,7 @@ function finish() {
   const ex = unlockNext(), lv = levelOf(S.g.xp), p2 = plan();
   d.dv = p2.rev.filter(c => p2.tier(c) <= 3).length; // class material still due after this session: the backlog that matters
   const nt = tally(); d.fu = nt[2] + nt[3]; // tiles at box 3 or above, so home can show the change over a week
-  S.done = { kind: 'sesion', rr:returnTotals(r.q.filter(it => it.back && it.out)), warm: !!r.warm, xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, retos: (r.retos || []).concat(nr), recXP, recRun };
+  S.done = { kind: 'sesion', rr:returnTotals(r.q.filter(it => it.back && it.out)), warm: !!r.warm, xp: r.xp + bonus + tip, base: r.xp, bonus, tip, ok1: r.ok1, n1: r.n1, best: r.best, ups: r.ups.slice(0, 14), streak: st, firstToday, gotFz, ex, level: lv.n > lv0 ? lv : null, perfect, goalMet: (d.xp || 0) >= S.g.goal, focus: r.focus, chk: r.chk || [], retos: (r.retos || []).concat(nr), recXP, recRun };
   S.run = null; persist(); setView('fin'); sfx(S.done.level ? 'lvl' : 'fin'); celebrate(!!(S.done.level || recXP || recRun));
 }
 function leave() {
@@ -2239,7 +2417,7 @@ function leave() {
 /* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
    Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
    graded and saved when given, so continuing only rebuilds the run: nothing is graded or rewarded twice */
-const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '6';
+const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '7';
 let newsOff = false; // "Vale" tapped while storage refused to keep it
 const known = id => { if (id.indexOf('v:') !== 0) return !!item(id); const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); return !!m && vOk(m[1], m[2]); }; // as item(), without building a verb sentence
 const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype', 'vchoose', 'vflip', 'vbuild'].indexOf(t) >= 0 ? c.t === 'flash' : c.t === 'gap');
@@ -2247,7 +2425,7 @@ function saveRun() {
   const r = S.run; if (!r) return;
   try {
     localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, quick:!!r.quick, rr:saveReturnSteps(r.q), q:r.q.map(saveStep),
-      total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
+      chk: r.chk || [], total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
   } catch (e) { dropRun(); } // storage full or blocked: the session goes on without a copy, and an older copy must not outlive an answer it lacks
 }
 function dropRun() { try { localStorage.removeItem(RUN_LS); } catch (e) { /* ignore */ } }
@@ -2259,7 +2437,7 @@ function runSaved(peek) {
   let R; try { const s = localStorage.getItem(RUN_LS); if (s == null) return null; R = JSON.parse(s); } catch (e) { R = null; }
   const num = x => typeof x === 'number' && isFinite(x) && x >= 0, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   let ok = !!R && typeof R === 'object' && R.v === RUN_V && R.day === dayKey() && num(R.at) && Date.now() - R.at <= RUN_TTL && Array.isArray(R.q) && Number.isInteger(R.i) && R.i >= 0 && R.i < R.q.length && num(R.pts)
-    && (R.focus == null || R.focus === 'fallos' || (typeof R.focus === 'string' && (has(CAT, R.focus) || !!claseDe(R.focus))))
+    && (R.focus == null || isFocus(R.focus))
     && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && has(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
   const pos = ok ? R.i + (R.fb ? 1 : 0) : 0, keep = ok ? R.q.filter((x, j) => j < pos || x.kind === 'retry' || x.kind === 'new2' || x.kind === 'libre' || ((S.srs[x.id] || {}).l || 0) <= R.at) : [];
   const done = ok && pos >= keep.length; if (ok && !(R.n1 > 0) && keep.slice(pos).every(x => x.kind === 'libre')) ok = false; // all of it done elsewhere, none here: nothing to finish
@@ -2275,16 +2453,16 @@ function resumeRun() {
   const q = keep.map(x => { const mk = x.id + '|' + (Number.isInteger(x.v) ? x.v : ''); if (!m.has(mk)) m.set(mk, x.id.startsWith('v:') ? verbItem(x.id,x.v) : withVar(m.get(x.id + '|') || item(x.id), x.v)); const c = m.get(mk); return restoredStep({ c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind },R.rr); }); // one instance per id, as in the session
   const tries = {}; if (R.tries && typeof R.tries === 'object' && !Array.isArray(R.tries)) Object.keys(R.tries).forEach(k => { if (k !== '__proto__' && num1(R.tries[k])) tries[k] = R.tries[k]; });
   S.run = { q, quick:R.quick === true, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
-    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), day: R.day };
+    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), chk: arr(R.chk).filter(x => x && (typeof x.r === 'string' || typeof x.w === 'string') && typeof x.res === 'string'), day: R.day };
   if (S0.done) { finish(); return true; }
   sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
 }
 /* the one-time card about what is new; a fresh install never sees it (boot marks it read) */
 function newsCard() {
   let seen = newsOff; try { seen = seen || localStorage.getItem(NEWS_LS) === NEWS_V; } catch (e) { seen = true; }
-  if (seen) return '';
-  const L = ['Tu nota: después de cada clase, la app te dice en qué nivel hablas (A2.2, B1.1…) y qué te falta para subir.', 'Lo de tus últimas clases sale en cada ronda, y con un toque practicas una clase entera.', 'La app te escucha. En «Dilo» y en las Charlas, toca el micrófono y habla. Verás escrito lo que has dicho, con los fallos marcados.', 'Con tu permiso, Google revisa lo que escribes: si tu respuesta también es correcta, vale; si no, te dice por qué.'];
-  return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>Cuatro cosas nuevas</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
+  if (seen || !RULES.length) return ''; // not before there is something to show
+  const L = ['Un fallo antiguo puede estar superado, o no. La app ya no lo supone: te lo pregunta. En cada ronda sale «¿Lo tienes ya?», una pregunta sin ayuda.', 'Si aciertas en dos o tres días distintos, la regla es tuya y sus azulejos descansan. Si fallas, la practicamos más.', '«Tus reglas» te enseña qué tienes, qué se te escapa y qué falta por comprobar. También cuenta lo que dices en clase.', 'Tu nota: después de cada clase, la app te dice en qué nivel hablas (A2.2, B1.1…).'];
+  return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>La app mide lo que ya sabes</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
 }
 
 /* ---------- sound, touch, confetti ---------- */
@@ -2473,9 +2651,10 @@ function weekStrip() {
 function segBar(n) { const tot = n[0] + n[1] + n[2] + n[3] || 1; return `<div class="seg" role="img" aria-label="${n[3]} dominadas, ${n[2]} fuertes, ${n[1]} aprendiendo, ${n[0]} nuevas">${[3, 2, 1].map(k => (n[k] ? `<i class="s${k}" style="width:${(100 * n[k] / tot).toFixed(2)}%"></i>` : '')).join('')}</div>`; }
 function legend(n) { return `<ul class="legend"><li class="s3"><i></i>Dominadas <b>${n[3]}</b></li><li class="s2"><i></i>Fuertes <b>${n[2]}</b></li><li class="s1"><i></i>Aprendiendo <b>${n[1]}</b></li><li><i></i>Nuevas <b>${n[0]}</b></li></ul>`; }
 function miniWall() { return `<div class="wall-mini" aria-hidden="true">${CARDS.slice().sort((a, b) => boxOf(b.id) - boxOf(a.id)).map(c => `<i class="s${strong(c.id)}"></i>`).join('')}</div>`; }
+let WALLREST = null; // set each time the wall is drawn: a tile whose rule you have is not due
 function tileHtml(id, o) {
   const c = IDX[id] || item(id), b = clamp(boxOf(id), 0, 6), motif = c ? Math.max(0, CATS.indexOf(c.cat)) % 3 : 0; o = o || {};
-  return `<button class="tile k${b}${isDue(id) && o.pop == null ? ' due' : ''}${o.pop != null ? ' pop' : ''}"${o.pop != null ? ` style="animation-delay:${o.pop * 70}ms"` : ''} data-act="sheet" data-k="card" data-id="${esc(id)}" aria-label="${esc(c ? sayOf(c) : id)}: ${STR[strong(id)].toLowerCase()}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#az${motif}"/></svg></button>`;
+  return `<button class="tile k${b}${isDue(id) && o.pop == null && !(WALLREST && WALLREST(id)) ? ' due' : ''}${o.pop != null ? ' pop' : ''}"${o.pop != null ? ` style="animation-delay:${o.pop * 70}ms"` : ''} data-act="sheet" data-k="card" data-id="${esc(id)}" aria-label="${esc(c ? sayOf(c) : id)}: ${STR[strong(id)].toLowerCase()}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#az${motif}"/></svg></button>`;
 }
 const enCue = t => `<p class="q-en" lang="en"><small>En inglés</small>${esc(t)}</p>`;
 const accBar = () => `<div class="acc" role="group" aria-label="Letras con tilde">${['á', 'é', 'í', 'ó', 'ú', 'ñ', 'ü', '¿', '¡'].map(ch => `<button type="button" data-ch="${ch}" tabindex="-1" aria-label="Insertar ${ch}">${ch}</button>`).join('')}</div>`;
@@ -2535,6 +2714,7 @@ function vHoy() {
 ${claseBtn()}</section>
 ${newsCard()}
 ${notaCard()}
+${reglasCard(true)}
 ${charlaTicket()}
 ${tripTicket(false)}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${retosHtml()}</section>
@@ -2568,7 +2748,7 @@ ${fc.length ? `<div class="row"><button class="btn sm" data-act="focus" data-v="
 }
 /* the items you have missed most, for the mosaic */
 function toughHtml() {
-  const L = Object.keys(S.srs).filter(id => (S.srs[id].w || 0) >= 2 && !isVida(IDX[id])).map(id => IDX[id] || item(id)).filter(Boolean)
+  const rests = restsOf(knowAll()), L = Object.keys(S.srs).filter(id => (S.srs[id].w || 0) >= 2 && !rests(id) && !isVida(IDX[id])).map(id => IDX[id] || item(id)).filter(Boolean)
     .sort((a, b) => ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || ((S.srs[b.id].l || 0) - (S.srs[a.id].l || 0))).slice(0, 8);
   if (!L.length) return '';
   return `<section class="card sec"><div class="sec-h"><h2>Lo que más te cuesta</h2><button class="link" data-act="focus" data-v="fallos">Practicar</button></div><div class="tough-l">${L.map(c => `<button data-act="sheet" data-k="card" data-id="${esc(c.id)}"><b lang="es">${esc(c.t === 'gap' ? full(c) : c.a)}</b><span>${plural(S.srs[c.id].w, 'fallo', 'fallos')}</span></button>`).join('')}</div><p class="hint">Salen más a menudo, con una pista si la pides. Después de cada clase llegan frases nuevas para practicarlos.</p></section>`;
@@ -2670,12 +2850,12 @@ async function appeal() {
 function fbPanel(it, fb) {
   if (it.type === 'libre') return ownPanel(it, fb);
   const c = it.c, res = fb.res, tg = res !== 'ok' ? subjTrig(c) : null;
-  const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : fb.note === 'junto' ? '<p class="fb-you">Se escribe junto.</p>' : fb.note === 'aparte' ? '<p class="fb-you">Se escribe separado.</p>' : fb.note === 'prep' ? '<p class="fb-you">Bien. Apréndelo con su preposición.</p>' : fb.note === 'orden' ? '<p class="fb-you">Las palabras son las correctas. Este es el orden más habitual.</p>' : '';
+  const note = fb.tilde ? `<p class="fb-you">Ojo con la tilde: <b lang="es">${esc(fb.tilde)}</b></p>` : fb.note === 'art' ? '<p class="fb-you">Falta el artículo. Apréndela con él.</p>' : fb.note === 'typo' ? '<p class="fb-you">Una letra de diferencia.</p>' : fb.note === 'tilde' ? '<p class="fb-you">Aquí la tilde cambia la palabra.</p>' : fb.note === 'word' ? '<p class="fb-you">Una palabra de diferencia.</p>' : fb.note === 'junto' ? '<p class="fb-you">Se escribe junto.</p>' : fb.note === 'aparte' ? '<p class="fb-you">Se escribe separado.</p>' : fb.note === 'prep' ? '<p class="fb-you">Bien. Apréndelo con su preposición.</p>' : fb.note === 'orden' ? '<p class="fb-you">Las palabras son las correctas. Este es el orden más habitual.</p>' : fb.note === 'duda' ? '<p class="fb-you">No sé si tu respuesta también vale. Aquí buscaba la de arriba. No cuenta como fallo.</p>' : '';
   const you = fb.heard ? (res !== 'ok' && !fb.read && fb.head !== 'A la segunda' ? `<p class="fb-you">He oído: <span lang="es">«${badMarked(fb.heard, fb.bad)}»</span></p>` : res === 'ok' && !fb.same ? `<p class="fb-you">Has dicho <span lang="es">«${esc(fb.heard)}»</span>. También vale.</p>` : '') + (fb.fuerza ? `<p class="fb-you">La fuerza va al final: <b lang="es">${esc(fb.fuerza)}</b>.</p>` : '')
-    : fb.alt ? `<p class="fb-you">Lo tuyo: <span lang="es">«${esc(fb.mine)}»</span></p>` : res !== 'ok' && fb.given ? `<p class="fb-you">Tú: ${fb.bad && wordAt(fb.given, fb.bad) >= 0 ? `<span lang="es">${badMarked(fb.given, fb.bad)}</span>` : `<s lang="es">${esc(fb.given)}</s>`}</p>` : '';
+    : fb.alt ? `<p class="fb-you">Lo tuyo: <span lang="es">«${esc(fb.mine)}»</span></p>` : res !== 'ok' && fb.given ? `<p class="fb-you">Tú: ${fb.bad && wordAt(fb.given, fb.bad) >= 0 ? `<span lang="es">${badMarked(fb.given, fb.bad)}</span>` : fb.note === 'duda' ? `<b lang="es">${esc(fb.given)}</b>` : `<s lang="es">${esc(fb.given)}</s>`}</p>` : '';
   const ap = fb.ap;
   const ask = ap === 'wait' ? '<p class="fb-you" role="status">Lo miro…</p>' : ap && ap.err ? '<p class="fb-you">Ahora no puedo mirarlo. Prueba dentro de un rato.</p>' : ap ? (ap.v === 'other' ? '<p class="fb-you">Lo tuyo está bien dicho. Esta tarjeta practica la otra forma.</p>' : `${ap.why ? `<p class="fb-why" lang="en">${esc(ap.why)}</p>` : ''}${ap.fix && oral(ap.fix).join(' ') !== oral(c.t === 'gap' ? full(c) : c.a).join(' ') ? `<p class="fb-you">Lo tuyo, corregido: <span lang="es">«${esc(ap.fix)}»</span></p>` : ''}`)
-    : canAppeal(it, fb) ? '<button class="link fb-ask" data-act="porque">¿Por qué no vale lo mío?</button>' : fb.heard && res !== 'ok' && !fb.read ? '<button class="link fb-ask" data-act="malo">Me has oído mal</button>' : '';
+    : canAppeal(it, fb) ? '<button class="link fb-ask" data-act="porque">' + (fb.note === 'duda' ? '¿Vale lo mío?' : '¿Por qué no vale lo mío?') + '</button>' : fb.heard && res !== 'ok' && !fb.read ? '<button class="link fb-ask" data-act="malo">Me has oído mal</button>' : '';
   // the mistake by name: which form was given and which one was wanted, or the words missing and left over in a built sentence
   const named = res !== 'ok' && fb.missAt == null && ['elegir', 'escribir', 'caza'].indexOf(it.type) >= 0 ? errName(c, fb.given != null ? fb.given : fb.pick) : '';
   const qw = L => L.map(w => '«' + esc(w) + '»').join(', ');
@@ -2689,8 +2869,17 @@ function fbPanel(it, fb) {
   // a missed subjunctive: the word that decides it, underlined above and named here (a time word: when it does); a verb item's own tip and the rule of a new sentence name it already
   const trig = tg && !c.vb && !(c.base && c.why) ? `<p class="fb-why" lang="en">«<span lang="es">${esc(tg.x)}</span>»${tg.tm ? ' + something still to come' : ''} calls for the subjunctive.</p>` : '';
   return `<div class="fb ${res}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${res === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(fb.head)}${fb.xp ? `<span class="xp">+${fb.xp} XP</span>` : ''}</div>
-${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${returnNote(it)}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${fb.jw ? `<p class="fb-why" lang="en">${esc(fb.jw)}</p>` : ''}${said}${c.why && !(fb.jw && isVida(c)) ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${ask}${link}${(res !== 'ok' && frameHtml(c, fb.given != null ? fb.given : fb.pick)) || conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">Vuelve dentro de un momento.</p>' : ''}
+${fb.reto ? `<p class="fb-reto">${IC.gift}<span>Reto cumplido: ${esc(fb.reto)}</span></p>` : ''}<p class="fb-s" lang="es">${main}</p>${sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : ''}${reglaNote(fb.regla)}${returnNote(it)}${note}${you}${named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : ''}${trig}${built}${nil}${fb.jw ? `<p class="fb-why" lang="en">${esc(fb.jw)}</p>` : ''}${said}${c.why && !(fb.jw && isVida(c)) ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : ''}${ask}${link}${(res !== 'ok' && frameHtml(c, fb.given != null ? fb.given : fb.pick)) || conjHtml(c)}${c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : ''}${fb.again ? '<p class="fb-you">La verás otra vez en un momento.</p>' : ''}
 <div class="row">${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : ''}<button class="btn ${res === 'ok' ? 'ok' : res === 'near' ? 'nr' : 'no'}" data-act="go" id="go">Seguir</button></div></div></div>`;
+}
+/* what the answer said about its rule */
+function reglaNote(g) {
+  if (!g) return ''; const x = '<b lang="es">' + esc(g.n) + '</b>', n = g.need - g.pts;
+  if (g.st === 'si') return `<p class="fb-regla si">${IC.check}<span>${x}: la tienes.${g.was !== 'si' && g.rest ? ' ' + bPlural(g.rest, 'azulejo sale', 'azulejos salen') + ' de tu lista.' : ''}</span></p>`;
+  if (g.near) return `<p class="fb-regla">${IC.near}<span>${x}: casi. Otro día te la pregunto otra vez.</span></p>`;
+  if (g.ok && g.st === 'no') return `<p class="fb-regla">${IC.check}<span>${x}: esta vez bien. Hoy ya hubo un fallo, así que te la pregunto otro día.</span></p>`;
+  if (g.ok && g.pts > 0) return `<p class="fb-regla">${IC.check}<span>${x}: bien. ${n <= 1 ? 'Una vez más, otro día, y es tuya.' : 'Dos veces más, otros días, y es tuya.'}</span></p>`;
+  return `<p class="fb-regla no">${IC.target}<span>${x}: ${g.new ? 'aquí hay algo que practicar.' : 'todavía no te sale siempre. La practicamos más.'}</span></p>`;
 }
 /* your own sentence, kept: what you wrote, next to two others with the same rule, so you can check it yourself before the correction comes */
 function ownPanel(it, fb) {
@@ -2835,7 +3024,7 @@ function vSesion() {
   const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, fb = r.fb, done = r.st === 'fb', parts = c.t === 'gap' ? c.s.split('___') : ['', ''];
   const head = r.quick ? quickHead(r) : `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir de la sesión">${IC.x}</button><div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${r.total}" aria-valuenow="${r.pts}" aria-label="Progreso de la sesión"><i style="width:${Math.max(5, 100 * r.pts / r.total).toFixed(1)}%"></i></div><span class="combo${r.combo >= 2 ? '' : ' zero'}${r.combo >= 5 ? ' hot' : ''}" aria-label="Aciertos seguidos: ${r.combo}">${IC.fire}${r.combo >= 2 ? r.combo : ''}</span></div>`;
   const hard = ((S.srs[c.id] || {}).w || 0) >= 3;
-  const tag = isVida(c) && it.kind !== 'retry' ? 'Vida real' : it.back ? 'Revancha' : it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' && c.id.indexOf('g:') !== 0 ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
+  const tag = isVida(c) && it.kind !== 'retry' ? 'Vida real' : it.back ? 'Revancha' : it.kind === 'check' ? '¿Lo tienes ya?' : it.kind === 'libre' ? 'Tu frase' : it.kind === 'retry' ? (c.base && c.base.t === 'gap' && t !== 'genero' && c.id.indexOf('g:') !== 0 ? 'Misma regla' : 'Otra vez') : it.kind === 'new' || it.kind === 'verb' ? (c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbo nuevo' : 'Nueva') : it.kind === 'new2' ? 'Segunda vuelta' : hard ? 'Te cuesta' : c.base && c.id.indexOf('g:') !== 0 ? 'Otra frase' : c.k === 'refuerzo' ? 'Para tus fallos' : c.vb ? 'Verbos' : c.x ? 'Colección' : c.src === 'Sprint' ? 'Género' : !CARDSET.has(c.id) ? 'Práctica' : c.src || CAT[c.cat].s;
   const qh = `<div class="q-h"><h2>${esc(t === 'genero' && c.base ? '¿Masculino o femenino?' : ASK[t])}</h2><span class="chip cat-${c.cat}">${esc(tag)}</span></div>`;
   if (it.back) return head + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${returnQuestion(it,done,ui,fb)}</section>` + (done ? fbPanel(it,fb) : '');
   // items you keep missing offer the rule before you answer
@@ -2847,14 +3036,14 @@ function vSesion() {
   const cue = c.vb ? `<p class="vb-h" lang="es">Verbo: <b>${esc(c.vh)}</b></p>` : c.en ? enCue(c.en) : '';
   const mira = !done && ui.m === 'mira', otra = !done && ui.otra && !mira ? `<p class="note" role="status">«<span lang="es">${esc(ui.otra)}</span>» también vale. Aquí busco otra forma: <b lang="es">${esc(t === 'traducir' ? words(full(c)).slice(0, 2).join(' ') + '…' : maskOf(alts(c.a)[0] || c.a))}</b></p>` : '';
   let body = '';
-  const cued = !done && cueOn(c), pq = cued ? x => cueHtml(x, c.a) : esc, dec = cued && /class="dw"/.test(cueHtml(c.s, c.a)) ? '<p class="hint">Lo subrayado decide el tiempo del verbo.</p>' : '';
+  const cued = !done && it.kind !== 'check' && cueOn(c), pq = cued ? x => cueHtml(x, c.a) : esc, dec = cued && /class="dw"/.test(cueHtml(c.s, c.a)) ? '<p class="hint">Lo subrayado decide el tiempo del verbo.</p>' : '';
   if (t === 'elegir') body = cue + `<p class="sent" lang="es">${pq(parts[0])}${done ? (c.a === '—' ? '' : `<mark>${esc(c.a)}</mark>`) : '<span class="gap"></span>'}${pq(parts[1])}</p>` + dec + optsHtml(ui.opts, c.a, fb, done);
   else if (t === 'genero') body = `<p class="noun" lang="es">${esc(c.id.indexOf('g:') === 0 ? c.id.slice(2) : c.s.replace('___ ', ''))}</p>` + optsHtml(ui.opts, c.a, fb, done, ' gen'); // the noun alone: its adjective would give it away
   else if (t === 'vchoose') body = enCue(cueOf(c)) + optsHtml(ui.opts, c.a, fb, done);
   else if (t === 'ordenar' || t === 'vbuild') {
     const cue = c.t === 'gap' ? enCue(c.en) : c.q ? enCue(cueOf(c)) : `<p class="said">${dijo(c)}: <s lang="es">${esc(c.said)}</s></p>`;
     body = cue + `<div class="build"><div class="line" id="line" lang="es" aria-label="Tu frase">${lineHtml(ui, done)}</div><div class="pool" id="pool" lang="es" role="group" aria-label="Palabras">${poolHtml(ui, done)}</div></div>${ui.falta && !done && !ui.m ? `<p class="note" role="status">${ui.falta === 1 ? 'Te falta una palabra.' : 'Te faltan ' + numW(ui.falta) + ' palabras.'} Completa la frase.</p>` : ''}` + chk(!ui.placed.length);
-  } else if (t === 'escribir') body = cue + (ui.mask && !done && !otra ? `<p class="mask" aria-label="Pista">${esc(ui.mask)}</p>` : '') + `<p class="sent" lang="es">${pq(parts[0])}${txtIn('gapin', done || mira, fb ? fb.given : mira ? ui.val : '').replace('<input ', `<input style="width:${clamp(c.a.length + 2, 5, 20)}ch" `)}${pq(parts[1])}</p>` + dec + otra + (done || mira ? '' : accBar()) + chk();
+  } else if (t === 'escribir') body = cue + (ui.mask && !done && !otra ? `<p class="mask" aria-label="Pista">${esc(ui.mask)}</p>` : '') + `<p class="sent" lang="es">${pq(parts[0])}${txtIn('gapin', done || mira, fb ? fb.given : mira ? ui.val : '').replace('<input ', `<input style="width:${clamp(c.a.length + 2, 5, 20)}ch" `)}${pq(parts[1])}</p>` + (it.kind === 'check' && !done && !otra && (verbOf(c) || startOf(c)) ? `<p class="hint">${verbOf(c) ? `Con el verbo <b lang="es">${esc(verbOf(c))}</b>` : `Empieza por <b lang="es">${esc(startOf(c))}…</b>`}</p>` : '') + dec + otra + (done || mira ? '' : accBar()) + chk();
   else if (t === 'dictado') body = `<div class="dict"><button class="btn gold" data-act="dsay">${IC.ear}Escuchar</button><button class="btn ghost" data-act="dsay" data-slow="1">Despacio</button></div><textarea class="inp" id="ans" rows="3" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" lang="es" enterkeyhint="done" aria-label="Lo que oyes"${done ? ' disabled' : ''}>${esc((fb && fb.given) || '')}</textarea>` + (done ? '' : accBar()) + chk().replace(/(<button class="link idk".*<\/button>)$/, '<div class="links">$1<button class="link idk" data-act="nolisten">Ahora no puedo escuchar</button></div>');
   else if (t === 'libre') body = `<p class="hint">Escribe algo de tu vida con la misma regla que esta:</p><div class="own"><p class="sent sm" lang="es">${markedFull(c)}</p>${c.why ? `<p class="hint" lang="en">${esc(c.why)}</p>` : ''}</div><textarea class="inp" id="ans" rows="3" maxlength="300" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" lang="es" enterkeyhint="done" aria-label="Tu frase"${done ? ' disabled' : ''}>${esc((fb && fb.given) || '')}</textarea>` + (done ? '' : accBar() + '<button class="btn" data-act="check" id="chk">Guardar</button><button class="link idk" data-act="nolibre">Hoy no</button>');
   else if (t === 'vtype') body = enCue(cueOf(c)) + (ui.mask && !done && !otra ? `<p class="mask" aria-label="Pista">${esc(ui.mask)}</p>` : '') + otra + txtIn('inp', done || mira, fb ? fb.given : mira ? ui.val : '') + (done || mira ? '' : accBar()) + chk();
@@ -2894,21 +3083,22 @@ function vFin() {
     const extra = d.kind === 'verbos' ? (d.record ? '<p class="banner">Nuevo récord de verbos</p>' : `<p class="hint">Récord: ${plural(S.g.vbest || 0, 'acierto', 'aciertos')}.</p>`) : d.kind === 'historia' ? `<p class="lede" lang="es">${esc(d.title || '')}</p>${tellButton(d.id, "Cuéntala en voz alta")}` : d.kind === 'deberes' ? '<p class="lede">Cópialos y mándaselos a Olga antes de la clase, o léeselos en voz alta.</p>' : '';
     return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
+  if (d.focus === 'chequeo') return chequeoFin(d);
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
   return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? esc(focusName(d.focus)) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
-${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
+${finBan(d)}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
 ${returnBadge(d)}
-${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}
+${finFz(d)}
 ${d.ups.length ? `<div class="card sec"><h2>${plural(d.ups.length, 'azulejo sube', 'azulejos suben')} de nivel</h2><div class="ups">${d.ups.map((u, i) => tileHtml(u.id, { pop: i })).join('')}</div>${((S.days[dayKey()] || {}).bl || {}).dosis ? '<p class="hint">Mañana, otra dosis.</p>' : ''}</div>` : ''}
-${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}
+${finEx(d)}
 <div class="card sec">${retosHtml(d.retos)}</div>
 <div class="card lvl"><div class="lvl-h"><b>${pct >= 1 ? 'Meta de hoy cumplida' : 'Meta de hoy'}</b><span>${pct >= 1 ? xpT + ' XP hoy' : xpT + ' de ' + S.g.goal + ' XP'}</span></div><div class="bar"><i style="width:${Math.round(pct * 100)}%"></i></div></div>
 ${ask.length ? `<div class="card sec"><h2>Para preguntar en clase</h2><ul lang="es">${ask.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
 ${d.warm ? aulaCard() : ''}
 ${d.warm ? '' : talkTicket() || tripTicket(true)}
-<div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : `<button class="btn ghost" data-act="start">${doseKind() === 'warm' ? 'Calentar' : 'Otra ronda'}</button>`}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
+${!d.warm && !d.focus ? chqBtn(1) : ''}<div class="row">${d.warm ? '<button class="btn ghost" data-act="mode" data-b="habla">Hablar un minuto</button>' : `<button class="btn ghost" data-act="start">${doseKind() === 'warm' ? 'Calentar' : 'Otra ronda'}</button>`}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
 }
 /* sentences to say in class instead of switching to English: one a day, after the warm-up */
 const AULA = ['¿Cómo se dice esto en español?', '¿Qué significa esa palabra?', '¿Puedes repetirlo, por favor?', 'Más despacio, por favor.', 'No he entendido la última parte.', '¿Me puedes dar un ejemplo?', '¿Está bien dicho así?', '¿Qué diferencia hay entre las dos?', '¿Cómo se escribe?', 'Déjame pensar un momento.', 'No me acuerdo de la palabra.', 'Lo que quiero decir es que…', '¿Puedo decirlo de otra manera?', '¿Por qué va en subjuntivo aquí?', '¿Es masculino o femenino?', 'Espera, lo intento otra vez.'];
@@ -2981,6 +3171,7 @@ function calendar() {
   return `<div class="cal-h" aria-hidden="true">${DIA1.map(l => `<span>${l}</span>`).join('')}</div><div class="cal" role="img" aria-label="Días con práctica en las últimas cinco semanas">${cells.join('')}</div>`;
 }
 function vMosaico() {
+  WALLREST = restsOf(knowAll());
   const n = tally(), G = groupCards(), st = streakLen(), parked = plan().parked;
   return `<section class="sec"><p class="eyebrow">Tu mosaico</p><h1>${n[1] + n[2] + n[3]} de ${CARDS.length} en marcha</h1><p class="lede">Cada azulejo es una corrección o una palabra de tus clases. Acierta varias veces, con más días entre una y otra, y se pinta entero. El punto marca los que tocan hoy.</p>${segBar(n)}${legend(n)}${parked ? `<p class="hint">${plural(parked, 'aparcado', 'aparcados')}: ${parked === 1 ? 'espera' : 'esperan'} fuera de la dosis; los practicas en Refuerzo.</p>` : ''}</section>
 ${returnWeek()}
@@ -2996,10 +3187,10 @@ ${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><s
 function sheetHtml() {
   const s = S.sheet; if (!s) return '';
   const head = t => `<div class="sh-h"><h2>${esc(t)}</h2><button class="ib" data-act="closesheet" aria-label="Cerrar">${IC.x}</button></div>`;
-  if (s.k === 'nota') return notaSheet(head);
+  if (s.k === 'nota') return notaSheet(head); if (s.k === 'reglas') return reglasSheet(head);
   if (s.k === 'card') {
     const c = IDX[s.id] || item(s.id); if (!c) return ''; const e = S.srs[s.id], t = dayNum();
-    const next = !e ? 'Al estrenarla' : e.d <= t ? 'Hoy' : e.d === t + 1 ? 'Mañana' : 'El ' + dLabel(dayKey(e.d));
+    const next = !e ? 'Al estrenarla' : restsOf(knowAll())(s.id) ? (know(RULEOF.get(s.id)).st === 'si' ? 'Descansa: ya tienes su regla' : 'Espera: su regla salió bien hace poco') : e.d <= t ? 'Hoy' : e.d === t + 1 ? 'Mañana' : 'El ' + dLabel(dayKey(e.d));
     return head(CAT[c.cat].n) + `<p class="sent" lang="es">${c.t === 'gap' ? markedFull(c) : esc(c.a)}</p>${c.t === 'gap' ? (c.en ? `<p class="lede" lang="en">${esc(c.en)}</p>` : '') : c.q ? `<p class="lede" lang="en">${esc(c.q)}</p>` : ''}${c.why ? `<p lang="en">${esc(c.why)}</p>` : ''}${conjHtml(c)}${c.ex ? `<p lang="es"><i>${esc(c.ex)}</i></p>` : ''}${c.said ? `<p class="said">${dijo(c)}: <s lang="es">${esc(c.said)}</s></p>` : ''}
 <dl class="kv"><dt>Memoria</dt><dd>${STR[strong(s.id)]}${e ? ' · nivel ' + boxOf(s.id) + ' de 6' : ''}</dd><dt>Próximo repaso</dt><dd>${next}</dd><dt>Origen</dt><dd>${esc(c.x ? 'Colección' : c.src || 'Práctica')}</dd>${e && c.t === 'gap' && varN(c.id) ? `<dt>Frases distintas</dt><dd>${Math.min(e.s || 0, varN(c.id) + 1)} de ${varN(c.id) + 1}</dd>` : ''}${e ? `<dt>Respuestas</dt><dd>${e.s || 0}, ${plural(e.w || 0, 'fallo', 'fallos')}</dd>` : ''}</dl>
 ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}">${IC.ear}Escuchar</button>` : ''}`;
@@ -3039,6 +3230,42 @@ function nota() {
 function notaCard() {
   const N = nota(); if (!N) return '';
   return `<button class="card ticket nota" data-act="sheet" data-k="nota"><span class="stub"><b>${N.lv}</b></span><span class="trip"><span class="eyebrow">${N.last.d > (S.g.nv || '') ? 'Nota nueva' : 'Tu nota'} · ${esc(dLabel(N.last.d))}</span><b>${esc(N.how)}</b><span class="bar" aria-hidden="true"><i style="width:${Math.round(100 * N.at)}%"></i></span></span><span class="arrow" aria-hidden="true">›</span></button>`;
+}
+/* ---------- your rules: what you have, what slips, what nobody knows ---------- */
+function reglasNow() { const K = knowAll(), g = { si: [], no: [], ver: [], tema: [] }; RULES.forEach(r => { const k = K.get(r.id); g[k.st === 'ver' && !k.bad && !k.last ? 'tema' : k.st].push({ r, k }); }); /* tema: from a class, never wrong and never shown */ g.no.sort((a, b) => b.k.no - a.k.no || b.k.bad - a.k.bad); g.ver.sort((a, b) => b.k.pts - a.k.pts || b.k.bad - a.k.bad); g.si.sort((a, b) => b.k.last - a.k.last); return Object.assign(g, { K, can: RULES.length ? toCheck(K).length : 0 }); }
+const trio = g => { const n = RULES.length || 1; return `<span class="trio" aria-hidden="true">${['si', 'ver', 'no', 'tema'].map(k => (g[k].length ? `<i class="${k}" style="flex:${g[k].length} 1 0"></i>` : '')).join('')}</span>`; };
+/* the offer of a check-up: when there is enough to ask and none was done in the last n days, today included; never before a class */
+const chqBtn = n => (RULES.length && doseKind() !== 'warm' && !Array.from({ length: n }, (x, i) => S.days[dayKey(dayNum() - i)]).some(d => d && d.chq) && toCheck(knowAll()).length >= 8 ? `<button class="btn ghost chq" data-act="focus" data-v="chequeo">Chequeo de tus reglas · 3 min</button>` : '');
+function reglasCard(home) {
+  if (!RULES.length) return ''; const g = reglasNow(), t = dayNum(), was = Array.from(knowAll(t - 7).values()).filter(k => k.st === 'si').length, up = g.si.length - was;
+  return `<button class="card reglas" data-act="sheet" data-k="reglas"><span class="eyebrow">Tus reglas</span><b>${g.si.length ? plural(g.si.length, 'regla ya es tuya', 'reglas ya son tuyas') : RULES.length + ' reglas de tus clases'}</b>${trio(g)}<span class="hint">${up > 0 ? `<b>${up}</b> más que hace una semana · ` : ''}${bPlural(g.no.length, 'se te escapa', 'se te escapan')} · ${bPlural(g.ver.length, 'por comprobar', 'por comprobar')}</span><span class="arrow" aria-hidden="true">›</span></button>${home ? chqBtn(4) : ''}`;
+}
+/* how many more days it has to come out right */
+const falta = k => { const n = Math.max(1, Math.ceil(k.need - k.pts)); return n < 2 ? 'Falta una vez más, otro día' : 'Faltan ' + (n === 2 ? 'dos' : 'tres') + ' veces más, en días distintos'; };
+/* the proof behind each verdict: the last thing said in class, or the days on which it came out right */
+function reglaPrueba(x) {
+  const { r, k } = x, day = n => esc(dLabel(dayKey(n)));
+  if (k.st === 'no') return r.no && keyNum(r.no.d) >= k.no ? `En clase, el ${esc(dLabel(r.no.d))}: <s lang="es">${esc(r.no.x)}</s>` : `Fallo del ${day(k.no)}`;
+  if (k.st === 'si') return r.ok && keyNum(r.ok.d) >= k.last ? `En clase, el ${esc(dLabel(r.ok.d))}: <span lang="es">«${esc(r.ok.x)}»</span>` : `Bien, la última vez el ${day(k.last)}`;
+  return k.again ? `Bien el ${day(k.last)}. ¿Sigue ahí?` : k.pts > 0 && k.last > k.no ? `Bien el ${day(k.last)}. ${falta(k)}` : k.no ? `Un fallo el ${day(k.no)}. Desde entonces no ha salido` : 'Sin probar';
+}
+function reglasSheet(head) {
+  const g = reglasNow(), fila = (x, act) => `<li><div><b lang="es">${esc(x.r.n)}</b>${act ? `<button class="link" data-act="focus" data-v="regla:${esc(x.r.id)}">Practicar</button>` : ''}</div>${x.r.en && x.k.st !== 'si' ? `<span lang="en">${esc(x.r.en)}</span>` : ''}<span class="hint">${reglaPrueba(x)}</span></li>`;
+  const bloque = (k, t, open, act) => (g[k].length ? `<details class="regs ${k}"${open ? ' open' : ''}><summary><i class="${k}"></i>${t}<b>${g[k].length}</b></summary><ul>${g[k].map(x => fila(x, act)).join('')}</ul></details>` : '');
+  return head('Tus reglas') + `<div class="sec"><p class="lede">Una regla es tuya cuando te sale bien sin ayuda en dos o tres días distintos, aquí o hablando en clase, y desde entonces no la has fallado. Que un fallo sea antiguo no dice nada: puede que ya lo tengas, puede que no. Por eso la app te pregunta.</p>${trio(g)}
+${g.can >= 2 ? '<button class="btn" data-act="focus" data-v="chequeo">Hacer un chequeo de tres minutos</button>' : '<p class="note">Hoy no hay más que comprobar. Vuelve en un par de días.</p>'}
+${bloque('no', 'Se te escapan', true, true)}${bloque('ver', 'Por comprobar', false, true)}${bloque('si', 'Las tienes', false, false)}${bloque('tema', 'Nunca las has fallado', false, true)}
+<p class="hint">La lista sale de tus clases y de tus respuestas. Una regla que tienes descansa de dos semanas a cuatro meses, y luego la app te la pregunta otra vez.</p></div>`;
+}
+/* what a round brings besides its answers, the same on every end screen */
+const finBan = d => `${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}`, finFz = d => `${d.gotFz ? '<p class="note">Siete días seguidos: ganaste un comodín. Salva tu racha si un día fallas.</p>' : ''}`, finEx = d => `${d.ex ? `<div class="card unlock"><p class="eyebrow">Frase nueva en tu colección</p><p class="es" lang="es">${esc(d.ex.es)}</p><p class="en" lang="en">${esc(d.ex.en)}</p><p class="exm" lang="es">${esc(d.ex.ex)}</p>${canSpeak() ? `<button class="link" data-act="say" data-v="${esc(d.ex.ex)}">Escuchar</button>` : ''}</div>` : ''}`;
+/* the result of a check-up */
+function chequeoFin(d) {
+  const L = d.chk.filter(x => x.r && RULES.some(r => r.id === x.r)), K = knowAll(), of = f => L.filter(f).map(x => RULES.find(r => r.id === x.r)), si = of(x => x.st === 'si'), no = of(x => x.st !== 'si' && x.res === 'no'), mid = of(x => x.st !== 'si' && x.res === 'ok'), casi = of(x => x.st !== 'si' && x.res === 'near'), bien = L.filter(x => x.res === 'ok'), W = d.chk.filter(x => x.w && IDX[x.w]), rest = si.reduce((n, r) => n + r.ids.filter(id => CARDSET.has(id) && (!S.srs[id] || isDue(id))).length, 0);
+  const li = (k, t, R, x, y) => (R.length ? `<div class="regs ${k}"><p class="lab"><i class="${k}"></i>${t}</p><ul>${R.map(r => `<li><b lang="es">${esc(r.n)}</b>${x && r.en ? `<span lang="en">${esc(r.en)}</span>` : ''}${y ? `<span>${falta(K.get(r.id))}</span>` : ''}</li>`).join('')}</ul></div>` : '');
+  return `<section class="fin"><p class="eyebrow">Chequeo</p><h1>${si.length ? (si.length === 1 ? 'Una regla ya es tuya' : si.length + ' reglas ya son tuyas') : bien.length === L.length && L.length > 1 ? bien.length + ' de ' + L.length + ': todo bien' : mid.length > no.length ? 'Vas por buen camino' : 'Ahora sabemos qué practicar'}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p>${finBan(d)}${rest ? `<p class="banner">${bPlural(rest, 'azulejo sale', 'azulejos salen')} de tu lista</p>` : ''}
+<div class="card sec">${li('si', 'Las tienes', si)}${li('ver', 'Bien, van camino de ser tuyas', mid, false, true)}${li('ver', 'Casi. Te las pregunto otro día', casi)}${li('no', 'Todavía no te salen siempre. Las practicamos más', no, true)}${W.length ? `<p class="lab">Palabras</p><p lang="es">${W.map(x => (x.res === 'no' ? '<s>' + esc(IDX[x.w].a) + '</s>' : esc(IDX[x.w].a))).join(' · ')}</p>` : ''}</div>${finFz(d)}${finEx(d)}<div class="card sec">${retosHtml(d.retos)}</div>
+<div class="row"><button class="btn ghost" data-act="sheet" data-k="reglas">Todas tus reglas</button><button class="btn" data-act="home" id="go">Listo</button></div></section>`;
 }
 /* one line, your grade after each class; the steps of the scale are its grid */
 function notaChart(N) {
@@ -3094,7 +3321,7 @@ function vClases() {
   else if (!can) imp = '<p class="lede">Aquí no se pueden leer capturas. Mándalas a Claude en el chat y él las añade.</p>';
   else imp = `${S.caps.img ? `<div class="field"><label for="imp-files">Capturas de Preply</label><input type="file" id="imp-files" accept="image/*" multiple><p class="hint">${im.files.length ? plural(im.files.length, 'captura elegida', 'capturas elegidas') + '.' : 'Las pestañas Feedback, Progress y Vocabulary de Lesson Insights.'}</p></div>` : ''}<div class="field"><label for="imp-text">${S.caps.img ? 'O pega el texto' : 'Pega el texto de Lesson Insights'}</label><textarea class="inp" id="imp-text" rows="4" autocomplete="off">${esc(im.text)}</textarea></div>${im.err ? `<p class="note" role="status">${esc(im.err)}</p>` : ''}<button class="btn" data-act="impread">Leer con Google</button>`;
   return `<section class="sec"><p class="eyebrow">Clases</p><h1>${plural(L.length, 'clase registrada', 'clases registradas')}</h1><p class="lede">Las clases nuevas llegan solas después de cada clase, si tu ordenador está encendido. Desde el móvil, añade una aquí con capturas de pantalla.</p>${sy && sy.day ? `<p class="hint" id="sync">Última sincronización automática: ${esc(dLabel(sy.day))}.${sy.preply === 'blocked' ? ' No pudo leer Preply. Añade la clase con capturas.' : ''}</p>` : ''}${im.msg ? `<p class="note" role="status">${esc(im.msg)}</p>` : ''}</section>
-${notaCard()}<section class="card sec"><div class="sec-h"><h2>Añadir una clase</h2>${im.st === 'idle' ? `<button class="link" data-act="impopen">${im.open ? 'Cerrar' : 'Abrir'}</button>` : ''}</div>${im.open || im.st !== 'idle' ? imp : ''}</section>
+${notaCard()}${reglasCard()}<section class="card sec"><div class="sec-h"><h2>Añadir una clase</h2>${im.st === 'idle' ? `<button class="link" data-act="impopen">${im.open ? 'Cerrar' : 'Abrir'}</button>` : ''}</div>${im.open || im.st !== 'idle' ? imp : ''}</section>
 <ul class="les">${L.slice(0, 20).map(lessonRow).join('')}</ul>`;
 }
 
@@ -4316,7 +4543,9 @@ const canDrop = (T, w) => { const i = T.indexOf(w), at = j => norm(T[j] || ''); 
 const JUDGED = ['ordenar', 'vbuild', 'traducir', 'vtype', 'escribir'];
 function mark(it, res, info) {
   const r = S.run, c = it.c, ui = r.ui, t = it.type, typed = info.given, mine = answered(c, t, { given: typed }); if (ui.otra && res === 'no') res = 'near'; // his first answer was right too
-  if (res === 'ok' || it.back || !mindOn() || !mine || (c.vb && formsOf(typed).length) || JUDGED.indexOf(t) < 0 || info.tilde || info.note === 'tilde' || info.note === 'art' || (c.t === 'gap' && t === 'escribir' && c.o.some(o => o !== c.a && norm(o) === norm(typed)))) return resolve(res, info);
+  // the app's own verdict. In a check, a word it does not know is not called wrong
+  const own = () => (it.kind === 'check' && res === 'no' && (t === 'escribir' ? !noDuda(c, typed) : t === 'traducir' && !c.o.some(o => o !== c.a && norm(full(Object.assign({}, c, { a: o }))) === norm(typed))) ? resolve('near', Object.assign(info, { note: 'duda', head: 'No lo sé seguro' })) : resolve(res, info));
+  if (res === 'ok' || it.back || !mindOn() || !mine || (c.vb && formsOf(typed).length) || JUDGED.indexOf(t) < 0 || info.tilde || info.note === 'tilde' || info.note === 'art' || (c.t === 'gap' && t === 'escribir' && c.o.some(o => o !== c.a && norm(o) === norm(typed)))) return own();
   const here = () => S.run === r && r.q[r.i] === it && r.st === 'ask' && r.ui === ui && ui.m === 'mira'; ui.m = 'mira'; ui.val = typed; render();
   const late = new Promise((a, no) => setTimeout(() => no(Object.assign(new Error('slow'), { code: 'slow' })), 3000));
   Promise.race([judge(c, mine, true), late]).then(j => {
@@ -4325,8 +4554,8 @@ function mark(it, res, info) {
     if (good && !ui.otra && (t === 'vtype' || t === 'escribir' || (t === 'traducir' && j.v === 'other'))) { ui.otra = typed; ui.val = ''; if (j.v === 'ok') keepAlt(c, mine); persist(); S.afterRender = () => { const a = $('#ans'); if (a) a.focus(); }; return render(); }
     if (good) { if (j.v === 'ok') keepAlt(c, mine); return resolve('ok', { given: typed, mine, alt: 1 }); }
     const point = pointOf(c), has = point && (' ' + norm(typed) + ' ').indexOf(' ' + norm(point) + ' ') >= 0; // the words the card is about are right: one slip elsewhere is a near miss
-    resolve(res === 'no' && j.v === 'near' && has && t !== 'escribir' ? 'near' : res, Object.assign(info, { jw: j.why, bad: j.bad, fix: j.fix, note: j.why ? '' : info.note }));
-  }).catch(() => { if (here()) { ui.m = ''; resolve(res, info); } });
+    resolve(res === 'no' && j.v === 'near' && ((has && t !== 'escribir') || (it.kind === 'check' && t === 'escribir' && !noDuda(c, typed) && norm(j.fix || '') !== norm(full(c)))) ? 'near' : res, Object.assign(info, { jw: j.why, bad: j.bad, fix: j.fix, note: j.why ? '' : info.note }));
+  }).catch(() => { if (here()) { ui.m = ''; own(); } });
 }
 function doCheck() {
   const r = S.run; if (!r || r.st !== 'ask' || r.ui.m) return; const it = r.q[r.i], c = it.c, t = it.type, ui = r.ui, el = $('#ans'), val = el ? el.value.trim() : '';
@@ -4352,7 +4581,7 @@ function doCheck() {
   }
   if (el) el.blur();
   let res;
-  if (t === 'escribir' || t === 'caza') res = checkText(val, it.back && c.id.startsWith('g:') ? [c.a,full(c)] : [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' });
+  if (t === 'escribir' || t === 'caza') { res = checkText(val, it.back && c.id.startsWith('g:') ? [c.a,full(c)] : [c.a], { strict: strictOf(c), wrong: c.o, forms: !!c.vb || c.cat === 'subj' || c.cat === 'past' }); if (it.kind === 'check' && res.note === 'typo' && otherEnd(val, c.a)) res = { res: 'no' }; }
   else if (t === 'vtype') { // the whole answer as the panel shows it, or any one of its alternatives; one word short or over is a near miss
     const L = [c.a].concat(alts(c.a)), nosp = x => norm(x).replace(/ /g, ''), prep = new Set(['a', 'de', 'en', 'con', 'por', 'que']); res = checkText(val, L, { art: true });
     if (res.res !== 'ok') { const j = L.find(a => nosp(a) === nosp(val)); if (j) res = { res: 'ok', note: norm(j).indexOf(' ') < 0 ? 'junto' : 'aparte' }; }
@@ -4369,13 +4598,20 @@ function doCheck() {
 }
 
 /* ---------- capabilities and sync ---------- */
-function mergeSrs(items) { if (!items) return; for (const id in items) { const r = items[id], l = S.srs[id]; if (r && typeof r.d === 'number' && (!l || (r.l || 0) >= (l.l || 0))) S.srs[id] = { b: r.b || 0, s: r.s || 0, w: r.w || 0, d: r.d, l: r.l || 0 }; } }
+/* the answers of both devices. a: the older entry, b: the newer one. An answer marked again a moment later replaces the first; an app that does not keep the list yet still shows in its numbers
+   how its last answer went */
+function joinH(a, b) {
+  const ok = x => (x && Array.isArray(x.h) ? x.h.filter(n => Number.isInteger(n) && n > 0) : null), A = ok(a), B = ok(b); if (!A) return B ? lastH(B) : null;
+  if (!B) return lastH(A.concat(!((b.l || 0) > (a.l || 0)) ? [] : (b.w || 0) > (a.w || 0) ? [ansAt(b.l, 0)] : (b.b || 0) > (a.b || 0) ? [ansAt(b.l, 1)] : [])); // the same level: it may have been almost right
+  const at = n => Math.floor(n / 10); return lastH(A.filter(n => !B.some(m => Math.abs(at(m) - at(n)) <= 5)).concat(B));
+}
+function mergeSrs(items) { if (!items) return; for (const id in items) { const r = items[id], l = S.srs[id]; if (r && typeof r.d === 'number' && (!l || (r.l || 0) >= (l.l || 0))) { const h = joinH(l, r); S.srs[id] = { b: r.b || 0, s: r.s || 0, w: r.w || 0, d: r.d, l: r.l || 0 }; if (h) S.srs[id].h = h; } } }
 function mergeStats(r) {
   const tot = d => (d ? postCount(d) + Object.keys(d.a || {}).reduce((s, k) => s + ((d.a[k] || [])[1] || 0), 0) + (d.ct && typeof d.ct === 'object' && !Array.isArray(d.ct) ? ['modo', 'pas'].reduce((s, k) => s + (Array.isArray(d.ct[k]) && typeof d.ct[k][1] === 'number' && isFinite(d.ct[k][1]) && d.ct[k][1] > 0 ? d.ct[k][1] : 0), 0) : 0) + Object.keys(d.bl || {}).length * 100 + (d.wpm ? 1 : 0) + (d.xp || 0) / 1000 : -1);
   // both devices used on one day: the fuller record, with what only the other one has. A new object only when something changed (redo() checks for that)
   const days = r.days || {}; for (const k in days) {
     const a = S.days[k], b = JSON.parse(JSON.stringify(days[k])); if (!a) { S.days[k] = b; continue; } const was = JSON.stringify(a), more = tot(b) > tot(a), w = more ? b : JSON.parse(was), l = more ? a : b;
-    w.bl = Object.assign({}, l.bl, w.bl); ['xp', 'ses', 'st', 'cb', 'nc', 'nt', 'nv', 'nvb', 'ng', 'chest', 'chf', 'fr', 'tg', 'sp', 'vbs', 'wpm', 'un', 'wu', 'cht'].forEach(f => { if ((l[f] || 0) > (w[f] || 0)) w[f] = l[f]; }); if (JSON.stringify(w) !== was) S.days[k] = w;
+    w.bl = Object.assign({}, l.bl, w.bl); ['xp', 'ses', 'st', 'cb', 'chq', 'nc', 'nt', 'nv', 'nvb', 'ng', 'chest', 'chf', 'fr', 'tg', 'sp', 'vbs', 'wpm', 'un', 'wu', 'cht'].forEach(f => { if ((l[f] || 0) > (w[f] || 0)) w[f] = l[f]; }); if (JSON.stringify(w) !== was) S.days[k] = w;
   }
   S.best = Math.max(S.best, r.best || 0);
 }
@@ -4421,7 +4657,7 @@ async function syncDown() {
     () => db.collection('cards').limit(1000).get(), () => db.doc('state/srs').get(), () => db.doc('state/stats').get(),
     () => db.collection('attempts').orderBy('t', 'desc').limit(60).get(), () => db.collection('lessons').limit(300).get(),
     () => db.doc('sync/last').get(), () => db.doc('state/game').get(), () => db.collection('stories').limit(300).get(),
-    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get()
+    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get(), () => db.doc('coach/rules').get()
   ].map(read));
   clearTimeout(timer); syncing = false;
   if (res.some(Boolean)) { S.note = ''; lastSync = Date.now(); }
@@ -4446,6 +4682,7 @@ async function syncDown() {
     if (res[10]) { setVars(rows(res[10])); try { localStorage.setItem(VARS_LS, JSON.stringify(Object.keys(VARS).map(id => ({ id, v: VARS[id] })))); } catch (e) { /* storage full: next start waits for the sync */ } }
     if (res[9] && res[9].exists) { const P = res[9].data() || {}; if (typeof P.day === 'string') S.coach = P; }
     if (res[11] && res[11].exists) { const P = res[11].data() || {}; if (Array.isArray(P.hist)) S.nivel = P; }
+    if (res[12] && res[12].exists) { const P = res[12].data() || {}; if (Array.isArray(P.list)) { setRules(P); try { localStorage.setItem(RULES_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full: next start waits for the sync */ } } }
   } catch (e) { /* keep what this device already has */ }
   rebuild(); settle(); applyBoost(); persist(); soft(); warmSoon(); lateFix();
 }
@@ -4582,8 +4819,8 @@ const act = {
   g(b) {
     const sp = S.sp; if (!sp || sp.st !== 'go' || sp.lock) return; if (isC(sp)) return spAns(sp, b.dataset.v); const w = sp.order[sp.i % sp.order.length], right = FEMSET.has(w) ? 'la' : 'el', ok = b.dataset.v === right, id = 'g:' + w;
     sp.n++; rec('art', ok);
-    if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', {}); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
-    else { sp.miss.push(right + ' ' + w); grade(id, 'no', {}); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
+    if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', { off: 1 }); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
+    else { sp.miss.push(right + ' ' + w); grade(id, 'no', { off: 1 }); persist(); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
   },
   rec() { if (S.h && S.h.st === 'ready' && dictOn() && (!S.caps.dict.byEar || allowed('rec'))) recStart(); },
   reenvia() { recEnd(true); },
@@ -4634,9 +4871,9 @@ const act = {
   vbp(b) {
     const vb = S.vb; if (!vb || vb.st !== 'go' || vb.lock || !vb.cur || vb.pick != null) return;
     const c = vb.cur, v = b.dataset.v, ok = v === c.a; vb.n++; rec(c.cat, ok);
-    if (ok) { vb.ok++; if (isDue(c.id)) grade(c.id, 'ok', {}); sfx('tap'); buzz(8); vb.i++; vbNext(); paintVb(); return; }
+    if (ok) { vb.ok++; if (isDue(c.id)) grade(c.id, 'ok', { off: 1 }); sfx('tap'); buzz(8); vb.i++; vbNext(); paintVb(); return; }
     // a miss enters your reviews and comes back tomorrow, to type
-    vb.miss.push(full(c)); logErr(c, 'sprint', v, 'no'); grade(c.id, 'no', {}); vb.pick = v; vb.lock = true; sfx('no'); buzz([18, 50, 18]); paintVb();
+    vb.miss.push(full(c)); grade(c.id, 'no', { off: 1 }); logErr(c, 'sprint', v, 'no'); persist(); vb.pick = v; vb.lock = true; sfx('no'); buzz([18, 50, 18]); paintVb();
     setTimeout(() => { if (S.vb !== vb || vb.st !== 'go') return; vb.lock = false; vb.i++; vbNext(); paintVb(); }, 1600);
   },
   stopen(b) { stOpen(b.dataset.id); },
@@ -4758,7 +4995,7 @@ function boot() {
   window.addEventListener('pagehide', pushNow);
   // platform.js asks this before reloading into a new version of the app
   window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
-  if (window.__MKTEST) window.__mk = { S, plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
+  if (window.__MKTEST) window.__mk = { S, setRules, know, knowAll, toCheck, probe, onPoint, tells, startOf, verbOf, noDuda, otherEnd, lastH, otraPersona, joinH, pickChecks, buildChequeo, reglasNow, reglasSheet, reglasCard, chequeoFin, pastOf, ansAt, rules: () => RULES, ruleOf: id => RULEOF.get(id), plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
