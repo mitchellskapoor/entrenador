@@ -5,10 +5,11 @@
 
      db         the trainer's documents, kept in your own backend (config.js) behind a passphrase,
                 with a copy on the device so it opens and saves with no signal
-     dictation  the browser's speech recognition, where the browser has one
+     ear        a recording of what you say, written down word for word by the backend's tutor function (Gemini)
+     dictation  the same ear behind the interface the trainer knows, or the browser's speech recognition where that is all there is
      tts        natural Spanish voices (Gemini) through the backend's voz function, kept on the phone
                 once heard; the trainer falls back to the phone's own voice when they are not set up
-     sample     corrections and screenshot import, through the same backend
+     sample     corrections and screenshot import, through the tutor function (or Claude, when the server has a key for it)
 */
 (() => {
   const CFG = window.MK_CONFIG || {};
@@ -19,12 +20,12 @@
   const TOKEN = 'mk-es-token', CACHE = 'mk-es-remote-v1', OUTBOX = 'mk-es-outbox-v1';
   let token = ls.get(TOKEN, '');
   async function call(action, body, anon) {
-    let r;
+    let r; const used = token;
     try {
       r = await fetch(CFG.api, { method: 'POST', headers: Object.assign({ 'content-type': 'application/json' }, anon ? {} : { authorization: 'Bearer ' + token }), body: JSON.stringify(Object.assign({ action }, body || {})) });
     } catch (e) { throw fail('offline'); }
     let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
-    if (r.status === 401 && !anon) { token = ''; ls.set(TOKEN, ''); gate(); }
+    if (r.status === 401 && !anon && used === token) { token = ''; ls.set(TOKEN, ''); gate(); } // a late no to an old session does not close the new one
     if (!r.ok) throw Object.assign(fail((j && j.error) || 'http'), { status: r.status });
     return j;
   }
@@ -84,13 +85,14 @@
   /* ---------- db: backend documents, cached on the device, writes queued until they arrive ---------- */
   let cache = ls.get(CACHE, null), outbox = ls.get(OUTBOX, {}), lastPull = 0, pulling = null, flushT = 0, flushing = false;
   const clone = v => JSON.parse(JSON.stringify(v));
-  const read = (col, id) => { const k = col + '/' + id; if (k in outbox) return outbox[k]; return cache && cache[col] ? cache[col][id] : undefined; };
+  // progress (state) is merged, not replaced: once the server's copy has arrived it is what gets read, also while an older one of this phone still waits to be sent
+  const read = (col, id) => { const k = col + '/' + id; if (k in outbox && (col !== 'state' || !lastPull)) return outbox[k]; return cache && cache[col] ? cache[col][id] : undefined; };
   const ids = col => { const s = new Set(Object.keys((cache && cache[col]) || {})); for (const k in outbox) { if (k.startsWith(col + '/')) s.add(k.slice(col.length + 1)); } return Array.from(s); };
   function pull() {
     if (pulling) return pulling;
     pulling = call('pull').then(r => {
       const c = {}; for (const d of r.docs || []) (c[d.col] = c[d.col] || {})[d.id] = d.data;
-      cache = c; ls.set(CACHE, cache); lastPull = Date.now();
+      cache = c; ls.set(CACHE, cache); lastPull = Date.now(); later(4000); try { dispatchEvent(new Event('mk-pulled')); } catch (e) { /* very old browsers */ } // the trainer merges it, also when it comes late
     }).finally(() => { pulling = null; });
     return pulling;
   }
@@ -100,9 +102,11 @@
     if (navigator.onLine === false || Date.now() - lastPull < 30000) return;
     const p = pull().catch(() => {});
     await Promise.race([p, new Promise(r => setTimeout(r, cache ? 3000 : 12000))]);
+    if (!cache) throw fail('offline'); // nothing has ever arrived on this phone: that is not an empty account
   }
   async function flush() {
-    if (flushing || !token) return; const keys = Object.keys(outbox); if (!keys.length) return;
+    if (flushing || !token || !lastPull) return; const keys = Object.keys(outbox); // nothing is sent before the server's copy has been seen: a new phone would write its empty progress over the real one
+     if (!keys.length) return;
     flushing = true;
     const sent = keys.map(k => ({ k, v: outbox[k] }));
     try {
@@ -118,7 +122,7 @@
   }
   const later = ms => { clearTimeout(flushT); flushT = setTimeout(flush, ms); };
   const write = (col, id, v) => { outbox[col + '/' + id] = v; ls.set(OUTBOX, outbox); later(800); };
-  addEventListener('online', () => later(200));
+  addEventListener('online', () => { pull().catch(() => {}); later(200); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else later(200); });
   signedIn.then(() => later(200));
   const snap = (id, v) => ({ id, exists: v !== undefined && v !== null, data: () => (v === undefined || v === null ? undefined : clone(v)) });
@@ -144,8 +148,58 @@
     collection: col => query(col, {})
   };
 
-  /* ---------- dictation: the browser's speech recognition ---------- */
+  /* ---------- ear: what you say, word for word ----------
+     mic.js records: it starts in the tap, ends by itself when you stop talking, and lets the microphone go at once. The sound goes to the backend's
+     tutor function, which has Gemini write it down; neither the phone nor the backend keeps it */
+  const TUTOR = CFG.tutor || (CFG.api ? CFG.api.replace(/trainer\/?$/, 'tutor') : ''), hasTutor = !!TUTOR && TUTOR !== CFG.api;
+  async function tutor(body, ms) {
+    for (let n = 0; ; n++) {
+      let r = null, code = ''; const used = token, stop = typeof AbortController !== 'undefined' ? new AbortController() : null, timer = stop ? setTimeout(() => stop.abort(), ms) : 0;
+      try {
+        r = await fetch(TUTOR, Object.assign({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify(body) }, stop ? { signal: stop.signal } : {}));
+        const j = await r.json(); if (r.ok) return j; code = (j && j.error) || 'http';
+      } catch (e) { code = e && e.name === 'AbortError' ? 'slow' : r ? 'http' : 'offline'; } finally { clearTimeout(timer); }
+      if (r && r.status === 404) code = 'no_key'; // the function is not there yet
+      if (r && r.status === 401) { if (used === token) { token = ''; ls.set(TOKEN, ''); gate(); } throw fail('auth'); }
+      if (n >= 1 || (code !== 'busy' && code !== 'upstream' && code !== 'bad_reply')) throw fail(code);
+      await new Promise(ok => setTimeout(ok, 1200));
+    }
+  }
+  const base64 = buf => new Promise((ok, no) => { const f = new FileReader(); f.onload = () => ok(String(f.result).split(',')[1] || ''); f.onerror = () => no(fail('read')); f.readAsDataURL(new Blob([buf])); });
+  function ear() {
+    const M = window.MicRec; if (!hasTutor || !M || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null; // no microphone here
+    let calm = 0; const quiet = () => { clearTimeout(calm); calm = setTimeout(M.idle, 9000); }; // the phone goes back to its own sound mode when nothing was read out
+    return {
+      /* call it inside a tap. o: max, hush (quiet that ends it), lead (time to start talking), all in seconds; level(0 to 1). ready: the microphone
+         delivers sound. end: { audio: base64 WAV, said: seconds of speech, sec: seconds in all }, or an error with a code: denied (detail: user, or
+         instant when the phone refused without asking), unavailable, silent, short, cancelled */
+      listen: o => { clearTimeout(calm); const rec = M.start(o), end = rec.end.then(async r => { quiet(); return { audio: await base64(r.wav), said: r.said, sec: r.sec, why: r.why }; }, e => { quiet(); throw e; }); end.catch(() => {}); return { ready: rec.ready, end, stop: rec.stop, cancel: rec.cancel }; },
+      hear: async audio => String((await tutor({ t: 'oye', audio }, 22000 + Math.round(audio.length / 40))).text || '')
+    };
+  }
+  /* the ear behind the interface of a dictation: nothing is written while you talk, all of it when you stop */
+  function dictationByEar(E) {
+    const subs = { final: new Set(), partial: new Set(), state: new Set(), level: new Set() }, emit = (k, e) => subs[k].forEach(f => { try { f(e); } catch (err) { /* a listener's own error */ } }), on = k => f => { subs[k].add(f); return () => subs[k].delete(f); };
+    let rec = null, job = null, asked = false; const send = async j => { const text = await E.hear(j.audio); if (job === j) { j.audio = ''; emit('final', { text: text + ' ' }); } };
+    return {
+      byEar: true, onFinal: on('final'), onPartial: on('partial'), onState: on('state'), onLevel: on('level'), said: () => (job ? job.said || 0 : 0),
+      start: opts => {
+        if (rec) return Promise.reject(fail('busy')); asked = false;
+        const me = E.listen(Object.assign({ max: 75, hush: 5, lead: 12, level: v => emit('level', v) }, (opts && opts.ear) || {})); rec = me; const j = job = { said: 0, audio: '' };
+        j.p = me.end.then(async r => { j.said = r.said; j.audio = r.audio; await send(j); }).finally(() => { if (rec === me) rec = null; });
+        j.p.catch(() => {}); me.end.then(() => { if (!asked) emit('state', { state: 'idle', reason: 'ended' }); }, () => { if (!asked) emit('state', { state: 'idle', reason: 'ended' }); });
+        return me.ready.then(() => { emit('state', { state: 'listening' }); }, e => { rec = null; const x = fail(e.code === 'denied' ? 'not_granted' : e.code === 'cancelled' ? 'stopped' : 'unavailable', e.code); x.detail = e.detail; throw x; });
+      },
+      stop: async () => { asked = true; if (rec) rec.stop(); if (job) await job.p; },
+      // a recording that could not be sent is kept until the next one: again() sends it once more
+      kept: () => !!(job && job.audio), again: () => { const j = job; if (!j || !j.audio) return Promise.reject(fail('silent')); j.p = send(j); j.p.catch(() => {}); return j.p; },
+      cancel: () => { asked = true; if (rec) rec.cancel(); rec = null; job = null; }
+    };
+  }
+
+  /* ---------- dictation ---------- */
   function dictation() {
+    const E = ear(); if (E) return dictationByEar(E);
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return null;
     const subs = { final: new Set(), partial: new Set(), state: new Set() };
@@ -192,7 +246,7 @@
     };
   }
 
-  /* ---------- sample: Claude, through the backend (needs ANTHROPIC_API_KEY set on the server function) ---------- */
+  /* ---------- sample: corrections, through the tutor function (GEMINI_API_KEY) or Claude (ANTHROPIC_API_KEY) on the backend ---------- */
   function sample() {
     if (!CFG.api) return null;
     const b64 = file => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => rej(fail('images_unavailable')); fr.readAsDataURL(file); });
@@ -201,15 +255,19 @@
       json: async (prompt, opts) => {
         const files = (opts && opts.images) || [];
         const images = await Promise.all(files.map(async f => ({ type: f.type || 'image/png', data: await b64(f) })));
-        try { return await call('ai', { prompt, images }); }
-        catch (e) { throw fail(e.code === 'no_key' ? 'sampling_disabled' : e.code === 'auth' ? 'not_granted' : 'unavailable', e.code); }
+        try {
+          if (hasTutor) { try { return await tutor({ t: 'json', prompt, images }, 45000); } catch (e) { if (e.code !== 'no_key' && e.code !== 'unavailable' && e.code !== 'task') throw e; } } // no such function, or no key: Claude, if the server has one
+          return await call('ai', { prompt, images });
+        }
+        catch (e) { throw fail(e.code === 'no_key' ? 'sampling_disabled' : e.code === 'auth' ? 'session_expired' : ['busy', 'quota', 'offline'].indexOf(e.code) >= 0 ? e.code : 'unavailable', e.code); }
       }
     };
   }
 
   /* ---------- a phone speaks only after a tap: an empty sentence on the first one lets the phone's own voice be used later ---------- */
   if (window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
-    const first = () => {
+    const first = e => {
+      if (e && e.target && e.target.closest && e.target.closest('[data-act=oye],[data-act=rec]')) return;
       ['touchend', 'click', 'keydown'].forEach(k => document.removeEventListener(k, first, true));
       try { if (!speechSynthesis.speaking && !speechSynthesis.pending) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* no voice on this phone */ }
     };
@@ -296,7 +354,7 @@
         const load = again => { drop = giveUp; timer = setTimeout(() => { if (drop === giveUp) drop = null; fin(reject, fail('slow')); }, o.wait || 4500); audio(t, voice, true).then(s => { if (done || my !== turn) return; ready(); start(s, again); }, e => { ready(); fin(reject, e); }); };
         const start = (src, again) => {
           try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-          const mine = () => { if (cur === mine) cur = null; fin(resolve); }; cur = mine;
+          const mine = () => { if (cur === mine) cur = null; if (window.MicRec) MicRec.idle(); fin(resolve); }; cur = mine;
           const broke = code => {
             if (cur !== mine) return; cur = null; clearInterval(guard);
             if (code === 'play' && !again) { drop = giveUp; forget(k).then(() => { if (!done && my === turn) load(true); }); return; }
@@ -320,7 +378,7 @@
     };
   }
 
-  const caps = { db: () => (CFG.api ? signedIn.then(() => db) : null), dictation, sample, tts: () => (CFG.api ? signedIn.then(tts) : null) };
+  const caps = { db: () => (CFG.api ? signedIn.then(() => db) : null), ear: () => (CFG.api ? signedIn.then(ear) : null), mind: () => (CFG.api && hasTutor ? signedIn.then(() => ({ json: prompt => tutor({ t: 'json', prompt }, 32000), fix: (text, written) => tutor({ t: 'corrige', text, written: !!written }, 45000) })) : null), dictation, sample, tts: () => (CFG.api ? signedIn.then(tts) : null) };
   window.claude = { use: async name => (caps[name] ? caps[name]() : null) };
 
   /* ---------- installable, and usable with no signal ---------- */
