@@ -1982,11 +1982,12 @@ function arrange(items) {
 /* met once or twice, still at the first level and due for at most ten days: the latest first */
 const hotFix = c => (FIXID.test(c.id) && !(S.srs[c.id].s > 0) && (S.srs[c.id].w || 0) <= 1 ? 1 : 0); // a slip from his own talking or writing, not asked yet
 const metOnce = L => L.filter(c => { const e = S.srs[c.id]; return !!e && e.b === 1 && (e.s || 0) <= 2 && isDue(c.id) && dayNum() - e.d <= 10 && !isVida(c); }).sort((a, b) => hotFix(b) - hotFix(a) || (S.srs[b.id].l || 0) - (S.srs[a.id].l || 0));
-/* what came up in the classes of the last ten days (or in the class of that date) and has not been asked yet: two corrections for every word, the newest
-   class first, and its words in the coach's order of use */
+/* what came up in the classes of the last two weeks (or in the class of that date) and has not been asked yet: two corrections or drills for every word,
+   the newest class first, and its words in the coach's order of use */
 function recents(date) {
-  const t = dayNum(), W = planList('words'), at = c => { const i = W.indexOf(c.id); return i < 0 ? 99 : i; }, L = CARDS.filter(c => { if (S.srs[c.id] || isVida(c) || c.k) return false; const d = cardDate(c); return !!d && (date ? d === date : keyNum(d) <= t && t - keyNum(d) <= 14); });
-  const word = c => c.t === 'flash' && !!c.q, day = (a, b) => (cardDate(a) < cardDate(b) ? 1 : cardDate(a) > cardDate(b) ? -1 : 0), fix = L.filter(c => !word(c)).sort((a, b) => day(a, b) || a.id.localeCompare(b.id, 'en', { numeric: true })), wd = L.filter(word).sort((a, b) => day(a, b) || at(a) - at(b)), out = [];
+  const t = dayNum(), W = planList('words'), at = c => { const i = W.indexOf(c.id); return i < 0 ? 99 : i; }, L = CARDS.filter(c => { if (S.srs[c.id] || isVida(c) || (c.k && c.k !== 'tema')) return false; const d = cardDate(c); return !!d && (date ? d === date : keyNum(d) <= t && t - keyNum(d) <= 14); });
+  const word = c => c.t === 'flash' && !!c.q, day = (a, b) => (cardDate(a) < cardDate(b) ? 1 : cardDate(a) > cardDate(b) ? -1 : 0), fix = L.filter(c => !word(c)).sort((a, b) => day(a, b) || (a.k ? 1 : 0) - (b.k ? 1 : 0) || a.id.localeCompare(b.id, 'en', { numeric: true })), // his own corrections, then the drills on the grammar of that class
+    wd = L.filter(word).sort((a, b) => day(a, b) || at(a) - at(b)), out = [];
   while (fix.length || wd.length) out.push.apply(out, fix.splice(0, 2).concat(wd.splice(0, 1))); return out;
 }
 function buildSession(kind) {
