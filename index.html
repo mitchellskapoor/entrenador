@@ -559,7 +559,10 @@ button.chip { border: 0; cursor: pointer; }
 .st-q .opt { min-height: 50px; font-size: 16.5px; font-weight: 600; text-align: left; }
 
 .hero .quick { grid-column:1 / -1; display:flex; gap:7px; align-items:center; justify-content:center; background:rgba(0,0,0,.14); border:1px solid rgba(255,255,255,.32); color:#fff; border-radius:14px; padding:10px; min-height:44px; font:700 16px/1.2 var(--f-d); }
-.quick svg { color:var(--gold); width:17px; height:17px; }
+.quick svg { color:var(--gold); width:17px; height:17px; flex:none; }
+.hero .quicks { grid-column:1 / -1; display:flex; gap:10px; }
+.hero .quicks .quick { flex:1; justify-content:flex-start; padding:8px 12px; text-align:left; line-height:1.15; }
+.quick small { display:block; margin-top:2px; font:600 13px/1.2 var(--f-b); opacity:.86; }
 .rr-lead { color:var(--ink2); font-size:15px; }
 .rr-links { display:flex; justify-content:space-evenly; gap:6px; flex-wrap:wrap; }
 .rr-links button { min-height:44px; }
@@ -1945,7 +1948,15 @@ function weakCat() {
   return best;
 }
 /* a short focused round: one weak kind of mistake, or ('fallos') the items you have missed most */
+const claseDe = f => ((/^clase:(\d{4}-\d{2}-\d{2})$/.exec(String(f || '')) || [])[1] || ''), focusName = f => (claseDe(f) ? 'Clase del ' + dLabel(claseDe(f)) : 'Refuerzo: ' + (f === 'fallos' ? 'tus fallos' : CAT[f].n.toLowerCase())), isFocus = f => f === 'fallos' || !!CAT[f] || !!claseDe(f);
+/* one class: what has not been asked yet first (its corrections, then its words), then what is due, then the weakest of the rest; ten at most */
+function buildClase(date) {
+  const mine = CARDS.filter(c => cardDate(c) === date && S.srs[c.id] && !isVida(c)), out = recents(date).slice(0, clamp(newLeft(), 4, 7)).map(c => ({ c, type: typeFor(c, 0), kind: 'new' }));
+  mine.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || (boxOf(a.id) - boxOf(b.id))).slice(0, 10 - out.length).forEach(c => out.push({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' }));
+  return arrange(out.map(varied));
+}
 function buildFocus(cat) {
+  if (claseDe(cat)) return buildClase(claseDe(cat));
   const fallos = cat === 'fallos', all = CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean)).filter(c => !isVida(c));
   const seen = all.filter(c => S.srs[c.id] && (fallos ? (S.srs[c.id].w || 0) > 0 : c.cat === cat));
   seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
@@ -1971,6 +1982,13 @@ function arrange(items) {
 /* met once or twice, still at the first level and due for at most ten days: the latest first */
 const hotFix = c => (FIXID.test(c.id) && !(S.srs[c.id].s > 0) && (S.srs[c.id].w || 0) <= 1 ? 1 : 0); // a slip from his own talking or writing, not asked yet
 const metOnce = L => L.filter(c => { const e = S.srs[c.id]; return !!e && e.b === 1 && (e.s || 0) <= 2 && isDue(c.id) && dayNum() - e.d <= 10 && !isVida(c); }).sort((a, b) => hotFix(b) - hotFix(a) || (S.srs[b.id].l || 0) - (S.srs[a.id].l || 0));
+/* what came up in the classes of the last ten days (or in the class of that date) and has not been asked yet: two corrections for every word, the newest
+   class first, and its words in the coach's order of use */
+function recents(date) {
+  const t = dayNum(), W = planList('words'), at = c => { const i = W.indexOf(c.id); return i < 0 ? 99 : i; }, L = CARDS.filter(c => { if (S.srs[c.id] || isVida(c) || c.k) return false; const d = cardDate(c); return !!d && (date ? d === date : keyNum(d) <= t && t - keyNum(d) <= 14); });
+  const word = c => c.t === 'flash' && !!c.q, day = (a, b) => (cardDate(a) < cardDate(b) ? 1 : cardDate(a) > cardDate(b) ? -1 : 0), fix = L.filter(c => !word(c)).sort((a, b) => day(a, b) || a.id.localeCompare(b.id, 'en', { numeric: true })), wd = L.filter(word).sort((a, b) => day(a, b) || at(a) - at(b)), out = [];
+  while (fix.length || wd.length) out.push.apply(out, fix.splice(0, 2).concat(wd.splice(0, 1))); return out;
+}
 function buildSession(kind) {
   kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
   const p = plan(), ease = kind === 'ease', short = !ease && shortDose(), heavy = p.rev.length >= HEAVY;
@@ -1983,8 +2001,8 @@ function buildSession(kind) {
   const review = c => { put(c, typeFor(c), 'rev'); got[grp(c)]++; if (uphill(c)) up++; if (isG(c)) nG++; }, fits = c => c && !inS.has(c.id) && first.length < size && (!uphill(c) || up < maxUp);
   // met once and due again: these come before anything new, in its place. In the queue they would stand behind what you already know, and be lost. First the
   // latest, which can still be saved; then the one that has waited longest; then the next latest
-  const L1 = metOnce(p.rev.filter(c => [1, 4].indexOf(p.tier(c)) >= 0 || isG(c))); if (L1.length) review(L1[0]);
-  [L1[L1.length - 1], L1[1]].slice(0, ease ? 0 : short ? 1 : 2).forEach(c => { if (fits(c)) review(c); });
+  const rcN = ease ? 0 : recents().length; const L1 = metOnce(p.rev.filter(c => [1, 4].indexOf(p.tier(c)) >= 0 || isG(c))); if (L1.length) review(L1[0]);
+  [L1[L1.length - 1], L1[1]].slice(0, ease ? 0 : short ? (rcN ? 0 : 1) : rcN ? 1 : 2).forEach(c => { if (fits(c)) review(c); });
   const again = first.map(x => x.c.id), kept = new Set(again);
   // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry;
   // with corrections waiting (p.three) at least three tiles: two from list A, one from list B, then list A again
@@ -1997,7 +2015,9 @@ function buildSession(kind) {
     // a noun whose gender went wrong in class has its turn every third day
     if (heavy && A.length) { const g = A.findIndex(c => c.id.indexOf('g:') === 0), ng = [0, 1, 2].some(i => (S.days[dayKey(dayNum() - i)] || {}).ng), x = g >= 0 && !ng ? A.splice(g, 1)[0] : kind === 'post' && p.ownN > 0 ? null : p.W[0] || (dayNum() % 2 ? B.find(c => c.k === 'refuerzo') : null); B.length = 0; if (x) A.unshift(x); }
     const nNew = heavy ? clamp((kind === 'post' ? 3 : 2) - newDone(), 0, Math.min(p.today, kind === 'post' ? 2 : 1)) : short ? Math.min(p.today, kind === 'post' ? 2 : 1) : p.today;
-    for (let i = 0, k = Math.min(Math.max(kind === 'post' ? 1 : 0, nNew - again.length), newLeft() - vida.filter(x => x.kind === 'new').length); i < k; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
+    // the last classes have places of their own, however much waits behind: without them nothing of a class was asked for weeks
+    const free = Math.max(0, newLeft() - vida.filter(x => x.kind === 'new').length), rc = recents().slice(0, Math.min(free, kind === 'post' ? (short ? 2 : 3) : short ? 1 : 2)); rc.forEach(c => { put(c, typeFor(c, 0), 'new'); [A, B].forEach(L => { const i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }); });
+    for (let i = rc.length, k = Math.min(Math.max(kind === 'post' ? 1 : 0, nNew - again.length), free); i < k; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
   // a comeback dose leaves out of the first pass what you have never got right and what you missed twice. Second pass: the rest in order
@@ -2009,8 +2029,8 @@ function buildSession(kind) {
   // some would never reach the front of the queue, however long they wait, so the one that has waited longest gets a place of its own: of what the coach asked
   // for, of the nouns, and (every other day) of the tiles missed most. A short dose has one such place, for the first two by turns
   const oldest = L => L.filter(c => !inS.has(c.id) && !backs.some(x => x.c.id === c.id)).sort((a, b) => (S.srs[a.id].l || 0) - (S.srs[b.id].l || 0))[0], even = dayNum() % 2 === 0;
-  const ask = () => oldest(p.rev.filter(c => p.tier(c) === 0 && !isG(c))), gen = () => oldest(p.rev.filter(isG)), stuck = () => oldest(p.rev.filter(c => tough(c.id) && p.tier(c) > 0 && !isG(c)));
-  (ease ? [] : short ? [even ? ask : gen] : even ? [ask, gen, stuck] : [ask, gen]).forEach(f => { const c = f(); if (fits(c)) { review(c); kept.add(c.id); } });
+  const ask = () => oldest(p.rev.filter(c => p.tier(c) === 0 && !isG(c))), gen = () => oldest(p.rev.filter(isG)), stuck = () => oldest(p.rev.filter(c => tough(c.id) && p.tier(c) > 0 && !isG(c))), word = () => p.rev.find(c => p.tier(c) === 4 && !inS.has(c.id) && !uphill(c));
+  (ease ? [] : short ? [[ask, gen, word][dayNum() % 3]] : rcN ? [word, even ? ask : gen] : even ? [ask, gen, stuck] : [ask, gen]).forEach(f => { const c = f(); if (fits(c)) { review(c); kept.add(c.id); } });
   const order = backs.length ? backs.map(x => x.c.base || x.c).concat(p.rev.filter(c=>!backs.some(x=>x.c.id===c.id))) : p.rev;
   for (const c of order) { if (first.length >= size) break; if (inS.has(c.id) || got[grp(c)] >= cap[grp(c)] || (isG(c) && nG >= 2) || hard(c) || (!ease && uphill(c) && up >= maxUp)) continue; review(c); }
   for (const any of [false, true]) for (const c of p.rev) { if (first.length >= size) break; if (!inS.has(c.id) && (any || !uphill(c))) put(c, typeFor(c), 'rev'); }
@@ -2213,7 +2233,7 @@ function leave() {
 /* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
    Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
    graded and saved when given, so continuing only rebuilds the run: nothing is graded or rewarded twice */
-const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '5';
+const RUN_LS = 'mk-es-run-v1', RUN_V = 1, RUN_TTL = 6 * 36e5, NEWS_LS = 'mk-es-news-v1', NEWS_V = '6';
 let newsOff = false; // "Vale" tapped while storage refused to keep it
 const known = id => { if (id.indexOf('v:') !== 0) return !!item(id); const m = /^v:([a-záéíóúñ]+):(subj|indef|part|fut|pres)$/.exec(id); return !!m && vOk(m[1], m[2]); }; // as item(), without building a verb sentence
 const fitsType = (c, t) => (t === 'genero' ? c.id.indexOf('g:') === 0 : ['vtype', 'vchoose', 'vflip', 'vbuild'].indexOf(t) >= 0 ? c.t === 'flash' : c.t === 'gap');
@@ -2233,7 +2253,7 @@ function runSaved(peek) {
   let R; try { const s = localStorage.getItem(RUN_LS); if (s == null) return null; R = JSON.parse(s); } catch (e) { R = null; }
   const num = x => typeof x === 'number' && isFinite(x) && x >= 0, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   let ok = !!R && typeof R === 'object' && R.v === RUN_V && R.day === dayKey() && num(R.at) && Date.now() - R.at <= RUN_TTL && Array.isArray(R.q) && Number.isInteger(R.i) && R.i >= 0 && R.i < R.q.length && num(R.pts)
-    && (R.focus == null || R.focus === 'fallos' || (typeof R.focus === 'string' && has(CAT, R.focus)))
+    && (R.focus == null || R.focus === 'fallos' || (typeof R.focus === 'string' && (has(CAT, R.focus) || !!claseDe(R.focus))))
     && R.q.every(x => !!x && typeof x.id === 'string' && typeof x.type === 'string' && has(XPB, x.type) && typeof x.kind === 'string' && known(x.id));
   const pos = ok ? R.i + (R.fb ? 1 : 0) : 0, keep = ok ? R.q.filter((x, j) => j < pos || x.kind === 'retry' || x.kind === 'new2' || x.kind === 'libre' || ((S.srs[x.id] || {}).l || 0) <= R.at) : [];
   const done = ok && pos >= keep.length; if (ok && !(R.n1 > 0) && keep.slice(pos).every(x => x.kind === 'libre')) ok = false; // all of it done elsewhere, none here: nothing to finish
@@ -2257,8 +2277,8 @@ function resumeRun() {
 function newsCard() {
   let seen = newsOff; try { seen = seen || localStorage.getItem(NEWS_LS) === NEWS_V; } catch (e) { seen = true; }
   if (seen) return '';
-  const L = ['Tu nota: después de cada clase, la app te dice en qué nivel hablas (A2.2, B1.1…) y qué te falta para subir.', 'La app te escucha. En «Dilo» y en las Charlas, toca el micrófono y habla. Verás escrito lo que has dicho, con los fallos marcados.', 'Con tu permiso, Google revisa lo que escribes: si tu respuesta también es correcta, vale; si no, te dice por qué.'];
-  return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>Tres cosas nuevas</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
+  const L = ['Tu nota: después de cada clase, la app te dice en qué nivel hablas (A2.2, B1.1…) y qué te falta para subir.', 'Lo de tus últimas clases sale en cada ronda, y con un toque practicas una clase entera.', 'La app te escucha. En «Dilo» y en las Charlas, toca el micrófono y habla. Verás escrito lo que has dicho, con los fallos marcados.', 'Con tu permiso, Google revisa lo que escribes: si tu respuesta también es correcta, vale; si no, te dice por qué.'];
+  return `<section class="card promo news"><p class="eyebrow">Novedades</p><h2>Cuatro cosas nuevas</h2>${L.map(x => `<p class="ln">${esc(x)}</p>`).join('')}<div class="row"><button class="btn sm" data-act="news">Vale</button></div></section>`;
 }
 
 /* ---------- sound, touch, confetti ---------- */
@@ -2486,6 +2506,12 @@ function heroText(d) {
   const fc = focusCats(), bs = new Set(boostIds()), mine = q.some(x => tierOf(x.c, fc, bs) <= 2);
   return { h1: plural(n, 'azulejo para hoy', 'azulejos para hoy'), sub: 'Unos ' + eta(n) + ' minutos.' + (shortDose() ? ' Dosis corta, para terminarla.' : mine ? ' Primero, tus frases de clase.' : '') + soon, btn: 'Empezar' };
 }
+/* under the big button: five quick reviews, and the last class while some of it has not been asked yet */
+function claseBtn() {
+  const L = recents(), by = {}; L.forEach(c => { const d = cardDate(c); by[d] = (by[d] || 0) + 1; }); const date = Object.keys(by).sort().reverse().find(d => by[d] >= 3), q = quickReady();
+  if (!date) return q ? `<button class="quick" data-act="quick">${IC.bolt}Exprés · 5 repasos</button>` : '';
+  return `<div class="quicks">${q ? `<button class="quick" data-act="quick">${IC.bolt}<span>Exprés<small>5 repasos</small></span></button>` : ''}<button class="quick" data-act="focus" data-v="clase:${date}">${IC.target}<span>Clase ${esc(dLabel(date))}<small>${by[date]} nuevos</small></span></button></div>`;
+}
 function vHoy() {
   const d = S.days[dayKey()] || {}, xp = d.xp || 0, goal = S.g.goal, st = streakLen(), on = activeReal(dayNum()), lv = levelOf(S.g.xp), n = tally(), now = new Date();
   const hero = heroText(d), wkd = weekDays(), left5 = Math.max(1, 5 - nAns(dayNum()));
@@ -2500,7 +2526,7 @@ function vHoy() {
 <div class="ring" role="img" aria-label="${xp} de ${goal} puntos hoy">${ringSvg(xp / goal)}<div class="ring-in"><b>${xp}</b><span>${xp >= goal ? 'XP · ¡meta!' : 'de ' + goal + ' XP'}</span></div></div>
 <div><p class="eyebrow">${DIA[now.getDay()]} ${now.getDate()} ${MES[now.getMonth()]}</p><h1>${esc(hero.h1)}</h1><p class="sub">${esc(hero.sub)}</p></div>
 <button class="btn ${hero.ghost ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${esc(hero.btn)}</button>
-${quickReady() ? `<button class="quick" data-act="quick">${IC.bolt}Exprés · 5 repasos</button>` : ''}</section>
+${claseBtn()}</section>
 ${newsCard()}
 ${notaCard()}
 ${charlaTicket()}
@@ -2863,7 +2889,7 @@ function vFin() {
     return `<section class="fin"><p class="eyebrow">${cs ? 'Sprint · ' + esc(SPSET[d.set].n) : { sprint: 'Sprint', habla: 'Habla', sonidos: 'Sonidos', verbos: 'Verbos', historia: 'Historia', deberes: 'Deberes' }[d.kind] || 'Hecho'}</p><h1>${esc(h)}</h1><p class="fin-xp"><span id="xpn" data-to="${d.xp || 0}">0</span><small>XP</small></p>${extra}${d.kind === 'habla' && d.wpm ? `<div class="card">${speedBar(d.wpm)}<p class="hint">La línea marca 90, el ritmo natural según Preply.</p></div>` : ''}${miss}<div class="card sec">${retosHtml(d.retos)}</div><div class="row">${d.kind === 'historia' ? '<button class="btn ghost" data-act="mode" data-b="historias">Más historias</button>' : d.kind === 'verbos' ? '<button class="btn ghost" data-act="mode" data-b="verbos">Otra vez</button>' : cs ? '<button class="btn ghost" data-act="mode" data-b="sprint" data-v="' + esc(d.set) + '">Otra vez</button>' : ''}<button class="btn" data-act="home" id="go">Listo</button></div></section>`;
   }
   const xpT = (S.days[dayKey()] || {}).xp || 0, pct = clamp(xpT / S.g.goal, 0, 1), P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [];
-  return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? 'Refuerzo: ' + esc(d.focus === 'fallos' ? 'tus fallos' : CAT[d.focus].n.toLowerCase()) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
+  return `<section class="fin"><p class="eyebrow">${d.warm ? 'Calentamiento' : d.focus ? esc(focusName(d.focus)) : 'Sesión terminada'}</p><h1>${d.warm ? 'Listo para la clase' : d.perfect ? 'Ronda perfecta' : d.ok1 >= d.n1 * 0.8 ? '¡Muy bien!' : 'Hecho. Mañana sale mejor.'}</h1>
 <p class="fin-xp"><span id="xpn" data-to="${d.xp}">0</span><small>XP</small></p><p class="fin-br">Aciertos ${d.base} · sesión ${d.bonus} · propina ${d.tip}</p>
 ${d.level ? `<p class="banner">Subes al nivel ${d.level.n}: ${esc(d.level.name)}</p>` : ''}${d.recXP ? `<p class="banner">Récord del día: ${d.recXP} XP</p>` : ''}${d.recRun ? `<p class="banner">Récord: ${d.recRun} seguidas</p>` : ''}
 <div class="stats"><div class="stat"><b>${IC.fire}${d.streak}</b><span>${d.streak === 1 ? 'día de racha' : 'días de racha'}</span></div><div class="stat"><b>${d.ok1}/${d.n1}</b><span>a la primera</span></div><div class="stat"><b>${d.best}</b><span>seguidas</span></div></div>
@@ -2980,7 +3006,7 @@ ${canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))
   if (s.k === 'ajustes') {
     const sw = (k, t, on) => `<div class="sw"><span>${t}</span><button data-act="toggle" data-k="${k}" aria-pressed="${on ? 'true' : 'false'}">${on ? 'Sí' : 'No'}</button></div>`;
     return head('Ajustes') + sw('snd', 'Sonidos', S.g.snd) + (canSpeak() ? sw('auto', 'Leer la frase en voz alta al responder', S.g.auto) : '') + (S.caps.ear || S.caps.mind ? sw('gem', 'Escucharme y revisar mis respuestas con Google', S.g.gem === 1) + (S.g.gem === 1 && S.mudo ? '<p class="hint">El micrófono no responde ahora. Apaga este ajuste y enciéndelo para probar otra vez.</p>' : '') + '<button class="link" data-act="sheet" data-k="permiso">Qué se envía y qué hace Google con ello</button>' : '') + vozRow() + `<p class="lab">Meta diaria</p><div class="seg3 four">${[['Tranquilo', 'una sesión'], ['Normal', 'sesión y extra'], ['Intenso', 'dos sesiones'], ['A tope', 'cuatro sesiones']].map((x, i) => `<button data-act="goal" data-v="${GOALS[i]}" aria-pressed="${S.g.goal === GOALS[i] ? 'true' : 'false'}"><b>${x[0]}</b><span>${GOALS[i]} XP</span><span>${x[1]}</span></button>`).join('')}</div><p class="hint">Para la racha bastan cinco respuestas al día.</p>`
-      + '<p class="hint">Azulejos nuevos: hasta seis al día. Mientras tengas muchos repasos atrasados, solo dos, o tres después de una clase.</p>';
+      + '<p class="hint">Azulejos nuevos: hasta seis al día. Los de tus últimas clases tienen sitio en cada ronda; en Clases puedes practicar una clase entera.</p>';
   }
   return '';
 }
@@ -3044,7 +3070,7 @@ function lessonRow(l) {
 ${Array.isArray(l.topics) && l.topics.length ? `<div class="topics">${l.topics.slice(0, 4).map(t => `<span class="chip plain">${esc(t)}</span>`).join('')}</div>` : ''}
 ${fx.map(f => `<p class="fixl" lang="es"><s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${f.why ? `<span class="why" lang="en">${esc(f.why)}</span>` : ''}</p>`).join('')}
 ${pr.length ? `<p class="hint">Sonidos por pulir: ${pr.map(p => `<span lang="es">«${esc(p.clip)}»</span> ${p.score}%`).join(', ')}</p>` : ''}
-${typeof l.homework === 'string' && l.homework ? `<p class="hint"><b>Deberes${(S.g.hw || {})[l.id] ? ' (hechos)' : ''}:</b> <span lang="en">${esc(l.homework)}</span></p>` : ''}${storyList().some(s => s.id === l.date) ? `<button class="link" data-act="stopen" data-id="${esc(l.date)}">Escuchar la historia de esta clase</button>` : ''}</li>`;
+${typeof l.homework === 'string' && l.homework ? `<p class="hint"><b>Deberes${(S.g.hw || {})[l.id] ? ' (hechos)' : ''}:</b> <span lang="en">${esc(l.homework)}</span></p>` : ''}${storyList().some(s => s.id === l.date) ? `<button class="link" data-act="stopen" data-id="${esc(l.date)}">Escuchar la historia de esta clase</button>` : ''}${cards.length ? (nu => `<button class="btn sm${nu ? '' : ' ghost'}" data-act="focus" data-v="clase:${esc(l.date)}">${IC.target}Practicar esta clase${nu ? ' · ' + plural(nu, 'nuevo', 'nuevos') : ''}</button>`)(recents(l.date).length) : ''}</li>`;
 }
 function impPreview(r) {
   const l = r.lesson, bits = [];
@@ -4584,7 +4610,7 @@ const act = {
   hwedit() { const h = S.h; if (h && h.write) { h.st = 'done'; h.err = ''; render(); window.scrollTo(0, 0); } },
   dsay(b) { const r = S.run; if (r && r.q[r.i]) sayTap(b, sayOf(r.q[r.i].c), !!b.dataset.slow); },
   hint() { const r = S.run; if (!r || r.st !== 'ask' || !r.ui) return; const el = $('#ans'), v = el ? el.value : ''; r.ui.hint = true; render(); const e2 = $('#ans'); if (e2 && v) e2.value = v; },
-  focus(b) { const v = b.dataset.v; if (v !== 'fallos' && !CAT[v]) return; S.sheet = null; startSession(v); },
+  focus(b) { const v = b.dataset.v; if (!isFocus(v)) return; S.sheet = null; startSession(v); },
   cofre() { openChest(); },
   lause(b) {
     const c = IDX[b.dataset.id]; if (!isVida(c)) return; const us = S.g.us && typeof S.g.us === 'object' ? S.g.us : (S.g.us = {}); if (us[c.id] === dayKey()) return; // it stays in its place today, so a double tap cannot take the next one
