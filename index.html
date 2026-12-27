@@ -1990,6 +1990,8 @@ function recents(date) {
     wd = L.filter(word).sort((a, b) => day(a, b) || at(a) - at(b)), out = [];
   while (fix.length || wd.length) out.push.apply(out, fix.splice(0, 2).concat(wd.splice(0, 1))); return out;
 }
+/* what the coach asked for and was never asked yet: a tile still waiting whose mistake came back in class, or a verb form from class */
+const asked = () => boostIds().filter(id => !S.srs[id] && id.indexOf('g:') !== 0).map(item).filter(c => c && !isVida(c));
 function buildSession(kind) {
   kind = kind || doseKind(); if (kind === 'warm') return buildWarm();
   const p = plan(), ease = kind === 'ease', short = !ease && shortDose(), heavy = p.rev.length >= HEAVY;
@@ -2002,7 +2004,7 @@ function buildSession(kind) {
   const review = c => { put(c, typeFor(c), 'rev'); got[grp(c)]++; if (uphill(c)) up++; if (isG(c)) nG++; }, fits = c => c && !inS.has(c.id) && first.length < size && (!uphill(c) || up < maxUp);
   // met once and due again: these come before anything new, in its place. In the queue they would stand behind what you already know, and be lost. First the
   // latest, which can still be saved; then the one that has waited longest; then the next latest
-  const rcN = ease ? 0 : recents().length; const L1 = metOnce(p.rev.filter(c => [1, 4].indexOf(p.tier(c)) >= 0 || isG(c))); if (L1.length) review(L1[0]);
+  const rcN = ease ? 0 : asked().length + recents().length; const L1 = metOnce(p.rev.filter(c => [1, 4].indexOf(p.tier(c)) >= 0 || isG(c))); if (L1.length) review(L1[0]);
   [L1[L1.length - 1], L1[1]].slice(0, ease ? 0 : short ? (rcN ? 0 : 1) : rcN ? 1 : 2).forEach(c => { if (fits(c)) review(c); });
   const again = first.map(x => x.c.id), kept = new Set(again);
   // new tiles (none in a comeback dose): slots 1 and 3 from list A, 2 and 4 from list B, the other list when one runs dry;
@@ -2017,7 +2019,10 @@ function buildSession(kind) {
     if (heavy && A.length) { const g = A.findIndex(c => c.id.indexOf('g:') === 0), ng = [0, 1, 2].some(i => (S.days[dayKey(dayNum() - i)] || {}).ng), x = g >= 0 && !ng ? A.splice(g, 1)[0] : kind === 'post' && p.ownN > 0 ? null : p.W[0] || (dayNum() % 2 ? B.find(c => c.k === 'refuerzo') : null); B.length = 0; if (x) A.unshift(x); }
     const nNew = heavy ? clamp((kind === 'post' ? 3 : 2) - newDone(), 0, Math.min(p.today, kind === 'post' ? 2 : 1)) : short ? Math.min(p.today, kind === 'post' ? 2 : 1) : p.today;
     // the last classes have places of their own, however much waits behind: without them nothing of a class was asked for weeks
-    const free = Math.max(0, newLeft() - vida.filter(x => x.kind === 'new').length), rc = recents().slice(0, Math.min(free, kind === 'post' ? (short ? 2 : 3) : short ? 1 : 2)); rc.forEach(c => { put(c, typeFor(c, 0), 'new'); [A, B].forEach(L => { const i = L.indexOf(c); if (i >= 0) L.splice(i, 1); }); });
+    const free = Math.max(0, newLeft() - vida.filter(x => x.kind === 'new').length), as = asked(), rs = recents().filter(c => !as.some(x => x.id === c.id)), rc = [], places = Math.min(free, kind === 'post' ? (short ? 2 : 3) : short ? 1 : 2);
+    // one by one from the last classes and from what the coach asked for; where a round has one place, they take turns, and after a class the class goes first
+    for (let turn = kind === 'post' ? 0 : (dayNum() + ((S.days[dayKey()] || {}).ses || 0)) % 2; rc.length < places && (as.length || rs.length); turn++) { const L = turn % 2 ? as : rs; if (L.length) rc.push(L.shift()); }
+    rc.forEach(c => { put(c, c.vb ? 'elegir' : typeFor(c, 0), c.vb ? 'verb' : 'new'); [A, B].forEach(L => { const i = L.findIndex(x => x.id === c.id); if (i >= 0) L.splice(i, 1); }); });
     for (let i = rc.length, k = Math.min(Math.max(kind === 'post' ? 1 : 0, nNew - again.length), free); i < k; i++) { const L = (p.three ? i === 2 : i % 2) ? (B.length ? B : A) : (A.length ? A : B), c = L.shift(); if (!c) break; if (c.vb) put(c, 'elegir', 'verb'); else put(c, typeFor(c, 0), 'new'); }
   }
   // reviews by value. First pass: class material up to all but three slots, two vocabulary and one noun or practice sentence for quick wins;
