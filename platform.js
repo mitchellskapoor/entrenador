@@ -1,4 +1,4 @@
-/* version v20 */
+/* version v20.1 */
 /* Platform layer for the standalone app.
    Inside Claude the trainer got its database, dictation, voice and Claude calls from the artifact
    runtime through window.claude.use(name). This file provides the same capabilities for a phone
@@ -385,7 +385,7 @@
   /* ---------- installable, and usable with no signal ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     // A new version takes over: load the page again, but only on the home page with nothing open (mkHome), where there is nothing to lose. Anywhere else it waits until you are back there.
-    const PART = 'v20', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
+    const PART = 'v20.1', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
     let had = !!navigator.serviceWorker.controller, waiting = 0, gone = false;
     const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
     const renew = () => { if (!gone && !typing() && (!window.mkHome || window.mkHome())) { gone = true; clearInterval(waiting); location.reload(); } };

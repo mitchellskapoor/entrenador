@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v20">
+<meta name="version" content="v20.1">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4466,67 +4466,81 @@ const GRAMTEMA = /^(?:uso|reglas|correcci|comprensi|pr[áa]ctica|contraste|difer
    counted in a first take said aloud, on three of the last fourteen days; "en clase", what the sync counted in your last class. Nothing here is a mark:
    only classes move the grade.
    The attempt of a take carries cam: { r row, i step, g goal in words, s seconds, n take 1 or 2, ty typed, cl before a class, nf not corrected yet } */
-const EN_W = new Set("the and is was were are it that this with for of to my we they have had do does did don't dont not because like know think what how where why there just really very would could should about from i'm im it's its that's thats you your his her she at be been will am in on by yes say said get got go went going gonna want need word words sorry wait yeah right so but or if then well maybe also when which who them their our out up down some any all more most much many time people thing things something anything nothing good bad great make made take took see saw came back still even only into over after before again here now always never usually sometimes actually basically probably kind sort mean means meant feel felt looks look lot little big small new old first last next same different other another each every one two three thank thanks please let i".split(' '));
-const LINK2 = ['después de', 'antes de', 'al final', 'por eso', 'así que', 'al principio', 'por ejemplo', 'más tarde', 'de repente', 'al día siguiente', 'por último', 'cuando', 'entonces', 'después', 'luego', 'primero', 'además', 'mientras', 'finalmente'],
-  LINK3 = ['sin embargo', 'para que', 'en cambio', 'ya que', 'por un lado', 'por otro lado', 'a pesar de', 'de hecho', 'sobre todo', 'en cuanto', 'hasta que', 'por lo tanto', 'es decir', 'mientras que', 'en realidad', 'por una parte', 'por otra parte', 'lo que pasa es que', 'no obstante', 'en resumen', 'dado que', 'puesto que', 'siempre que', 'a menos que', 'aunque', 'o sea'];
-const PRET_W = new Set('fui fuiste fue fuimos fueron hice hiciste hizo hicimos hicieron tuve tuviste tuvo tuvimos tuvieron estuve estuviste estuvo estuvimos estuvieron dije dijiste dijo dijimos dijeron vine viniste vino vinimos vinieron pude pudiste pudo pudimos pudieron puse pusiste puso pusimos pusieron quise quisiste quiso quisimos quisieron supe supiste supo supimos supieron di diste dio dimos dieron vi viste vio vimos vieron traje trajiste trajo trajimos trajeron hubo'.split(' ')),
-  IMPF_W = new Set('era eras éramos eran iba ibas íbamos iban veía veías veíamos veían'.split(' ')),
-  NOT_PAST = new Set('día todavía tía mía mías compañía policía energía economía tecnología categoría mayoría minoría fotografía alegría geografía biología filosofía garantía batería cafetería panadería librería carnicería peluquería pastelería zapatería lavandería tontería galería lotería ingeniería melodía simpatía fantasía cortesía vía guía sangría bahía travesía pizzería heladería cervecería frutería pescadería maría lucía sofía garcía adiós qué cómo quién cuándo dónde cuál así aquí allí ahí también después además jamás quizás quizá más está estás están esté estén sí él tú mí té sé dé café sofá papá mamá menú josé andrés inglés francés atún jardín salón camión avión canción ojalá según común algún ningún demás través país maíz rubí esquí marroquí israelí iraní jabalí colibrí bisturí porqué bebé puré chalé comité'.split(' ')),
+const EN_W = new Set("the and is was were are it that this with for of to my we they have had do does did don't dont not because like know think what how where why there just really very would could should about from i'm im it's its that's thats you your his her she at be been will am in on by yes say said get got go went going gonna want need word words sorry wait yeah right so but or if then well maybe also when which who them their our out up down some any all more most much many time people thing things something anything nothing good bad great make made take took see saw came back still even only into over after before again here now always never usually sometimes actually basically probably kind sort mean means meant feel felt looks look lot little big small new old first last next same different other another each every one two three thank thanks please let i an cant didnt doesnt wasnt isnt arent wont couldnt wouldnt shouldnt havent ive ill youre theyre hes shes lets whats theres us these those than too off while though anyway guess".split(' '));
+const LINK2 = ['después de', 'antes de', 'al final', 'por eso', 'así que', 'al principio', 'por ejemplo', 'más tarde', 'de repente', 'al día siguiente', 'por último', 'en primer lugar', 'en segundo lugar', 'por fin', 'al mismo tiempo', 'cuando', 'entonces', 'después', 'luego', 'primero', 'además', 'mientras', 'finalmente'],
+  LINK3 = ['sin embargo', 'para que', 'en cambio', 'ya que', 'por un lado', 'por otro lado', 'a pesar de', 'de hecho', 'sobre todo', 'en cuanto', 'hasta que', 'por lo tanto', 'es decir', 'mientras que', 'en realidad', 'por una parte', 'por otra parte', 'lo que pasa es que', 'no obstante', 'en resumen', 'dado que', 'puesto que', 'siempre que', 'a menos que', 'debido a', 'aun así', 'de todos modos', 'de todas formas', 'aunque', 'incluso', 'o sea'];
+const PRET_W = new Set('fui fuiste fue fuimos fueron hice hiciste hizo hicimos hicieron tuve tuviste tuvo tuvimos tuvieron estuve estuviste estuvo estuvimos estuvieron dije dijiste dijo dijimos dijeron vine viniste vino vinimos vinieron pude pudiste pudo pudimos pudieron puse pusiste puso pusimos pusieron quise quisiste quiso quisimos quisieron supe supiste supo supimos supieron di diste dio dimos dieron vi viste vio vimos vieron traje trajiste trajo trajimos trajeron hubo leí oí creí caí reí sonreí'.split(' ')),
+  IMPF_W = new Set('era eras éramos eran iba ibas íbamos iban veía veías veíamos veían daba leía oía caía reía moría morían'.split(' ')),
+  NOT_PAST = new Set('día todavía tía mía mías compañía policía energía economía tecnología categoría mayoría minoría fotografía alegría geografía biología filosofía garantía batería cafetería panadería librería carnicería peluquería pastelería zapatería lavandería tontería galería lotería ingeniería melodía simpatía fantasía cortesía vía guía sangría bahía travesía pizzería heladería cervecería frutería pescadería maría lucía sofía garcía adiós qué cómo quién cuándo dónde cuál así aquí allí ahí también después además jamás quizás quizá más está estás están esté estén sí él tú mí té sé dé café sofá papá mamá menú josé andrés inglés francés atún jardín salón camión avión canción ojalá según común algún ningún demás través país maíz rubí esquí marroquí israelí iraní jabalí colibrí bisturí porqué bebé puré chalé comité mediodía sandía cirugía guardería portería taquería ferretería papelería joyería tesorería avería tubería sequía manía armonía ironía agonía cobardía valentía cercanía lejanía mercancía melancolía poesía artesanía ciudadanía alcaldía fría vacía andalucía matías haití maní triste existe chiste consiste insiste asiste resiste persiste contraste desgaste acaba acaban graba graban sílaba envía envían confía confían varía varían amplía espía desvía enfría cría comisaría secretaría enfermería carpintería juguetería perfumería tintorería relojería floristería charcutería droguería hostelería bollería churrería marisquería repostería fontanería minería ganadería mensajería porquería grosería brujería lencería mercería'.split(' ')),
   FUT_W = new Set('haré harás hará haremos harán diré dirás dirá diremos dirán seré serás será seremos serán iré irás irá iremos irán daré darás dará daremos darán veré verás verá veremos verán querré querrás querrá querremos querrán'.split(' ')),
-  NOT_FUT = new Set('paré preparé comparé separé reparé declaré disparé aclaré esperé superé operé recuperé generé consideré liberé toleré alteré enteré exageré aceleré cooperé miré tiré admiré giré respiré retiré aspiré estiré suspiré esperemos miremos paremos preparemos comparemos tiremos'.split(' ')); // a past or a wish that only ends like a future
-const isFut = w => FUT_W.has(w) || (w.length > 4 && !NOT_FUT.has(w) && /(aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán|dré|drás|drá|dremos|drán|bré|brás|brá|bremos|brán|rré|rrá)$/.test(w));
+  NOT_FUT = new Set('paré preparé comparé separé reparé declaré disparé aclaré esperé superé operé recuperé generé consideré liberé toleré alteré enteré exageré aceleré cooperé miré tiré admiré giré respiré retiré aspiré estiré suspiré esperemos miremos paremos preparemos comparemos tiremos queremos'.split(' ')); // a past or a wish that only ends like a future
+const isFut = w => FUT_W.has(w) || (w.length > 4 && !NOT_FUT.has(w) && (/(aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán)$/.test(w) || /(tendr|pondr|vendr|saldr|valdr|podr|sabr|cabr|habr|querr)(é|ás|á|emos|éis|án)$/.test(w))); // cerré and celebré are pasts
+/* quería, prefería: imperfects that end like a conditional. A conditional is an infinitive, or one of twelve stems, with -ía; corría and abría are neither */
+const IMPF_R = /^(quer|prefer|suger|her|refer|requer|adquir|transfer|diger|difer|confer|infer|interfer)(ía|ías|íamos|íais|ían)$/,
+  isCond = w => w.length > 3 && (/(ar|er|ir)(ía|ías|íamos|íais|ían)$/.test(w) || /(podr|querr|sabr|habr|tendr|pondr|vendr|saldr|valdr|dir|har|cabr)(ía|ías|íamos|íais|ían)$/.test(w));
 /* what a talk can hold besides words; each pattern gets the text between spaces, lower case, accents kept */
 const HAS = {
   why: / (porque|por eso|ya que|así que|es que|por esa razón) /,
   think: / (creo que|pienso que|me parece que|para mí|en mi opinión|opino que|yo diría que) /,
-  cmp: / (más|menos) [^ ]+( [^ ]+)? que | (mejor|peor|mayor|menor) que | tan [^ ]+ como | tanto como | en cambio | mientras que | igual que /,
-  hypo: / si (yo |tú |él |ella |nosotros )?(me |te |se |nos )?[^ ]+(ara|aras|áramos|aran|iera|ieras|iéramos|ieran|uera|ueras|uéramos|ueran|ase|iese) /
+  cmp: / (más|menos)( [^ ]+){0,2} que | (mejor|peor|mayor|menor) que | tan [^ ]+ como | tanto como | en cambio | mientras que | igual que /,
+  si: / si /,
+  hypo: / si (no )?(yo |tú |él |ella |nosotros )?(no )?(me |te |se |nos |lo |la |le )?(?!(para|cara|clara|rara|compara|prepara|separa|repara|cualquiera|afuera) )[^ ]+(ara|aras|áramos|aran|iera|ieras|iéramos|ieran|uera|ueras|uéramos|ueran|iese) | (yo )?en (tu|su) lugar /
 };
 /* what the phone counts in a talk, by itself: w words, es of them Spanish, en English (EN_W), run the longest stretch without an English word, past forms
    (pret, impf, perf), fut, cond, links (the different linking words beyond y, pero, porque: LINK3 and LINK2, the longer ones first so that "después de"
    is not also "después"), adv how many of them are of the harder kind (LINK3), has the patterns of HAS */
-const camWords = t => exact(String(t == null ? '' : t).replace(/['’]/g, '')); // don't is dont here, as in EN_W
+const camRaw = t => String(t == null ? '' : t).replace(/['’]/g, ''), camWords = t => exact(camRaw(t)); // don't is dont here, as in EN_W
+/* a word of EN_W written with a capital in the middle of a sentence is a name or a title (New York, a series), not English talk; «I» stays English.
+   exact() cuts the text into the same runs of letters and digits, so word i there is run i here */
+function camNames(raw, n) {
+  const R = Array.from(raw.matchAll(/[\p{L}\p{N}]+/gu)); if (R.length !== n) return () => false;
+  return i => i > 0 && /^\p{Lu}/u.test(R[i][0]) && !/^I(m|ve|ll|d)?$/.test(R[i][0]) && !/[.!?…:\n][\s"«»“”¿¡(-]*$/.test(raw.slice(0, R[i].index));
+}
 function talkCount(text) {
-  const x = ' ' + camWords(text) + ' ', W = x.trim() ? x.trim().split(' ') : []; let en = 0, run = 0, cur = 0, pret = 0, impf = 0, perf = 0, fut = 0, cond = 0;
+  const raw = camRaw(text), x = ' ' + exact(raw) + ' ', W = x.trim() ? x.trim().split(' ') : [], name = camNames(raw, W.length), enw = []; let en = 0, run = 0, cur = 0, pret = 0, impf = 0, perf = 0, fut = 0, cond = 0;
   W.forEach((w, i) => {
-    if (EN_W.has(w)) { en++; cur = 0; } else { cur++; if (cur > run) run = cur; }
-    if (NOT_PAST.has(w) || /ción$/.test(w)) return;
+    if (EN_W.has(w) && !name(i)) { en++; cur = 0; if (enw.indexOf(w) < 0) enw.push(w); } else { cur++; if (cur > run) run = cur; }
+    if (IMPF_W.has(w) || IMPF_R.test(w)) { impf++; return; }
+    if (NOT_PAST.has(w) || NOT_PAST.has(w.replace(/s$/, '')) || /ción$/.test(w) || /(logía|grafía|nomía|patía|oría|uría)s?$/.test(w)) return; // nouns that only end like a verb
     if (isFut(w)) { fut++; return; } // viviré, tendrá: before the past, whose endings they share
     if (PRET_W.has(w) || (w.length > 3 && /(é|ó|aste|iste|asteis|isteis|aron|ieron)$/.test(w)) || (w.length > 3 && /[^aeiou]í$/.test(w))) pret++;
-    else if (w.length > 3 && /(ría|rías|ríamos|ríais|rían)$/.test(w)) cond++;
-    else if (IMPF_W.has(w) || (w.length > 4 && /(aba|abas|ábamos|abais|aban|ía|ías|íamos|íais|ían)$/.test(w))) impf++;
+    else if (isCond(w)) cond++;
+    else if ((w.length > 4 && /(aba|abas|ábamos|abais|aban|ía|ías|íamos|íais|ían)$/.test(w))) impf++;
     else if (/^(he|has|ha|hemos|habéis|han)$/.test(w) && /(ado|ido|to|cho|sto)$/.test(W[i + 1] || '')) perf++;
   });
-  let y = x; const links = [], take = L => L.forEach(k => { if (y.indexOf(' ' + k + ' ') >= 0) { links.push(k); y = y.split(' ' + k + ' ').join(' · '); } }); take(LINK3); const adv = links.length; take(LINK2);
+  let y = x.replace(/ aún así /g, ' aun así ').replace(/ (hasta|desde) luego /g, ' · ').replace(/ de vez en cuando /g, ' · '); // «hasta luego» links nothing
+  const links = [], take = L => L.forEach(k => { if (y.indexOf(' ' + k + ' ') >= 0) { links.push(k); y = y.split(' ' + k + ' ').join(' · '); } }); take(LINK3); const adv = links.length; take(LINK2);
+  if (links.indexOf('después de') >= 0 && links.indexOf('después') >= 0) links.splice(links.indexOf('después'), 1); // «después de» and «después» are one linking word
   const has = {}; Object.keys(HAS).forEach(k => { has[k] = HAS[k].test(x); });
-  fut += (x.match(/ (voy|vas|va|vamos|vais|van) a [a-zñáéíóú]+[aeií]r(?:se|me|te|nos|lo|la|los|las|le|les)? /g) || []).length; // voy a + infinitive is a future too
-  return { w: W.length, es: W.length - en, en, run, past: pret + impf + perf, pret, impf, perf, fut, cond, links, adv, has };
+  fut += (x.match(/ (voy|vas|va|vamos|vais|van) a [a-zñáéíóú]*[aeií]r(?:se|me|te|nos|lo|la|los|las|le|les)?(?= )/g) || []).length; // voy a + infinitive is a future too
+  return { w: W.length, es: W.length - en, en, enw, run, past: pret + impf + perf, pret, impf, perf, fut, cond, links, adv, has };
 }
 /* how long a take is: [Spanish words to reach, seconds]. The first one is a start anybody wins */
-const CAM_STEPS = [[15, 20], [25, 30], [40, 40], [50, 45], [60, 45], [70, 45], [80, 45], [90, 45]];
+const CAM_STEPS = [[15, 20], [25, 30], [40, 40], [50, 45], [60, 50], [70, 55], [80, 60], [90, 60]]; // never more than ninety words a minute, never more than a minute
+const CAM_MAT = ['aunque', 'sin embargo', 'en cambio', 'a pesar de', 'no obstante', 'mientras que', 'por un lado', 'por otro lado', 'por una parte', 'por otra parte', 'aun así', 'de todos modos', 'de todas formas']; // the linking words that set two things against each other
 /* what each level asks of a talk. top: the grade at which the level is reached; m: three things, each with the test on what the phone counted (ok) and,
    when the sync counts the same in class, the name of that number in the class's entry of coach/level (cls), and its lesson (l, in LEC); x: harder linking words to offer */
 const CAMINO = [
   { id: 'b11', lv: 'B1.1', top: 40, m: [
-    { k: 'seg', l: 'seg', t: 'Seguido', d: '40 palabras en español de un tirón', ok: c => c.es >= 40 && c.en <= 2, cls: 'tl' },
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '40 palabras seguidas en español', ok: c => c.es >= 40 && c.en <= 2, cls: 'tl' },
     { k: 'enl', l: 'enl', t: 'Enlazado', d: 'Dos conectores más allá de «y», «pero» y «porque»', ok: c => c.es >= 15 && c.links.length >= 2, cls: 'lk' },
     { k: 'esp', l: 'esp', t: 'En español', d: 'Como mucho, una palabra en inglés', ok: c => c.es >= 15 && c.en <= 1, cls: 'es' }] },
   { id: 'b12', lv: 'B1.2', top: 50, x: ['aunque', 'sin embargo', 'en cambio', 'ya que', 'sobre todo', 'de hecho'], m: [
-    { k: 'seg', l: 'seg', t: 'Seguido', d: '70 palabras en español de un tirón', ok: c => c.es >= 70 && c.en <= 2, cls: 'tl' },
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '70 palabras seguidas en español', ok: c => c.es >= 70 && c.en <= 2, cls: 'tl' },
     { k: 'enl', l: 'con', t: 'Enlazado', d: 'Tres conectores, uno como «aunque» o «sin embargo»', ok: c => c.es >= 25 && c.links.length >= 3 && c.adv >= 1, cls: 'lk' },
     { k: 'exp', l: 'exp', t: 'Explicado', d: 'Una razón y una comparación', ok: c => c.es >= 25 && c.has.why && c.has.cmp }] },
-  { id: 'b21', lv: 'B2.1', top: 60, x: ['a pesar de', 'por lo tanto', 'es decir', 'no obstante', 'por un lado', 'por otro lado', 'aunque', 'sin embargo'], m: [
-    { k: 'seg', l: 'seg', t: 'Seguido', d: '90 palabras en español de un tirón', ok: c => c.es >= 90 && c.en <= 1, cls: 'tl' },
-    { k: 'mat', l: 'mat', t: 'Matizado', d: 'Dos conectores como «aunque», «sin embargo» o «en cambio»', ok: c => c.es >= 40 && c.adv >= 2 },
-    { k: 'arg', l: 'arg', t: 'Argumentado', d: 'Tu opinión y una hipótesis: «si pudiera…»', ok: c => c.es >= 40 && c.has.think && (c.has.hypo || c.cond >= 1) }] }
+  { id: 'b21', lv: 'B2.1', top: 60, x: ['a pesar de', 'no obstante', 'por un lado', 'por otro lado', 'aunque', 'sin embargo', 'en cambio', 'mientras que'], m: [
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '90 palabras seguidas en español', ok: c => c.es >= 90 && c.en <= 1, cls: 'tl' },
+    { k: 'mat', l: 'mat', t: 'Matizado', d: 'Dos conectores como «aunque», «sin embargo» o «en cambio»', ok: c => c.es >= 40 && c.links.filter(k => CAM_MAT.indexOf(k) >= 0).length >= 2 },
+    { k: 'arg', l: 'arg', t: 'Argumentado', d: 'Tu opinión y una hipótesis: «si pudiera…»', ok: c => c.es >= 40 && c.has.think && (c.has.hypo || (c.cond >= 1 && c.has.si)) }] }
 ];
 const CAM_OPEN = { es: '¿Qué has hecho desde la última clase?', en: 'What have you done since your last class? Your class will start like this: rehearse your answer.' };
 /* how to begin and what to link with, by the kind of question */
-const CAM_FR = { past: ['Pues mira, primero…', 'Pues el otro día…', 'A ver… Primero… y después…'], plan: ['Pues yo creo que…', 'Pues mira, primero…'], think: ['Pues yo creo que… porque…', 'Para mí, … porque…'], tell: ['Pues mira, …', 'A ver, te cuento: …'] };
+const CAM_FR = { past: ['Pues mira, primero…', 'Bueno, primero…', 'A ver… Primero… y después…'], plan: ['Pues yo creo que…', 'Pues mira, primero…'], think: ['Pues yo creo que… porque…', 'Para mí, … porque…'], tell: ['Pues mira, …', 'A ver, te cuento: …'] };
 const CAM_LK = { past: ['primero', 'cuando', 'después', 'luego', 'entonces', 'de repente', 'más tarde', 'por eso', 'al final'], plan: ['primero', 'después', 'luego', 'además', 'por eso', 'así que'], think: ['por ejemplo', 'además', 'por eso', 'así que', 'entonces'], tell: ['cuando', 'por ejemplo', 'además', 'entonces', 'por eso', 'así que'] };
-const CAM_FX = [[/ brindis /, 'Quiero brindar por…'], [/ camarero /, 'Perdone, creo que…'], [/ presenta a /, 'Te presento a…']]; // questions with an opening of their own
+const CAM_FX = [[/ brindis /, 'Quiero brindar por…'], [/ camarero /, 'Perdone, creo que…'], [/ presenta a /, 'Te presento a…'], [/ te aconsejo que /, 'Te aconsejo que… porque…'], [/ te recomiendo que /, 'Te recomiendo que… porque…'], [/ espero que /, 'Espero que…'], [/ he participio /, 'Pues hoy he…']]; // questions with an opening of their own
 const CAM_ASK = ['¿Y tú? ¿Qué has hecho estos días?', '¿Qué me recomiendas practicar esta semana?'];
-const camKind = q => { const x = ' ' + norm(q) + ' '; return / (planes|vas a|proxim[oa]|sera|seran|haras|te gustaria|nochevieja|esperas|2050|que viene|esta semana|el futuro) /.test(x) ? 'plan' : / (opinas|piensas|crees|prefieres|mejor|peor|por que|te parece|de acuerdo|opinion|razones|recomienda|aconsejo) /.test(x) ? 'think' : / (ayer|pasad[oa]|hiciste|fuiste|estuviste|paso|ultim[oa]|has hecho|hizo|eras|de niño|navidad|fin de semana|anoche|conociste|salio|viaje|viste|jugo|termino) /.test(x) ? 'past' : 'tell'; };
+const camKind = q => { const x = ' ' + norm(q) + ' '; return / (planes|vas a|proxim[oa]|sera|seran|haras|te gustaria|nochevieja|esperas|2050|que viene|el futuro) /.test(x) ? 'plan' : / (opinas|piensas|crees|prefieres|mejor|peor|por que|te parece|de acuerdo|opinion|razones|recomienda|aconsejo) /.test(x) ? 'think' : / (ayer|pasad[oa]|hiciste|fuiste|estuviste|paso|ultim[oa]|has hecho|hizo|eras|de niño|navidad|fin de semana|anoche|conociste|salio|viaje|viste|jugo|termino) /.test(x) ? 'past' : 'tell'; };
 /* the takes of this talk that were kept, newest first; what the phone counts in each is worked out once */
 const camTakes = () => S.attempts.filter(a => a && a.cam && typeof a.cam === 'object' && typeof a.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.k || '')).sort((a, b) => (b.t || 0) - (a.t || 0));
 const CAMC = new Map(), camC = a => { const k = a.id + ':' + a.text.length; if (!CAMC.has(k)) { if (CAMC.size > 200) CAMC.clear(); CAMC.set(k, talkCount(a.text)); } return CAMC.get(k); };
@@ -4617,7 +4631,7 @@ const camFact = (m, c1) => { const v = c1 && m.cls ? c1[m.cls] : null; if (typeo
 function camCard(sheet) {
   const N = nota(), row = camRow(), d = S.days[dayKey()] || {}, ev = camEv(row), st = camStep(), cx = classCtx(), c1 = camLast(), gap = N ? row.top - N.v : 0, fact = m => camFact(m, c1);
   const metas = row.m.map((m, j) => { const n = Math.min(3, ev[j]); return `<div class="cam-m"><b>${m.t}</b><span class="cam-e">Ensayado <span class="cam-d" role="img" aria-label="Ensayado ${n} de 3 días">${[0, 1, 2].map(q => `<i${q < n ? ' class="on"' : ''}></i>`).join('')}</span></span><span class="cam-dd">${esc(m.d)}</span><span class="cam-c">${esc(fact(m))}</span>${lecBtn(m.l)}</div>`; }).join('');
-  const key = '<p class="hint">Los puntos: días en que lo has dicho aquí, en voz alta y a la primera. La nota solo cambia con tus clases.</p>';
+  const key = '<p class="hint">Los círculos: días en que lo has dicho aquí, en voz alta y en el primer intento. La nota solo cambia con tus clases.</p>';
   if (sheet) return `<p class="lab">Lo que pide ${row.lv}</p><div class="cam-ms">${metas}</div>${key}`;
   const X = N && gap > 0 ? camNeed(N, row.top) : 0, need = X > 0 && X - N.v <= 6 ? `<p class="hint">Con una clase de <b>${camNum(Math.ceil(X * 10) / 10)}</b> o más, casi toda en español, llegas a ${row.lv}.</p>` : '';
   const reh = camReh(cx), done = !!(d.bl && d.bl.habla), soon = !!(cx && cx.soon);
@@ -4629,7 +4643,7 @@ function vCam(h) {
   if (h.cam.end) return camEnd(h); // ended: a correction that arrives late changes nothing on screen
   const c = h.cam, by = !!S.caps.dict && !!S.caps.dict.byEar, useDict = dictOn() && !h.typed, n = c.c, sayB = v => (canSpeak() ? `<button class="link" data-act="say" data-v="${esc(v)}">Escuchar</button>` : '');
   const head = `<div class="run-top"><button class="ib" data-act="${c.any ? 'quit' : 'camno'}" aria-label="Salir">${IC.x}</button><span class="count">${c.n > 1 ? 'Segunda vez' : c.cl ? 'Ensayo' : 'Tu minuto'} · ${h.limit} segundos</span></div>`;
-  const err = h.err ? `<p class="note" role="status">${esc(h.err)}</p>` : '', nota1 = '<p class="hint cam-n">Esto es ensayo. Tu nota solo cambia en clase.</p>';
+  const err = h.err ? `<p class="note" role="status">${esc(c.nf && c.n === 1 && h.st === 'done' ? h.err.replace(/ Prueba [^.]*\.$/, '') : h.err)}</p>` : '', nota1 = '<p class="hint cam-n">Esto es ensayo. Tu nota solo cambia en clase.</p>';
   const chips = (L, mute) => `<div class="cam-k">${L.map(k => (canSpeak() && !mute ? `<button class="chip plain" data-act="say" data-v="${esc(k)}" lang="es">${esc(k)}</button>` : `<span class="chip plain" lang="es">${esc(k)}</span>`)).join('')}</div>`;
   const qcard = (tag, more) => `<section class="card sec"><div class="q-h"><span class="chip plain">${tag}</span><span class="hint">Meta: ${c.g} palabras</span></div><p class="sent sm" lang="es">${esc(h.p.es)}</p>${more || ''}</section>`;
   const fx1 = c.fx1 || [], lkLeft = c.lk.filter(k => !c.c1 || c.c1.links.indexOf(k) < 0);
@@ -4651,12 +4665,12 @@ function vCam(h) {
   if (h.st === 'ending') return head + qcard(tag) + `<p class="lede" role="status">${by ? 'Escribiendo lo que has dicho…' : 'Contando palabras…'}</p>`;
   if (!n) return head + qcard(tag) + err;
   if (!h.counted) return head + `<section class="card sec"><h2>Muy corto para contar</h2><p>${n.es >= 8 ? 'Has hablado menos de ocho segundos. Dilo otra vez, con más calma.' : n.en > n.es ? 'Casi todo ha salido en inglés. Dilo otra vez en español, aunque sea más sencillo.' : 'Di al menos ocho palabras en español. Puedes empezar con «Pues mira…».'}</p>${h.text ? `<p class="hint" lang="es">He oído: «${esc(h.text.slice(0, 300))}»</p>` : ''}</section><button class="btn gold" data-act="camre" id="go">Otra vez</button><div class="links"><button class="link idk" data-act="${c.any ? 'camfin' : 'camno'}">Ahora no</button></div>`;
-  const enW = Array.from(new Set(camWords(h.text).split(' ').filter(w => EN_W.has(w)))).slice(0, 4), lks = L => (L.length ? L.map(k => `<span class="chip plain" lang="es">${esc(k)}</span>`).join(' ') : 'ninguno todavía');
+  const enW = (n.enw || []).slice(0, 4), lks = L => (L.length ? L.map(k => `<span class="chip plain" lang="es">${esc(k)}</span>`).join(' ') : 'ninguno todavía');
   if (c.n === 1) {
     const res = `<section class="card sec"><p class="big-res">${n.es}<small>${n.es === 1 ? 'palabra' : 'palabras'} en español</small></p><div class="cam-bar" role="img" aria-label="${n.es} de ${c.g} palabras"><i style="width:${Math.round(clamp(n.es / c.g * 100, 4, 100))}%"></i></div><p class="hint">${n.es >= c.g ? 'Meta de hoy cumplida: ' + c.g + ' palabras.' : 'Meta de hoy: ' + c.g + ' palabras.'}${c.ty ? ' Escrito: cuenta para hoy, no como ensayo.' : ''}</p>
-<div class="cam-t"><b>Conectores</b><span>${lks(n.links)}</span><b>En inglés</b><span>${n.en ? plural(n.en, 'palabra', 'palabras') + ' <span lang="en">(' + enW.map(esc).join(', ') + ')</span>' : 'nada'}</span>${c.kind === 'past' && n.past ? `<b>En pasado</b><span>${plural(n.past, 'verbo', 'verbos')}</span>` : c.kind === 'plan' && n.fut ? `<b>En futuro</b><span>${plural(n.fut, 'verbo', 'verbos')}</span>` : ''}${c.ty ? '' : `<b>Tiempo</b><span>${h.sec} segundos</span>`}</div></section>`;
+<div class="cam-t"><b>Conectores</b><span>${lks(n.links)}</span><b>En inglés</b><span>${n.en ? plural(n.en, 'palabra', 'palabras') + ' <span lang="en">(' + enW.map(esc).join(', ') + ')</span>' : 'nada'}</span>${c.kind === 'past' && n.past ? `<b>En pasado</b><span>al menos ${plural(n.past, 'verbo', 'verbos')}</span>` : c.kind === 'plan' && n.fut ? `<b>En futuro</b><span>${plural(n.fut, 'verbo', 'verbos')}</span>` : ''}${c.ty ? '' : `<b>Tiempo</b><span>${h.sec} segundos</span>`}</div></section>`;
     const said = h.text ? `<details class="card sec cam-x"><summary>Lo que has dicho</summary><p lang="es">${h.st === 'fixed' ? marks(h.text, h.fx || []) : esc(h.text)}</p></details>` : '';
-    const otra = `<button class="btn gold" data-act="camotra" id="go">Otra vez, con esto · ${h.limit + 10} s</button>`, fin = '<button class="btn ghost" data-act="camfin">Hecho</button>';
+    const otra = `<button class="btn gold" data-act="camotra" id="go">Otra vez${(h.fx || []).length ? ', con esto' : ''} · ${Math.min(60, h.limit + 10)} s</button>`, fin = '<button class="btn ghost" data-act="camfin">Hecho</button>';
     if (h.st === 'fixing') return head + res + '<p class="lede" role="status">Buscando dos cosas que mejorar. Tarda unos segundos.</p><p class="hint">Si no quieres esperar, las correcciones entran solas como azulejos.</p><button class="btn ghost" data-act="camfin">Hecho por hoy</button>';
     if (h.st === 'fixed') {
       const fx = h.fx || [];
@@ -4732,13 +4746,13 @@ const LEC = {
     no: 'Me gusta Madrid. Es bonito.', si: 'Creo que Madrid es mejor que Barcelona para vivir, porque es más barato y la gente sale más.',
     k: [['Creo que… · Me parece que… · Para mí, …', 'I think… · It seems to me… · For me, …'], ['porque · ya que · es que', 'because · since · the thing is'], ['más… que · menos… que', 'more… than · less… than'], ['tan… como', 'as… as'], ['mejor que · peor que', 'better than · worse than'], ['por ejemplo', 'for example']],
     tip: 'Three pieces in one answer: «Creo que… porque… Es más… que…».', lk: ['por ejemplo', 'además', 'por eso'], fr: 'Pues yo creo que… porque…' },
-  con: { t: 'Contrastar', en: 'Set two things against each other', why: '«Pero» works everywhere, and that is why it shows little. These six say the same and more.',
+  con: { t: 'Contrastar', en: 'Set two things against each other', why: '«Pero» works everywhere, and that is why it shows little. The first three say the same with more precision; the other three add a reason, a stress and a fact.',
     no: 'Me gusta la playa, pero a mi hermano no.', si: 'A mí me encanta la playa; en cambio, mi hermano prefiere la montaña, aunque casi nunca va.',
     k: [['aunque', 'although, even though'], ['sin embargo', 'however'], ['en cambio', 'whereas, on the other hand'], ['ya que', 'since, given that'], ['sobre todo', 'above all, especially'], ['de hecho', 'in fact']],
     tip: 'In each answer, trade one «pero» for «aunque» or «sin embargo».', lk: ['aunque', 'sin embargo', 'en cambio'], fr: 'Pues yo creo que…' },
   mat: { t: 'Matizar', en: 'Say it with nuance', why: 'Two sides of a thing in one answer, and the word that says how they fit together.',
     no: 'El trabajo es duro, pero me gusta.', si: 'Por un lado, el trabajo es duro; por otro lado, me gusta mucho. A pesar del horario, no lo cambiaría.',
-    k: [['por un lado… por otro lado…', 'on the one hand… on the other…'], ['a pesar de', 'in spite of'], ['no obstante', 'nevertheless'], ['es decir', 'that is'], ['por lo tanto', 'therefore'], ['en realidad', 'actually, in fact']],
+    k: [['por un lado… por otro lado…', 'on the one hand… on the other…'], ['a pesar de', 'in spite of'], ['no obstante', 'nevertheless'], ['aun así', 'even so'], ['de todos modos', 'anyway, in any case'], ['mientras que', 'whereas']],
     tip: 'Take any opinion of yours and say what speaks against it, starting with «a pesar de» or «no obstante».', lk: ['por un lado', 'por otro lado', 'a pesar de'], fr: 'Pues, por un lado, …' },
   arg: { t: 'Opinar con hipótesis', en: 'An opinion and a what-if', why: 'What you would do if things were different: one «si» with the past subjunctive, and the verb in «-ría».',
     no: 'Si yo tengo más tiempo, yo viajaría.', si: 'Creo que trabajamos demasiado. Si tuviera más tiempo, viajaría más y aprendería a cocinar.', x: 1,
@@ -4777,7 +4791,7 @@ const CAM_ACT = {
   camre() { const h = S.h; if (!h || !h.cam || h.st !== 'done' || h.counted) return; h.st = 'ready'; h.err = ''; h.text = ''; h.cam.c = null; h.cam.ty = 0; render(); window.scrollTo(0, 0); },
   camotra() { // the same question once more, with the corrections in sight and ten seconds more
     const h = S.h, c = h && h.cam; if (!c || c.n !== 1 || !h.counted || (h.st !== 'fixed' && h.st !== 'done')) return;
-    c.fx1 = h.fx || []; c.b1 = h.better || ''; c.c1 = c.c; c.sec1 = h.sec; c.ty1 = c.ty; c.t1x = h.text; c.first = { es: c.c.es, ty: c.ty ? 1 : 0 }; c.n = 2; c.ty = 0; c.c = null; h.limit += 10; h.st = 'ready'; h.err = ''; h.text = ''; h.kept = false; render(); window.scrollTo(0, 0);
+    c.fx1 = h.fx || []; c.b1 = h.better || ''; c.c1 = c.c; c.sec1 = h.sec; c.ty1 = c.ty; c.t1x = h.text; c.first = { es: c.c.es, ty: c.ty ? 1 : 0 }; c.n = 2; c.ty = 0; c.c = null; h.limit = Math.min(60, h.limit + 10); h.st = 'ready'; h.err = ''; h.text = ''; h.kept = false; render(); window.scrollTo(0, 0);
   },
   camtyped() { // written instead of said: kept and corrected, but never counted as rehearsal
     const h = S.h, c = h && h.cam, ta = $('#say'); if (!c || (h.st !== 'ready' && h.st !== 'trec')) return; const text = ta ? ta.value.replace(/\s+/g, ' ').trim() : '';
