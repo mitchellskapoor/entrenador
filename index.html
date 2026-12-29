@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v19.3">
+<meta name="version" content="v20">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -748,6 +748,49 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 .du[data-act="duelofin"] { cursor:pointer; } .fb:has(#go.solo) { cursor:pointer; } #app:has(.fb.baja) { cursor:pointer; }
 .fb .mas summary { position:relative; } .fb .mas summary::before { content:""; position:absolute; inset:-5px -24px -5px -14px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* the way up: the daily talk and its card */
+.cam-f { font: 700 19px/1.3 var(--f-d); }
+.cam-k { display: flex; flex-wrap: wrap; gap: 8px; }
+.cam-k .chip { font-size: 15px; padding: 9px 13px; min-height: 38px; }
+.cam-n { text-align: center; }
+.cam-p > summary { font: 600 15px/1.2 var(--f-b); color: var(--ink2); padding: 6px 0; cursor: pointer; }
+.cam-p[open] > summary { margin-bottom: 8px; }
+.cam-p { display: block; }
+.cam-p > * + * { margin-top: 8px; }
+.cam-bar { height: 10px; border-radius: 5px; background: var(--clay); overflow: hidden; }
+.cam-bar i { display: block; height: 100%; border-radius: 5px; background: var(--ok); }
+.cam-t { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: baseline; font-size: 15px; }
+.cam-t b { font: 700 13px/1.2 var(--f-b); color: var(--ink2); }
+.cam-2 { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 18px; align-items: baseline; font-size: 15px; }
+.cam-2 .h { font: 700 12px/1 var(--f-b); letter-spacing: .06em; color: var(--ink2); text-align: right; }
+.cam-2 b { font: 800 19px/1 var(--f-d); text-align: right; font-variant-numeric: tabular-nums; }
+.cam-ok { color: var(--ok); }
+.cam-ms { display: flex; flex-direction: column; }
+.cam-m { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
+.cam-m:first-child { border-top: 0; padding-top: 2px; }
+.cam-m > b { font: 750 16px/1.2 var(--f-d); }
+.cam-dd { grid-column: 1; font-size: 14px; color: var(--ink2); }
+.cam-e { grid-column: 2; grid-row: 1; display: inline-flex; align-items: center; gap: 6px; font: 700 12px/1 var(--f-b); color: var(--ink2); justify-self: end; }
+.cam-d { display: inline-flex; gap: 3px; }
+.cam-d i { width: 9px; height: 9px; border-radius: 50%; background: var(--clay2); }
+.cam-d i.on { background: var(--ok); }
+.cam-c { grid-column: 2; grid-row: 2; font-size: 13px; color: var(--ink2); justify-self: end; text-align: right; }
+.cam-mis p { margin: 0; }
+.cam-q { padding: 9px 11px; border-radius: 12px; background: var(--bg); font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+details.cam-x { display: block; }
+.cam-x > summary { font: 700 16px/1.3 var(--f-d); cursor: pointer; }
+.cam-x[open] > summary { margin-bottom: 8px; }
+.cam-x > * + * { margin-top: 8px; }
+.cam-l { grid-column: 1 / -1; justify-self: start; padding: 4px 0 0; font-size: 14px; }
+.lec .fixl { background: var(--card); }
+.lec-r { display: flex; gap: 18px; align-items: baseline; }
+.lec-r .cam-l { padding: 6px 2px; font-size: 15px; }
+.lec .pasos { gap: 10px; }
+.lec-k li { grid-template-columns: 1fr auto; column-gap: 10px; align-items: baseline; }
+.lec-k li > b { grid-column: 1; font: 700 17px/1.3 var(--f-d); }
+.lec-k li > span { grid-column: 1; font-size: 14px; color: var(--ink2); }
+.lec-k li > .link { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; }
+.lec .btn { width: 100%; }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="az0" viewBox="0 0 40 40"><path class="za" d="M0 0h13A13 13 0 0 1 0 13zM40 0v13A13 13 0 0 1 27 0zM40 40H27a13 13 0 0 1 13-13zM0 40V27a13 13 0 0 1 13 13z"/><path class="zb" d="M20 7c4.6 4.2 4.6 8.8 0 13c-4.6-4.2-4.6-8.800 0-13zM33 20c-4.2 4.6-8.8 4.6-13 0c4.2-4.6 8.8-4.6 13 0zM20 33c-4.6-4.2-4.6-8.8 0-13c4.6 4.2 4.6 8.8 0 13zM7 20c4.2-4.6 8.8-4.6 13 0c-4.2 4.6-8.8 4.6-13 0z"/><circle class="zc" cx="20" cy="20" r="3.4"/></symbol>
@@ -3330,6 +3373,7 @@ function heroText(d) {
   // (it goes on when the same round is started again: startSession)
   const R = runSaved(true); if (R && R.R.quick) return {h1:'Repaso exprés', sub:R.done ? 'Ya tienes tu resultado.' : (R.keep.length-R.pos === 1 ? 'Te queda una pregunta.' : 'Te quedan ' + (R.keep.length-R.pos) + ' preguntas.'), btn:'Seguir', act:'resume'};
   if (R && !R.focus) return { h1: 'Sigue donde lo dejaste', sub: R.keep.slice(R.pos).some(x => x.kind === 'libre') && R.keep.slice(R.pos).every(x => x.kind === 'libre') ? 'Solo falta tu frase.' : (n => 'Ibas por el ' + (Math.min(R.pos, n - 1) + 1) + ' de ' + n + '.')(R.keep.filter(x => x.kind !== 'libre').length), btn: 'Seguir', act: 'resume' }; // read only: rendering never writes
+  const cm = camHero(d); if (cm) return cm; // the talk of the day comes before the tiles
   const ses = d.ses || 0, kind = doseKind(), cx = classCtx();
   // the warm-up says how many of its items are said aloud: new tiles and verb forms keep their own format
   if (kind === 'warm') { const w = buildWarm(), n = w.length, k = w.filter(x => x.type === 'decir' || x.type === 'vflip').length; return { h1: 'Calentamiento', sub: classAt(cx.next) + ' ' + cap1(numW(n)) + ' frases' + (k === n ? ' en voz alta' : k ? ', ' + (k === 1 ? 'una' : numW(k)) + ' en voz alta' : '') + ', ' + eta(n) + ' minutos.', btn: 'Calentar' }; }
@@ -3366,10 +3410,11 @@ function heroLiga(hero) {
     court = pistaHtml({ big: 1, de: { R, M }, di: holaDe(R, M), m: M.n && a > b ? 'e' : 'n', y: M.n && a < b ? 'e' : 'n' }); h1 = !M.n ? 'Contra ' + corto(R) : R.tb ? `${M.p[0]} uvas a ${M.p[1]}` : a > b ? `Vas ganando ${a}-${b}` : a < b ? `Vas perdiendo ${a}-${b}` : a ? iguales(a) : 'El partido ha empezado';
     sub = V && V.lluvia ? 'Partido suspendido por lluvia. Empezamos de cero.' : M.n ? 'Partido a medias.' : nb ? (bo(R) - nb === 1 ? 'Queda ' + gen(R, 'un ', 'una ') + bocado1(R) + '.' : 'Quedan ' + numW(bo(R) - nb) + ' ' + bocado1(R) + 's.') : recDe(R.id).k ? `La última vez se ${R.tb ? 'salvaron' : 'salvó'}.` : T ? '«' + esc(T[0]) + '»' : '';
   }
+  const cam = hero.act === 'minuto' ? hero : null; if (cam) { hero = heroSin(); h1 = esc(cam.h1); sub = esc(cam.sub); } // the talk of the day comes before the match, which stays one tap away
   const btn = hero.act === 'resume' || M.n ? 'Seguir jugando' : hero.ghost ? 'Otro partido' : '¡A jugar!';
   return `<section class="hero liga">${court}
-<div class="he"><div class="he-t"><div><p class="eyebrow">${n < 0 ? 'Solo estos días' : (vuelta() ? 'Vuelta ' + (vuelta() + 1) + ' · rival ' : 'Rival ') + (n + 1) + ' de ' + FIJOS.length} · ${chiles(R.pica)}</p><h1>${h1}</h1><p class="sub">${bocasHtml(R, nb)}${sub}</p></div><button class="liga-b" data-act="mesa"><b>${enMesa()}/${FIJOS.length}</b>Tu mesa</button></div>
-<button class="btn ${hero.ghost && !M.n ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}" id="go">${btn}</button><p class="aho">${esc(hero.h1)}. ${esc(hero.sub)}</p>${claseBtn()}</div></section>`;
+<div class="he"><div class="he-t"><div><p class="eyebrow">${cam ? 'Antes del partido' : n < 0 ? 'Solo estos días' : (vuelta() ? 'Vuelta ' + (vuelta() + 1) + ' · rival ' : 'Rival ') + (n + 1) + ' de ' + FIJOS.length} · ${chiles(R.pica)}</p><h1>${h1}</h1><p class="sub">${bocasHtml(R, nb)}${sub}</p></div><button class="liga-b" data-act="mesa"><b>${enMesa()}/${FIJOS.length}</b>Tu mesa</button></div>
+${cam ? `<button class="btn gold" data-act="minuto" id="go">${IC.mic}${esc(cam.btn)}</button>` : ''}<button class="btn ${cam || (hero.ghost && !M.n) ? 'ghost' : 'gold'}" data-act="${hero.act || 'start'}"${cam ? '' : ' id="go"'}>${btn}</button><p class="aho">${esc(hero.h1)}. ${esc(hero.sub)}</p>${claseBtn()}</div></section>`;
 }
 /* how it is going, in two small cards; the whole of it opens with a tap */
 function vasHtml() {
@@ -3396,6 +3441,7 @@ ${hw ? `<section class="card promo hw"><p class="eyebrow">Deberes para Olga · c
 ${otrosHtml()}
 <section class="card sec dia">${weekStrip()}<p class="meta-row"><span>${row1}</span><span>${plural(S.g.fz, 'comodín', 'comodines')}</span></p><p class="meta-row"><span>${row2}</span></p>${listo ? chestHtml(R) : ''}<details class="mas-r"><summary>Retos de hoy <small>${R.filter(x => x.done).length} de ${R.length}</small></summary>${retosHtml()}</details></section>
 ${vasHtml()}
+${camCard()}
 ${claseHtml()}`;
 }
 /* ---------- the end of a round: the match is decided, and there is a bite, or not ---------- */
@@ -3886,7 +3932,7 @@ ${G.map(g => `<section class="grp"><div class="grp-h"><h3>${esc(g.label)}</h3><s
 function sheetHtml() {
   const s = S.sheet; if (!s) return '';
   const head = t => `<div class="sh-h"><h2>${esc(t)}</h2><button class="ib" data-act="closesheet" aria-label="Cerrar">${IC.x}</button></div>`;
-  if (s.k === 'nota') return notaSheet(head); if (s.k === 'reglas') return reglasSheet(head); if (s.k === 'rival') return rivalSheet(head, s.id);
+  if (s.k === 'lec') return lecSheet(head, s.id); if (s.k === 'nota') return notaSheet(head); if (s.k === 'reglas') return reglasSheet(head); if (s.k === 'rival') return rivalSheet(head, s.id);
   if (s.k === 'card') {
     const c = IDX[s.id] || item(s.id); if (!c) return ''; const e = S.srs[s.id], t = dayNum();
     const next = !e ? 'Al estrenarla' : restsOf(knowAll())(s.id) ? (know(RULEOF.get(s.id)).st === 'si' ? 'Descansa: ya tienes su regla' : 'Espera: su regla salió bien hace poco') : e.d <= t ? 'Hoy' : e.d === t + 1 ? 'Mañana' : 'El ' + dLabel(dayKey(e.d));
@@ -3923,7 +3969,7 @@ function nota() {
   // where you stand after class i: the last four, the latest counting most and one with little free Spanish counting less. One good or bad day moves it a little
   const mean = L => L.reduce((a, b) => a + b, 0) / L.length, after = i => { const L = H.slice(Math.max(0, i - 3), i + 1).reverse(), w = L.map((h, j) => (4 - j) * clamp(h.w || 2, 1, 3)), W = w.reduce((a, b) => a + b, 0); return PARTES.map((x, k) => L.reduce((a, h, j) => a + h.p[k] * w[j], 0) / W); };
   const line = H.map((h, i) => Object.assign({ v: mean(after(i)), own: mean(h.p) }, h)), last = line[line.length - 1], v = last.v, at = (v % 10) / 10, next = LV[Math.min(Math.floor(v / 10) + 1, LV.length - 1)], tx = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
-  return { v, lv: lvOf(v), next, at, p: after(H.length - 1), up: line.length > 1 ? Math.round((v - line[line.length - 2].v) * 10) / 10 : 0, line, last, why: tx(P.why, 600), steps: (Array.isArray(P.next) ? P.next : []).filter(x => x && tx(x.t, 90)).slice(0, 4).map(x => ({ t: tx(x.t, 90), en: tx(x.en, 260), cat: CAT[x.cat] && x.cat !== 'vocab' ? x.cat : '' })),
+  return { v, lv: lvOf(v), next, at, p: after(H.length - 1), up: line.length > 1 ? Math.round((v - line[line.length - 2].v) * 10) / 10 : 0, line, last, why: tx(P.why, 600), steps: (Array.isArray(P.next) ? P.next : []).filter(x => x && tx(x.t, 90)).slice(0, 4).map(x => ({ t: tx(x.t, 90), en: tx(x.en, 260), cat: CAT[x.cat] && x.cat !== 'vocab' ? x.cat : '', les: lecOf(x.les) })),
     how: at < 0.34 ? 'Al principio de ' + lvOf(v) : at < 0.67 ? 'A medio camino de ' + next : 'Muy cerca de ' + next };
 }
 function notaCard() {
@@ -3984,8 +4030,8 @@ function notaSheet(head) {
 <div class="esc" role="img" aria-label="Estás en ${N.lv}, al ${Math.round(100 * N.at)} por ciento del escalón">${LV.slice(i0, i0 + 5).map((l, j) => { const x = clamp((N.v - (i0 + j) * 10) / 10, 0, 1); return `<span class="${l === N.lv ? 'now' : ''}"><i><u style="width:${Math.round(100 * x)}%"></u></i>${l}</span>`; }).join('')}</div>
 ${N.why ? `<p lang="en">${esc(N.why)}</p>` : ''}${c1 ? `<p class="note">En la clase del ${esc(dLabel(c1.d))}, el <b>${c1.es}%</b> de lo que dijiste fue en español.${c0 ? ` En la del ${esc(dLabel(c0.d))}, el ${c0.es}%.` : ''}</p>` : ''}
 <p class="lab">Por partes</p><div class="meters">${PARTES.map((t, k) => `<div class="meter"><b>${t}</b><span>${lvOf(N.p[k])}</span><div class="mbar"><i style="width:${Math.round(N.p[k])}%"></i></div></div>`).join('')}</div>
-${N.steps.length ? `<p class="lab">Para llegar a ${N.next}</p><ul class="pasos">${N.steps.map(x => `<li><b lang="es">${esc(x.t)}</b>${x.en ? `<span lang="en">${esc(x.en)}</span>` : ''}${x.cat ? `<button class="link" data-act="focus" data-v="${x.cat}">Practicar</button>` : ''}</li>`).join('')}</ul>` : ''}
-<p class="lab">Clase a clase</p>${notaChart(N)}<p class="hint">Es una estimación, no un examen oficial: Claude lee lo que dices en cada clase y lo puntúa con la escala del Marco Europeo (MCER), siempre con las mismas reglas. Puede desviarse medio nivel.</p></div>`;
+${N.steps.length ? `<p class="lab">Para llegar a ${N.next}</p><ul class="pasos">${N.steps.map(x => `<li><b lang="es">${esc(x.t)}</b>${x.en ? `<span lang="en">${esc(x.en)}</span>` : ''}${x.cat || lecDe(x) ? `<span class="lec-r">${x.cat ? `<button class="link" data-act="focus" data-v="${x.cat}">Practicar</button>` : ''}${lecPaso(x)}</span>` : ''}</li>`).join('')}</ul>` : ''}
+${camCard(true)}<p class="lab">Clase a clase</p>${notaChart(N)}<p class="hint">Es una estimación, no un examen oficial: Claude lee lo que dices en cada clase y lo puntúa con la escala del Marco Europeo (MCER), siempre con las mismas reglas. Puede desviarse medio nivel.</p></div>`;
 }
 
 /* ---------- lessons ---------- */
@@ -4411,6 +4457,342 @@ function vDeberes(h) {
 // topics from your last lessons come first
 /* lesson titles that name grammar ("Reglas y excepciones del género") are nothing to talk about */
 const GRAMTEMA = /^(?:uso|reglas|correcci|comprensi|pr[áa]ctica|contraste|diferencia|subjuntiv|verbos?\b|n[úu]meros|conjugaci|per[íi]frasis|pret[ée]rit|imperfect|significad|expresion|vocabulari|lectura|ejercici|estructuras|pronunci|preposici|art[íi]culo|adjetiv|sustantiv|concordanc|g[ée]nero|ordinal|frases|posibilidades|fechas)|\bvs\.|subjuntiv|indicativ|pret[ée]rit|gram[áa]tic|«/i;
+/* ---------- the way up ("Tu minuto"): a short talk of your own each day, aimed at what the next level asks for ----------
+   The grade (coach/level) is marked only from what you say in class, and what it lacks is connected Spanish of your own. So the day opens with a short talk:
+   a question from your class, a plan (how to start, three words to link with, what to do when a word is missing), a first take, the phone's own count
+   (talkCount: word lists and patterns, no model, rough on purpose), two corrections that become tiles, and the same again with them.
+   CAMINO says what each level asks for (the row comes from the class grade alone); CAM_STEPS says how long a take is (that comes from your own first takes
+   said aloud: up after the goal was met on two days or passed by far, down after two days under half). Two columns that never mix: "ensayado", what the phone
+   counted in a first take said aloud, on three of the last fourteen days; "en clase", what the sync counted in your last class. Nothing here is a mark:
+   only classes move the grade.
+   The attempt of a take carries cam: { r row, i step, g goal in words, s seconds, n take 1 or 2, ty typed, cl before a class, nf not corrected yet } */
+const EN_W = new Set("the and is was were are it that this with for of to my we they have had do does did don't dont not because like know think what how where why there just really very would could should about from i'm im it's its that's thats you your his her she at be been will am in on by yes say said get got go went going gonna want need word words sorry wait yeah right so but or if then well maybe also when which who them their our out up down some any all more most much many time people thing things something anything nothing good bad great make made take took see saw came back still even only into over after before again here now always never usually sometimes actually basically probably kind sort mean means meant feel felt looks look lot little big small new old first last next same different other another each every one two three thank thanks please let i".split(' '));
+const LINK2 = ['después de', 'antes de', 'al final', 'por eso', 'así que', 'al principio', 'por ejemplo', 'más tarde', 'de repente', 'al día siguiente', 'por último', 'cuando', 'entonces', 'después', 'luego', 'primero', 'además', 'mientras', 'finalmente'],
+  LINK3 = ['sin embargo', 'para que', 'en cambio', 'ya que', 'por un lado', 'por otro lado', 'a pesar de', 'de hecho', 'sobre todo', 'en cuanto', 'hasta que', 'por lo tanto', 'es decir', 'mientras que', 'en realidad', 'por una parte', 'por otra parte', 'lo que pasa es que', 'no obstante', 'en resumen', 'dado que', 'puesto que', 'siempre que', 'a menos que', 'aunque', 'o sea'];
+const PRET_W = new Set('fui fuiste fue fuimos fueron hice hiciste hizo hicimos hicieron tuve tuviste tuvo tuvimos tuvieron estuve estuviste estuvo estuvimos estuvieron dije dijiste dijo dijimos dijeron vine viniste vino vinimos vinieron pude pudiste pudo pudimos pudieron puse pusiste puso pusimos pusieron quise quisiste quiso quisimos quisieron supe supiste supo supimos supieron di diste dio dimos dieron vi viste vio vimos vieron traje trajiste trajo trajimos trajeron hubo'.split(' ')),
+  IMPF_W = new Set('era eras éramos eran iba ibas íbamos iban veía veías veíamos veían'.split(' ')),
+  NOT_PAST = new Set('día todavía tía mía mías compañía policía energía economía tecnología categoría mayoría minoría fotografía alegría geografía biología filosofía garantía batería cafetería panadería librería carnicería peluquería pastelería zapatería lavandería tontería galería lotería ingeniería melodía simpatía fantasía cortesía vía guía sangría bahía travesía pizzería heladería cervecería frutería pescadería maría lucía sofía garcía adiós qué cómo quién cuándo dónde cuál así aquí allí ahí también después además jamás quizás quizá más está estás están esté estén sí él tú mí té sé dé café sofá papá mamá menú josé andrés inglés francés atún jardín salón camión avión canción ojalá según común algún ningún demás través país maíz rubí esquí marroquí israelí iraní jabalí colibrí bisturí porqué bebé puré chalé comité'.split(' ')),
+  FUT_W = new Set('haré harás hará haremos harán diré dirás dirá diremos dirán seré serás será seremos serán iré irás irá iremos irán daré darás dará daremos darán veré verás verá veremos verán querré querrás querrá querremos querrán'.split(' ')),
+  NOT_FUT = new Set('paré preparé comparé separé reparé declaré disparé aclaré esperé superé operé recuperé generé consideré liberé toleré alteré enteré exageré aceleré cooperé miré tiré admiré giré respiré retiré aspiré estiré suspiré esperemos miremos paremos preparemos comparemos tiremos'.split(' ')); // a past or a wish that only ends like a future
+const isFut = w => FUT_W.has(w) || (w.length > 4 && !NOT_FUT.has(w) && /(aré|eré|iré|arás|erás|irás|ará|erá|irá|aremos|eremos|iremos|aréis|eréis|iréis|arán|erán|irán|dré|drás|drá|dremos|drán|bré|brás|brá|bremos|brán|rré|rrá)$/.test(w));
+/* what a talk can hold besides words; each pattern gets the text between spaces, lower case, accents kept */
+const HAS = {
+  why: / (porque|por eso|ya que|así que|es que|por esa razón) /,
+  think: / (creo que|pienso que|me parece que|para mí|en mi opinión|opino que|yo diría que) /,
+  cmp: / (más|menos) [^ ]+( [^ ]+)? que | (mejor|peor|mayor|menor) que | tan [^ ]+ como | tanto como | en cambio | mientras que | igual que /,
+  hypo: / si (yo |tú |él |ella |nosotros )?(me |te |se |nos )?[^ ]+(ara|aras|áramos|aran|iera|ieras|iéramos|ieran|uera|ueras|uéramos|ueran|ase|iese) /
+};
+/* what the phone counts in a talk, by itself: w words, es of them Spanish, en English (EN_W), run the longest stretch without an English word, past forms
+   (pret, impf, perf), fut, cond, links (the different linking words beyond y, pero, porque: LINK3 and LINK2, the longer ones first so that "después de"
+   is not also "después"), adv how many of them are of the harder kind (LINK3), has the patterns of HAS */
+const camWords = t => exact(String(t == null ? '' : t).replace(/['’]/g, '')); // don't is dont here, as in EN_W
+function talkCount(text) {
+  const x = ' ' + camWords(text) + ' ', W = x.trim() ? x.trim().split(' ') : []; let en = 0, run = 0, cur = 0, pret = 0, impf = 0, perf = 0, fut = 0, cond = 0;
+  W.forEach((w, i) => {
+    if (EN_W.has(w)) { en++; cur = 0; } else { cur++; if (cur > run) run = cur; }
+    if (NOT_PAST.has(w) || /ción$/.test(w)) return;
+    if (isFut(w)) { fut++; return; } // viviré, tendrá: before the past, whose endings they share
+    if (PRET_W.has(w) || (w.length > 3 && /(é|ó|aste|iste|asteis|isteis|aron|ieron)$/.test(w)) || (w.length > 3 && /[^aeiou]í$/.test(w))) pret++;
+    else if (w.length > 3 && /(ría|rías|ríamos|ríais|rían)$/.test(w)) cond++;
+    else if (IMPF_W.has(w) || (w.length > 4 && /(aba|abas|ábamos|abais|aban|ía|ías|íamos|íais|ían)$/.test(w))) impf++;
+    else if (/^(he|has|ha|hemos|habéis|han)$/.test(w) && /(ado|ido|to|cho|sto)$/.test(W[i + 1] || '')) perf++;
+  });
+  let y = x; const links = [], take = L => L.forEach(k => { if (y.indexOf(' ' + k + ' ') >= 0) { links.push(k); y = y.split(' ' + k + ' ').join(' · '); } }); take(LINK3); const adv = links.length; take(LINK2);
+  const has = {}; Object.keys(HAS).forEach(k => { has[k] = HAS[k].test(x); });
+  fut += (x.match(/ (voy|vas|va|vamos|vais|van) a [a-zñáéíóú]+[aeií]r(?:se|me|te|nos|lo|la|los|las|le|les)? /g) || []).length; // voy a + infinitive is a future too
+  return { w: W.length, es: W.length - en, en, run, past: pret + impf + perf, pret, impf, perf, fut, cond, links, adv, has };
+}
+/* how long a take is: [Spanish words to reach, seconds]. The first one is a start anybody wins */
+const CAM_STEPS = [[15, 20], [25, 30], [40, 40], [50, 45], [60, 45], [70, 45], [80, 45], [90, 45]];
+/* what each level asks of a talk. top: the grade at which the level is reached; m: three things, each with the test on what the phone counted (ok) and,
+   when the sync counts the same in class, the name of that number in the class's entry of coach/level (cls), and its lesson (l, in LEC); x: harder linking words to offer */
+const CAMINO = [
+  { id: 'b11', lv: 'B1.1', top: 40, m: [
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '40 palabras en español de un tirón', ok: c => c.es >= 40 && c.en <= 2, cls: 'tl' },
+    { k: 'enl', l: 'enl', t: 'Enlazado', d: 'Dos conectores más allá de «y», «pero» y «porque»', ok: c => c.es >= 15 && c.links.length >= 2, cls: 'lk' },
+    { k: 'esp', l: 'esp', t: 'En español', d: 'Como mucho, una palabra en inglés', ok: c => c.es >= 15 && c.en <= 1, cls: 'es' }] },
+  { id: 'b12', lv: 'B1.2', top: 50, x: ['aunque', 'sin embargo', 'en cambio', 'ya que', 'sobre todo', 'de hecho'], m: [
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '70 palabras en español de un tirón', ok: c => c.es >= 70 && c.en <= 2, cls: 'tl' },
+    { k: 'enl', l: 'con', t: 'Enlazado', d: 'Tres conectores, uno como «aunque» o «sin embargo»', ok: c => c.es >= 25 && c.links.length >= 3 && c.adv >= 1, cls: 'lk' },
+    { k: 'exp', l: 'exp', t: 'Explicado', d: 'Una razón y una comparación', ok: c => c.es >= 25 && c.has.why && c.has.cmp }] },
+  { id: 'b21', lv: 'B2.1', top: 60, x: ['a pesar de', 'por lo tanto', 'es decir', 'no obstante', 'por un lado', 'por otro lado', 'aunque', 'sin embargo'], m: [
+    { k: 'seg', l: 'seg', t: 'Seguido', d: '90 palabras en español de un tirón', ok: c => c.es >= 90 && c.en <= 1, cls: 'tl' },
+    { k: 'mat', l: 'mat', t: 'Matizado', d: 'Dos conectores como «aunque», «sin embargo» o «en cambio»', ok: c => c.es >= 40 && c.adv >= 2 },
+    { k: 'arg', l: 'arg', t: 'Argumentado', d: 'Tu opinión y una hipótesis: «si pudiera…»', ok: c => c.es >= 40 && c.has.think && (c.has.hypo || c.cond >= 1) }] }
+];
+const CAM_OPEN = { es: '¿Qué has hecho desde la última clase?', en: 'What have you done since your last class? Your class will start like this: rehearse your answer.' };
+/* how to begin and what to link with, by the kind of question */
+const CAM_FR = { past: ['Pues mira, primero…', 'Pues el otro día…', 'A ver… Primero… y después…'], plan: ['Pues yo creo que…', 'Pues mira, primero…'], think: ['Pues yo creo que… porque…', 'Para mí, … porque…'], tell: ['Pues mira, …', 'A ver, te cuento: …'] };
+const CAM_LK = { past: ['primero', 'cuando', 'después', 'luego', 'entonces', 'de repente', 'más tarde', 'por eso', 'al final'], plan: ['primero', 'después', 'luego', 'además', 'por eso', 'así que'], think: ['por ejemplo', 'además', 'por eso', 'así que', 'entonces'], tell: ['cuando', 'por ejemplo', 'además', 'entonces', 'por eso', 'así que'] };
+const CAM_FX = [[/ brindis /, 'Quiero brindar por…'], [/ camarero /, 'Perdone, creo que…'], [/ presenta a /, 'Te presento a…']]; // questions with an opening of their own
+const CAM_ASK = ['¿Y tú? ¿Qué has hecho estos días?', '¿Qué me recomiendas practicar esta semana?'];
+const camKind = q => { const x = ' ' + norm(q) + ' '; return / (planes|vas a|proxim[oa]|sera|seran|haras|te gustaria|nochevieja|esperas|2050|que viene|esta semana|el futuro) /.test(x) ? 'plan' : / (opinas|piensas|crees|prefieres|mejor|peor|por que|te parece|de acuerdo|opinion|razones|recomienda|aconsejo) /.test(x) ? 'think' : / (ayer|pasad[oa]|hiciste|fuiste|estuviste|paso|ultim[oa]|has hecho|hizo|eras|de niño|navidad|fin de semana|anoche|conociste|salio|viaje|viste|jugo|termino) /.test(x) ? 'past' : 'tell'; };
+/* the takes of this talk that were kept, newest first; what the phone counts in each is worked out once */
+const camTakes = () => S.attempts.filter(a => a && a.cam && typeof a.cam === 'object' && typeof a.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(a.k || '')).sort((a, b) => (b.t || 0) - (a.t || 0));
+const CAMC = new Map(), camC = a => { const k = a.id + ':' + a.text.length; if (!CAMC.has(k)) { if (CAMC.size > 200) CAMC.clear(); CAMC.set(k, talkCount(a.text)); } return CAMC.get(k); };
+const camFirst = a => a.cam.n === 1 && !a.cam.ty; // a first take said aloud: the only kind that counts as rehearsal
+const camRowOf = v => CAMINO.find(r => v < r.top) || CAMINO[CAMINO.length - 1];
+function camRow() { const N = nota(); return camRowOf(N ? N.v : 0); }
+const camRowId = id => CAMINO.find(r => r.id === id) || camRow(); // the row a take was made for
+/* can the phone listen to a talk right now */
+const camOn = () => dictOn() && !!S.caps.dict.byEar && canTalk();
+/* the next take: its step, its goal in Spanish words and its seconds */
+function camStep() {
+  const A = camTakes().filter(a => camFirst(a) && Number.isInteger(a.cam.i)), top = CAM_STEPS.length - 1, any = A[0] || camTakes().find(a => Number.isInteger(a.cam.i)); let i = any ? clamp(any.cam.i, 0, top) : 0; // written and second takes carry the step too
+  if (A.length) {
+    const D = []; for (const a of A) { if (a.cam.i !== i) break; const es = camC(a).es, d = D.find(x => x.k === a.k); if (d) d.es = Math.max(d.es, es); else D.push({ k: a.k, es }); } // the days at this step, newest first, each with its best first take
+    const g = CAM_STEPS[i][0];
+    if (i < top && (D.filter(d => d.es >= g).length >= 2 || D[0].es >= CAM_STEPS[i + 1][0])) i++;
+    else if (i > 0 && D.length >= 2 && D[0].es < g / 2 && D[1].es < g / 2) i--;
+  }
+  return { i, g: CAM_STEPS[i][0], s: CAM_STEPS[i][1] };
+}
+/* the question: before a class, how the class will start. Otherwise the one of today if the talk is opened again; then one said on a single day, once more
+   on another day (rep: without the hints); then the first one never said (the coach's questions about your classes come first: hablaPrompts) */
+function camQ(cl) {
+  const T = camTakes(), t = dayNum(), k0 = dayKey();
+  if (cl) return { es: CAM_OPEN.es, en: CAM_OPEN.en, les: true, rep: T.some(a => norm(a.p) === norm(CAM_OPEN.es) && a.k !== k0 && t - keyNum(a.k) <= 7) ? 1 : 0 };
+  const D = hablaPrompts().map(p => { const L = T.filter(a => norm(a.p) === norm(p.es)); return { p, days: new Set(L.map(a => a.k)), last: L.length ? keyNum(L[0].k) : -1 }; });
+  const x = D.find(y => y.days.has(k0)) || D.find(y => y.days.size === 1 && t - y.last <= 7) || D.find(y => !y.days.size) || D.slice().sort((a, b) => a.last - b.last)[0];
+  return { es: x.p.es, en: x.p.en, les: !!x.p.les, rep: x.days.size - (x.days.has(k0) ? 1 : 0) > 0 ? 1 : 0 };
+}
+/* three words to link with: first those not used in the talks of the last two weeks, another set each day, in the order a story takes them */
+function camChips(kind, row) {
+  const used = new Set(), t = dayNum(); camTakes().filter(a => t - keyNum(a.k) < 14).forEach(a => camC(a).links.forEach(k => used.add(k)));
+  const rot = L => { const n = L.length ? t % L.length : 0; return L.slice(n).concat(L.slice(0, n)); }, P = CAM_LK[kind] || CAM_LK.tell, fresh = L => rot(L.filter(k => !used.has(k))).concat(rot(L.filter(k => used.has(k))));
+  const out = fresh(P).slice(0, 3).sort((a, b) => P.indexOf(a) - P.indexOf(b)); if (row.x) { const X = fresh(row.x); if (X.length) out[2] = X[0]; }
+  return out;
+}
+/* how many times running the talk was put off (a day on which the app was not opened says nothing); a talk ends the count, and so does a week */
+function camOffs() { let n = 0; for (let i = 0; i < 7; i++) { const d = S.days[dayKey(dayNum() - i)]; if (!d) continue; if (d.bl && d.bl.habla) break; if (d.cn) n++; } return n; }
+/* the talk leads the day when the phone can listen, nothing was said today (or a class is close and was not rehearsed for), and it was not put off today or three times running */
+let camHide = 0; const camLiga = () => typeof ligaOn === 'function' && ligaOn(), heroSin = () => { camHide++; try { return heroText(S.days[dayKey()] || {}); } finally { camHide--; } };
+function camHero(d) {
+  if (camHide || !camOn() || d.cn) return null; const cx = classCtx(), st = camStep(), soon = !!(cx && cx.soon);
+  if (d.bl && d.bl.habla ? !(soon && !camReh(cx)) : camOffs() >= 3) return null; // after a talk today, only the rehearsal for a class that is close and has none yet leads again
+  if (soon) return { h1: 'Ensayo para tu clase', sub: classAt(cx.next) + ' Ensaya cómo vas a empezar: ' + st.s + ' segundos en voz alta.', btn: 'Ensayar', act: 'minuto' };
+  return { h1: 'Tu minuto', sub: (camQ(false).les ? 'Una pregunta de tu clase, ' : 'Una pregunta, ') + st.s + ' segundos en voz alta.' + (d.bl && d.bl.dosis ? '' : ' Después, ' + (camLiga() ? 'el partido.' : 'tus azulejos.')), btn: 'Hablar', act: 'minuto' };
+}
+function camStart(h) {
+  const cx = classCtx(), cl = !!(cx && cx.soon), st = camStep(), q = camQ(cl), row = camRow(), kind = cl ? 'past' : camKind(q.es), F = CAM_FR[kind];
+  h.p = { es: q.es, en: q.en }; h.limit = st.s; h.day = dayKey(); // a talk that crosses midnight stays on the day it began
+  h.cam = { r: row.id, i: st.i, g: st.g, n: 1, cl: cl ? 1 : 0, rep: q.rep, les: q.les ? 1 : 0, kind, fr: cl ? F[dayNum() % F.length] : (CAM_FX.find(y => y[0].test(' ' + norm(q.es) + ' ')) || [0, F[dayNum() % F.length]])[1], lk: camChips(kind, row), t1: Date.now(), next: cl ? cx.next : 0, old: camTakes().filter(camFirst).length };
+  if (S.lec) lecApply(h, S.lec);
+}
+/* a take: what the phone counts in it. It is kept from eight Spanish words on (said aloud: and eight seconds, which also keeps out a transcript of something never said). A first take waits for its corrections (nf) */
+function camCounts(h, sec) {
+  const c = h.cam; c.c = talkCount(h.text); if (c.ty) h.wpm = 0; const ok = c.c.es >= 8 && (c.ty || sec >= 8); if (ok) { c.any = 1; if (c.n === 1) c.nf = 1; } return !!ok;
+}
+const camNote = h => { const c = h.cam, o = { r: c.r, i: c.i, g: c.g, s: h.limit, n: c.n }; if (c.ty) o.ty = 1; if (c.cl) { o.cl = 1; if (c.next) o.nx = c.next; } if (c.nf && c.n === 1) o.nf = 1; return o; };
+/* the day of the talk is done: the day it began, also when it ended after midnight */
+const camDone = h => { const d = h.cam && h.day && h.day !== dayKey() ? S.days[h.day] : null; if (d) (d.bl = d.bl || {}).habla = 1; else markDone('habla'); };
+const camTyped = h => !!(h && h.cam && h.cam.ty);
+/* a take that waits for its corrections here and was corrected on another device: that copy wins, so that it is not corrected twice */
+const camSeen = (a, id) => { if (!a || !a.cam || typeof a.cam !== 'object' || a.cam.nf) return; const l = S.attempts.find(x => x && x.id === id); if (l && l.cam && l.cam.nf) Object.assign(l, a, { id }); };
+/* two corrections, not six: those of your focus first. Only these two become tiles */
+function camPick(fx) { const fc = focusCats(), rank = f => { const i = fc.indexOf(f.type); return i < 0 ? 9 : i; }; return fx.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i).slice(0, 2).map(x => x.f); }
+/* said right the second time, as far as the ear can tell: the right words are there and the wrong ones are gone */
+const camFixed = (f, text) => { const T = ' ' + norm(text) + ' ', r = ' ' + norm(f.right) + ' ', w = ' ' + norm(f.wrong) + ' '; return T.indexOf(r) >= 0 && (T.indexOf(w) < 0 || r.indexOf(w.trim()) >= 0); };
+/* the mark the next class needs, as the average of its five parts and counted in full, for the grade to reach T: nota()'s own weights */
+function camNeed(N, T) { const L = N.line.slice(-3).reverse(), ws = L.map((h, j) => (3 - j) * clamp(h.w || 2, 1, 3)), W = ws.reduce((a, b) => a + b, 0); return (T * (12 + W) - L.reduce((a, h, j) => a + h.own * ws[j], 0)) / 12; }
+const camNum = x => x.toFixed(1).replace('.', ',').replace(/,0$/, '');
+/* for each thing the row asks for: on how many days of the last fourteen a first take said aloud held it */
+function camEv(row) { const t = dayNum(), A = camTakes().filter(a => camFirst(a) && t - keyNum(a.k) < 14 && t - keyNum(a.k) >= 0); return row.m.map(m => new Set(A.filter(a => m.ok(camC(a))).map(a => a.k)).size); }
+/* the rehearsal made for the class that comes next: its first take, made for that very class (nx; older takes: in the twenty hours before it) */
+function camReh(cx) { return cx && cx.next ? camTakes().find(a => a.cam.cl && a.cam.n === 1 && (a.cam.nx ? a.cam.nx === cx.next : (a.t || 0) < cx.next && cx.next - (a.t || 0) < 20 * 36e5)) || null : null; }
+const camCut = s => { s = String(s || '').replace(/\s+/g, ' ').trim(); const m = /^(.{40,230}?[.!?])(\s|$)/.exec(s); if (m && m[1].length >= 60) return m[1]; if (s.length <= 200) return s; const x = s.slice(0, 200); return x.slice(0, Math.max(80, x.lastIndexOf(' '))) + '…'; };
+/* what to do in the class itself: the three things that move the grade there */
+function camMission(open, cx) {
+  const P = coachPlan(), ask = (P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 160)) : []).slice(0, 2), Q = ask.length ? ask : CAM_ASK, say = v => (canSpeak() ? ` <button class="link" data-act="say" data-v="${esc(v)}">Escuchar</button>` : '');
+  return `<section class="card sec cam-mis"><p class="eyebrow">${cx && cx.next ? esc(classAt(cx.next).replace(/\.$/, '')) : 'En tu clase'} · tres cosas</p>
+<p><b>1 · Empieza tú, en español.</b></p>${open ? `<p class="cam-q" lang="es">«${esc(camCut(open))}»${say(camCut(open))}</p>` : '<p class="hint">Cuenta qué has hecho desde la última clase, sin esperar a la pregunta.</p>'}
+<p><b>2 · ¿Te falta una palabra?</b> No pases al inglés. Pregunta:</p><p class="cam-q" lang="es">«¿Cómo se dice…?»${say('¿Cómo se dice?')}</p>
+<p><b>3 · Pregunta tú también.</b></p>${Q.map(x => `<p class="cam-q" lang="es">${/[«»]/.test(x) ? esc(x) : '«' + esc(x) + '»'}</p>`).join('')}
+<p class="hint" lang="en">Your grade is marked from what you say in class: Spanish you start yourself counts most.</p></section>`;
+}
+/* the last class in the grade's line, and what it showed of one of the things a level asks */
+const camLast = () => { const N = nota(), L = N ? N.line.filter(h => h.src !== 'app') : []; return L[L.length - 1] || null; };
+const camFact = (m, c1) => { const v = c1 && m.cls ? c1[m.cls] : null; if (typeof v !== 'number' || !(v >= 0)) return ''; return 'En clase: ' + (m.cls === 'tl' ? plural(v, 'palabra seguida', 'palabras seguidas') : m.cls === 'lk' ? plural(v, 'conector', 'conectores') : v + '% en español'); };
+/* the card of the way up: how far the next level is, the three things it asks for with what was rehearsed here and what the last class showed, and the talk */
+function camCard(sheet) {
+  const N = nota(), row = camRow(), d = S.days[dayKey()] || {}, ev = camEv(row), st = camStep(), cx = classCtx(), c1 = camLast(), gap = N ? row.top - N.v : 0, fact = m => camFact(m, c1);
+  const metas = row.m.map((m, j) => { const n = Math.min(3, ev[j]); return `<div class="cam-m"><b>${m.t}</b><span class="cam-e">Ensayado <span class="cam-d" role="img" aria-label="Ensayado ${n} de 3 días">${[0, 1, 2].map(q => `<i${q < n ? ' class="on"' : ''}></i>`).join('')}</span></span><span class="cam-dd">${esc(m.d)}</span><span class="cam-c">${esc(fact(m))}</span>${lecBtn(m.l)}</div>`; }).join('');
+  const key = '<p class="hint">Los puntos: días en que lo has dicho aquí, en voz alta y a la primera. La nota solo cambia con tus clases.</p>';
+  if (sheet) return `<p class="lab">Lo que pide ${row.lv}</p><div class="cam-ms">${metas}</div>${key}`;
+  const X = N && gap > 0 ? camNeed(N, row.top) : 0, need = X > 0 && X - N.v <= 6 ? `<p class="hint">Con una clase de <b>${camNum(Math.ceil(X * 10) / 10)}</b> o más, casi toda en español, llegas a ${row.lv}.</p>` : '';
+  const reh = camReh(cx), done = !!(d.bl && d.bl.habla), soon = !!(cx && cx.soon);
+  const go = done && !(soon && !reh) ? `<p class="hint">Hoy ya has hablado. La próxima vez: ${st.g} palabras en ${st.s} segundos.</p>` : `<div class="row"><button class="btn sm" data-act="minuto">${camOn() ? IC.mic : IC.pen}${soon ? 'Ensayar para la clase' : camOn() ? 'Hablar ' + st.s + ' segundos' : 'Tu minuto de hoy'}</button></div>`;
+  return `${soon && reh ? camMission(reh.better || reh.text, cx) : ''}<section class="card sec cam"><div class="sec-h"><h2>${N && gap > 0 ? 'Camino a ' + row.lv : 'Tu minuto'}</h2>${N && gap > 0 ? `<span class="hint">${gap < 1.05 && gap > 0.95 ? 'te falta 1 punto' : 'te faltan ' + camNum(Math.max(0.1, Math.round(gap * 10) / 10)) + ' puntos'}</span>` : ''}</div>${need}<div class="cam-ms">${metas}</div>${key}${go}</section>`;
+}
+/* the screens of the talk (S.h with cam): the plan, the take, what the phone counted with two corrections, the same again, and the end */
+function vCam(h) {
+  if (h.cam.end) return camEnd(h); // ended: a correction that arrives late changes nothing on screen
+  const c = h.cam, by = !!S.caps.dict && !!S.caps.dict.byEar, useDict = dictOn() && !h.typed, n = c.c, sayB = v => (canSpeak() ? `<button class="link" data-act="say" data-v="${esc(v)}">Escuchar</button>` : '');
+  const head = `<div class="run-top"><button class="ib" data-act="${c.any ? 'quit' : 'camno'}" aria-label="Salir">${IC.x}</button><span class="count">${c.n > 1 ? 'Segunda vez' : c.cl ? 'Ensayo' : 'Tu minuto'} · ${h.limit} segundos</span></div>`;
+  const err = h.err ? `<p class="note" role="status">${esc(h.err)}</p>` : '', nota1 = '<p class="hint cam-n">Esto es ensayo. Tu nota solo cambia en clase.</p>';
+  const chips = (L, mute) => `<div class="cam-k">${L.map(k => (canSpeak() && !mute ? `<button class="chip plain" data-act="say" data-v="${esc(k)}" lang="es">${esc(k)}</button>` : `<span class="chip plain" lang="es">${esc(k)}</span>`)).join('')}</div>`;
+  const qcard = (tag, more) => `<section class="card sec"><div class="q-h"><span class="chip plain">${tag}</span><span class="hint">Meta: ${c.g} palabras</span></div><p class="sent sm" lang="es">${esc(h.p.es)}</p>${more || ''}</section>`;
+  const fx1 = c.fx1 || [], lkLeft = c.lk.filter(k => !c.c1 || c.c1.links.indexOf(k) < 0);
+  const pistas = `<p class="lab">Empieza así</p><p class="cam-f" lang="es">«${esc(c.fr)}»</p><p class="lab">Une tus frases con</p>${chips(c.lk)}<p class="hint">¿Te falta una palabra? No pases al inglés. Di «es como…» o «es una cosa que…».</p>`;
+  const tag = c.cl ? 'Así empieza tu clase' : c.n > 1 ? 'La misma pregunta' : c.rep ? 'Otra vez, sin pistas' : c.les ? 'De tu clase' : 'Tu pregunta';
+  const clock = `<div class="clock"><div class="prog" aria-hidden="true"><i id="ck-bar" style="width:100%"></i></div><span class="count" id="ck">${h.limit}</span></div>`;
+  if (h.st === 'ready' || h.st === 'trec') {
+    const first = c.n === 1, why = first && c.old < 3 ? '<p class="hint" lang="en">Your grade is marked from what you say in class. This is the rehearsal: a short answer of your own, out loud, every day.</p>' : '';
+    const lec1 = h.st === 'ready' ? lecBtn(c.lec || lecHoy(camRowId(c.r)), 'Lección de un minuto: ' + LEC[c.lec || lecHoy(camRowId(c.r))].t) : '';
+    const more = first ? `<p class="hint" lang="en">${esc(h.p.en)}</p>${c.rep ? `<details class="cam-p"><summary>Ver las pistas</summary>${pistas}</details>` : pistas}${lec1}`
+      : (fx1.length ? `<p class="lab">Ahora dilo así</p>${fx1.map(f => `<p class="fixl" lang="es"><s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark></p>`).join('')}` : '') + (lkLeft.length ? `<p class="lab">${fx1.length ? 'Y añade' : 'Añade'}</p>${chips(lkLeft)}` : '') + (c.b1 ? `<details class="cam-p"><summary>Ver tu respuesta corregida</summary><p lang="es">${esc(c.b1)}</p>${sayB(c.b1)}</details>` : '');
+    const out = first ? `<button class="link idk" data-act="camno">Ahora no</button>` : '<button class="link idk" data-act="camfin">Hecho por hoy</button>';
+    return head + qcard(tag, more) + why + err + (h.kept ? '<button class="btn" data-act="reenvia">Enviar otra vez</button>' : '') + (useDict
+      ? `<button class="btn gold" data-act="rec" id="go">${IC.mic}Hablar ${h.limit} segundos</button><div class="links"><button class="link idk" data-act="typed">Escribirlo</button>${out}</div>`
+      : `<div class="field"><label for="say">Escríbelo aquí, en español. ${first ? 'Escrito cuenta para hoy, pero no como ensayo: el ensayo es decirlo en voz alta.' : 'Con tus correcciones.'}</label><textarea class="inp" id="say" lang="es" rows="5" autocomplete="off" autocapitalize="sentences"></textarea></div><button class="btn gold" data-act="camtyped" id="go">Listo</button><div class="links">${h.typed && camOn() ? '<button class="link idk" data-act="camvoz">Mejor hablando</button>' : ''}${out}</div>`) + nota1;
+  }
+  if (h.st === 'wait') return head + qcard(tag) + '<p class="lede" role="status">Abriendo el micrófono…</p>';
+  if (h.st === 'rec') return head + qcard(tag, c.n === 1 && c.rep ? '' : chips(c.n === 1 ? c.lk : lkLeft, true)) + clock + (by ? `<div class="oye s-rec" role="status"><span class="oye-c"><i id="lv"></i>${IC.mic}</span><p>Te escucho.</p></div>` : '<p class="live" lang="es" id="live" aria-label="Lo que dices"></p>') + '<button class="btn" data-act="recstop">Terminar</button>';
+  if (h.st === 'ending') return head + qcard(tag) + `<p class="lede" role="status">${by ? 'Escribiendo lo que has dicho…' : 'Contando palabras…'}</p>`;
+  if (!n) return head + qcard(tag) + err;
+  if (!h.counted) return head + `<section class="card sec"><h2>Muy corto para contar</h2><p>${n.es >= 8 ? 'Has hablado menos de ocho segundos. Dilo otra vez, con más calma.' : n.en > n.es ? 'Casi todo ha salido en inglés. Dilo otra vez en español, aunque sea más sencillo.' : 'Di al menos ocho palabras en español. Puedes empezar con «Pues mira…».'}</p>${h.text ? `<p class="hint" lang="es">He oído: «${esc(h.text.slice(0, 300))}»</p>` : ''}</section><button class="btn gold" data-act="camre" id="go">Otra vez</button><div class="links"><button class="link idk" data-act="${c.any ? 'camfin' : 'camno'}">Ahora no</button></div>`;
+  const enW = Array.from(new Set(camWords(h.text).split(' ').filter(w => EN_W.has(w)))).slice(0, 4), lks = L => (L.length ? L.map(k => `<span class="chip plain" lang="es">${esc(k)}</span>`).join(' ') : 'ninguno todavía');
+  if (c.n === 1) {
+    const res = `<section class="card sec"><p class="big-res">${n.es}<small>${n.es === 1 ? 'palabra' : 'palabras'} en español</small></p><div class="cam-bar" role="img" aria-label="${n.es} de ${c.g} palabras"><i style="width:${Math.round(clamp(n.es / c.g * 100, 4, 100))}%"></i></div><p class="hint">${n.es >= c.g ? 'Meta de hoy cumplida: ' + c.g + ' palabras.' : 'Meta de hoy: ' + c.g + ' palabras.'}${c.ty ? ' Escrito: cuenta para hoy, no como ensayo.' : ''}</p>
+<div class="cam-t"><b>Conectores</b><span>${lks(n.links)}</span><b>En inglés</b><span>${n.en ? plural(n.en, 'palabra', 'palabras') + ' <span lang="en">(' + enW.map(esc).join(', ') + ')</span>' : 'nada'}</span>${c.kind === 'past' && n.past ? `<b>En pasado</b><span>${plural(n.past, 'verbo', 'verbos')}</span>` : c.kind === 'plan' && n.fut ? `<b>En futuro</b><span>${plural(n.fut, 'verbo', 'verbos')}</span>` : ''}${c.ty ? '' : `<b>Tiempo</b><span>${h.sec} segundos</span>`}</div></section>`;
+    const said = h.text ? `<details class="card sec cam-x"><summary>Lo que has dicho</summary><p lang="es">${h.st === 'fixed' ? marks(h.text, h.fx || []) : esc(h.text)}</p></details>` : '';
+    const otra = `<button class="btn gold" data-act="camotra" id="go">Otra vez, con esto · ${h.limit + 10} s</button>`, fin = '<button class="btn ghost" data-act="camfin">Hecho</button>';
+    if (h.st === 'fixing') return head + res + '<p class="lede" role="status">Buscando dos cosas que mejorar. Tarda unos segundos.</p><p class="hint">Si no quieres esperar, las correcciones entran solas como azulejos.</p><button class="btn ghost" data-act="camfin">Hecho por hoy</button>';
+    if (h.st === 'fixed') {
+      const fx = h.fx || [];
+      return head + res + `<section class="sec"><h2>${fx.length ? (fx.length === 1 ? 'Una cosa para la próxima vez' : 'Dos cosas para la próxima vez') : 'Nada importante que corregir'}</h2>${fx.length ? fixesHtml(fx) : '<p class="hint">Dilo otra vez, un poco más largo.</p>'}</section>${said}${h.better ? `<details class="card sec cam-x"><summary>Tu respuesta, corregida</summary><p lang="es">${esc(h.better)}</p>${sayB(h.better)}</details>` : ''}${otra}${fin}${nota1}`;
+    }
+    return head + res + err + (c.nf && mindOn() ? '<p class="hint">Las correcciones entran solas como azulejos cuando abras la app con conexión.</p>' : '') + said + otra + fin + nota1;
+  }
+  const a = c.c1 || n, ok = fx1.filter(f => camFixed(f, h.text)), up = n.links.filter(k => a.links.indexOf(k) < 0), row2 = (t, x, y) => `<span>${t}</span><b>${x}</b><b>${y}</b>`;
+  return head + `<section class="card sec"><h2>Primera y segunda vez</h2><div class="cam-2"><span></span><span class="h">1.ª</span><span class="h">2.ª</span>${row2('Palabras en español', a.es, n.es)}${row2('En inglés', a.en, n.en)}${row2('Conectores', a.links.length, n.links.length)}${c.ty || c.ty1 ? '' : row2('Segundos', c.sec1 || 0, h.sec)}</div>${up.length ? `<p class="hint">Nuevo esta vez: ${up.map(k => '«' + esc(k) + '»').join(', ')}.</p>` : ''}</section>
+${fx1.length ? `<section class="sec"><h2>Arreglado: ${ok.length} de ${fx1.length}</h2><p class="hint">Según lo que ha oído el teléfono.</p>${fx1.map(f => `<p class="fixl" lang="es">${ok.indexOf(f) >= 0 ? '<b class="cam-ok">✓</b> ' : ''}<s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${ok.indexOf(f) >= 0 ? '' : '<span class="why">Vuelve en tus azulejos.</span>'}</p>`).join('')}</section>` : ''}
+<details class="card sec cam-x"><summary>Lo que has dicho</summary><p lang="es">${esc(h.text)}</p></details><button class="btn gold" data-act="camfin" id="go">Hecho</button>${nota1}`;
+}
+/* the end of the talk: what it gave, what comes next time, and before a class what to do there */
+function camEnd(h) {
+  const c = h.cam, st = camStep(), cx = classCtx(), first = c.first || null, met = !!first && first.es >= c.g && !first.ty, up = CAM_STEPS[c.i + 1];
+  const next = !first ? '' : first.ty ? 'Escrito cuenta para hoy. La próxima vez, en voz alta: así ensayas para tu clase.'
+    : st.i > c.i ? `Meta cumplida. La próxima vez: ${st.g} palabras en ${st.s} segundos.`
+    : st.i < c.i ? `La próxima vez, un poco más corto: ${st.g} palabras en ${st.s} segundos.`
+    : met ? 'Meta de hoy cumplida: ' + c.g + ' palabras.' + (up ? ' Otro día así y la meta sube a ' + up[0] + ' palabras.' : '')
+    : 'Hoy, ' + first.es + ' de ' + c.g + ' palabras. La próxima vez sale más largo.';
+  const again = !c.cl && !c.rep && first ? '<p class="hint">Esta pregunta vuelve otro día, sin pistas.</p>' : '';
+  const cnt = c.c1 || c.c, M = camRowId(c.r).m, miss = !first || first.ty || !cnt ? null : first.es < c.g ? M[0] : [M[1], M[2]].find(m => !m.ok(cnt)) || null; // short of today's own goal: length first
+  const falta = !miss ? '' : miss === M[0] ? `<p class="hint">Para que salga más largo: ${lecBtn(miss.l, 'lección de un minuto')}</p>` : `<p class="hint">Hoy ha faltado «${miss.t}»: ${esc(miss.d.charAt(0).toLowerCase() + miss.d.slice(1))}. ${lecBtn(miss.l, 'Lección de un minuto')}</p>`;
+  return `<section class="fin"><p class="eyebrow">${c.cl ? 'Ensayo para tu clase' : 'Tu minuto'}</p><h1>${c.cl ? 'Listo para empezar tú' : 'Hecho'}</h1><p class="fin-xp"><span>${h.xp || 0}</span><small>XP</small></p>
+${next ? `<div class="card sec"><p>${next}</p>${again}${falta}</div>` : ''}${c.cl ? camMission(c.b1 || (c.n === 1 ? h.better : '') || c.t1x || '', cx && cx.next ? cx : c.next ? { next: c.next } : null) : ''}
+<p class="hint cam-n">Esto es ensayo. Tu nota solo cambia en clase.</p><button class="btn" data-act="home" id="go">Listo</button></section>`;
+}
+/* a first take that could not be corrected at the time (no signal, no quota, the app closed) is corrected when the app is opened with both: never while a
+   talk is open, never one of the last three minutes (its own call may still be on its way), one try every half hour */
+async function lateCam() {
+  const now = Date.now(), a = camTakes().find(x => x.cam.nf && x.cam.n === 1 && now - (x.t || 0) < 7 * 864e5 && now - (x.t || 0) > 18e4);
+  if (!a || S.h || S.ch || now - (S.lateC || 0) < 18e5 || !mindOn() || !S.caps.mind.fix || navigator.onLine === false) return; S.lateC = now;
+  try {
+    const r = await S.caps.mind.fix(a.text, !!a.cam.ty), L = r && Array.isArray(r.corrections) ? r.corrections : [], fx = camPick(L.map(x => fixOf(x, a.text, !!a.cam.ty)).filter(Boolean));
+    addFixes(fx, 'c', 'Tu voz, ' + dLabel(a.k), null, a.text); a.fx = fx; if (r && typeof r.fix === 'string' && exact(r.fix) !== exact(a.text)) a.better = r.fix.trim().slice(0, 1800); delete a.cam.nf;
+    if (db) db.doc('attempts/' + a.id).set(a).catch(() => {}); persist(); soft();
+  } catch (e) { /* the next time */ }
+}
+/* ---------- lessons of one minute: one for each thing a level asks (CAMINO: l) and for what the coach's next steps name (coach/level next: les, or cat) ----------
+   t: the name; en: what it is; why: what it is for; no and si: the same thing said without it and with it (x: no is a mistake, not just plain);
+   k: the tools, each [Spanish, English, what to read aloud ('' = nothing; left out = the Spanish)]; tip: one way to practise;
+   lk and fr: three linking words and an opening for the talk that follows; cat: the kind of tiles that practise it */
+const LEC = {
+  seg: { t: 'Seguir hablando', en: 'Keep talking', why: 'A longer answer does not need harder words. It needs the next sentence, and something to say in Spanish while you look for it.',
+    no: 'Fui al mercado. Compré fruta.', si: 'Pues mira, ayer fui al mercado con mi hermana, porque no teníamos fruta, y compramos de todo. Después, a ver… tomamos un café y al final volvimos a casa andando.',
+    k: [['Pues mira…', 'Well, look… It opens any answer.'], ['A ver…', 'Let\'s see… It buys you two seconds, in Spanish.'], ['O sea…', 'I mean… Say it again, more simply.'], ['Y entonces…', 'And then… The next thing that happened.'], ['Es que…', 'The thing is… It brings the reason.']],
+    tip: 'Answer five questions without stopping: who, when, where, why, and how it ended. Each one is a sentence.', lk: ['entonces', 'después', 'al final'], fr: 'Pues mira, …' },
+  enl: { t: 'Enlazar', en: 'Link your sentences', why: 'Linking words turn a list of short sentences into a story. «Y», «pero» and «porque» are the ones everybody has; the next ones are what a tutor hears as a step up.',
+    no: 'Fui al cine. Vi una película. Cené. Llegué tarde.', si: 'Primero fui al cine y después cené con unos amigos, por eso llegué tarde a casa.',
+    k: [['primero', 'first'], ['después · luego', 'then, afterwards'], ['al final', 'in the end'], ['por eso', 'that is why'], ['así que', 'so'], ['además', 'besides, also'], ['cuando', 'when']],
+    tip: 'Pick two before you speak, and do not finish until both are out. «Primero» fits any story, «por eso» any explanation.', lk: ['primero', 'después', 'por eso'], fr: 'Pues mira, primero…' },
+  esp: { t: 'Sin inglés', en: 'Stay in Spanish', why: 'A missing word is no reason to change language. Ask for it in Spanish, or go around it: both count as Spanish, and both are what people do in a real conversation.',
+    no: 'Quiero comprar un… how do you say "bottle opener"?', si: 'Quiero comprar un… ¿cómo se dice? Es una cosa que sirve para abrir botellas.', x: 1,
+    k: [['¿Cómo se dice…?', 'How do you say…?'], ['¿Qué significa…?', 'What does … mean?'], ['No me sale la palabra.', 'The word will not come.'], ['Es una cosa que sirve para…', 'It is a thing you use to…'], ['Es como…, pero…', 'It is like…, but…'], ['Es lo contrario de…', 'It is the opposite of…'], ['Más despacio, por favor.', 'More slowly, please.']],
+    tip: 'Say the English word only inside the question «¿Cómo se dice…?». When you get the word, use it at once in a sentence of your own.' },
+  abr: { t: 'Empezar tú', en: 'Open the class yourself', why: 'The Spanish you start yourself counts most, and the first minutes set the language of the whole class.',
+    no: 'Hi! How are you? So, this week…', si: '¡Hola! ¿Qué tal todo? Pues mira, te cuento: esta semana primero trabajé mucho y después…', x: 1,
+    k: [['¡Hola! ¿Qué tal todo?', 'Hi! How is everything?'], ['Pues mira, te cuento: …', 'Well, let me tell you: …'], ['Esta semana… · El otro día…', 'This week… · The other day…'], ['¿Y tú? ¿Qué has hecho?', 'And you? What have you done?'], ['¿Empezamos en español?', 'Shall we start in Spanish?']],
+    tip: 'Rehearse your first three sentences here on the day of the class. In class, say them before your tutor asks anything.', lk: ['primero', 'después', 'al final'], fr: 'Pues mira, te cuento: …' },
+  pas: { t: 'El pasado: yo y él', en: 'The past: I and he', why: 'A story needs the past, and the ending says who did it. The slip a tutor hears most: the «yo» form for somebody else, or the other way round.', cat: 'past',
+    no: 'Ayer mi hermano fui al médico.', si: 'Ayer yo fui al médico y mi hermano fue al dentista.', x: 1,
+    k: [['hablé · habló', 'I spoke · he, she spoke. Verbs in -ar: -é, -ó.'], ['comí · comió', 'I ate · he, she ate. Verbs in -er and -ir: -í, -ió.'], ['fui · fue', 'I went, I was · he, she went, was.'], ['hice · hizo', 'I did, I made · he, she did, made.'], ['tuve · tuvo', 'I had · he, she had. No accent.'], ['dije · dijo', 'I said · he, she said.'], ['estaba · tenía · era', 'How things were: the same form for «yo» and «él».']],
+    tip: 'Tell your day in three verbs, then the same day for somebody else: fui, comí, vi. Fue, comió, vio.', lk: ['primero', 'después', 'al final'], fr: 'Pues mira, primero…' },
+  art: { t: 'El artículo y el adjetivo', en: 'Article and adjective', why: 'Every noun brings its article, and the adjective copies the noun. The slips are small, but they are the ones that get corrected most.', cat: 'art',
+    no: 'mucho hambre · un problema complicada', si: 'mucha hambre · un problema complicado', x: 1,
+    k: [['el problema · el sistema · el tema · el día', 'They end in -a and are masculine.'], ['la mano · la foto · la moto', 'They end in -o and are feminine.'], ['la gente es simpática', 'People: feminine and singular.'], ['la canción · la ciudad · la libertad', 'Nouns in -ción, -sión, -dad and -tad are feminine.'], ['mucha hambre · mucha sed · el agua fría', 'Feminine nouns, also the ones that take «el».'], ['un buen día · una buena noche', 'The adjective copies the noun: gender and number.']],
+    tip: 'Learn each noun with its article and one adjective, as one piece: «una buena noche», never «noche» alone.' },
+  plan: { t: 'Hablar de planes', en: 'Talk about plans', why: 'For a plan, «voy a» and the infinitive carry everything: after it there is nothing left to conjugate.',
+    no: 'Mañana trabajar y cenar con amigos.', si: 'Mañana voy a trabajar hasta las seis y después pienso cenar con unos amigos.', x: 1,
+    k: [['Voy a…', 'I am going to… With the infinitive.'], ['Pienso…', 'I plan to… With the infinitive.'], ['Me gustaría…', 'I would like to…'], ['Tengo que…', 'I have to…'], ['la semana que viene · el año que viene', 'next week · next year'], ['dentro de dos días', 'in two days'], ['Depende de…', 'It depends on…']],
+    tip: 'Say three plans, each with a different opening: «voy a», «pienso», «me gustaría».', lk: ['primero', 'después', 'además'], fr: 'Pues mira, primero voy a…' },
+  exp: { t: 'Explicar y comparar', en: 'Explain and compare', why: 'An opinion alone is a short answer. With its reason and one comparison it is an explanation.',
+    no: 'Me gusta Madrid. Es bonito.', si: 'Creo que Madrid es mejor que Barcelona para vivir, porque es más barato y la gente sale más.',
+    k: [['Creo que… · Me parece que… · Para mí, …', 'I think… · It seems to me… · For me, …'], ['porque · ya que · es que', 'because · since · the thing is'], ['más… que · menos… que', 'more… than · less… than'], ['tan… como', 'as… as'], ['mejor que · peor que', 'better than · worse than'], ['por ejemplo', 'for example']],
+    tip: 'Three pieces in one answer: «Creo que… porque… Es más… que…».', lk: ['por ejemplo', 'además', 'por eso'], fr: 'Pues yo creo que… porque…' },
+  con: { t: 'Contrastar', en: 'Set two things against each other', why: '«Pero» works everywhere, and that is why it shows little. These six say the same and more.',
+    no: 'Me gusta la playa, pero a mi hermano no.', si: 'A mí me encanta la playa; en cambio, mi hermano prefiere la montaña, aunque casi nunca va.',
+    k: [['aunque', 'although, even though'], ['sin embargo', 'however'], ['en cambio', 'whereas, on the other hand'], ['ya que', 'since, given that'], ['sobre todo', 'above all, especially'], ['de hecho', 'in fact']],
+    tip: 'In each answer, trade one «pero» for «aunque» or «sin embargo».', lk: ['aunque', 'sin embargo', 'en cambio'], fr: 'Pues yo creo que…' },
+  mat: { t: 'Matizar', en: 'Say it with nuance', why: 'Two sides of a thing in one answer, and the word that says how they fit together.',
+    no: 'El trabajo es duro, pero me gusta.', si: 'Por un lado, el trabajo es duro; por otro lado, me gusta mucho. A pesar del horario, no lo cambiaría.',
+    k: [['por un lado… por otro lado…', 'on the one hand… on the other…'], ['a pesar de', 'in spite of'], ['no obstante', 'nevertheless'], ['es decir', 'that is'], ['por lo tanto', 'therefore'], ['en realidad', 'actually, in fact']],
+    tip: 'Take any opinion of yours and say what speaks against it, starting with «a pesar de» or «no obstante».', lk: ['por un lado', 'por otro lado', 'a pesar de'], fr: 'Pues, por un lado, …' },
+  arg: { t: 'Opinar con hipótesis', en: 'An opinion and a what-if', why: 'What you would do if things were different: one «si» with the past subjunctive, and the verb in «-ría».',
+    no: 'Si yo tengo más tiempo, yo viajaría.', si: 'Creo que trabajamos demasiado. Si tuviera más tiempo, viajaría más y aprendería a cocinar.', x: 1,
+    k: [['Si pudiera, …', 'If I could, …'], ['Si tuviera más tiempo, …', 'If I had more time, …'], ['viajaría · viviría · haría · tendría', 'I would travel · live · do · have'], ['Yo en tu lugar, …', 'If I were you, …'], ['No creo que sea verdad.', 'I do not think it is true. «No creo que» takes the subjunctive.']],
+    tip: 'Start three sentences with «Si pudiera, …» and end each with a verb in «-ría».', lk: ['aunque', 'por eso', 'sin embargo'], fr: 'Yo creo que… Si pudiera, …' }
+};
+const LEC_CAT = { past: 'pas', art: 'art' }; // the lesson for a step the coach files under a kind of mistake
+const lecOf = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(LEC, id) ? id : '');
+const lecBtn = (id, t) => (lecOf(id) ? `<button class="link cam-l" data-act="sheet" data-k="lec" data-id="${id}">${esc(t || 'Lección de un minuto')}</button>` : '');
+/* the lesson of a step the coach wrote: the one the sync names (les), or the one of its kind of mistake */
+const lecDe = x => (x ? lecOf(x.les) || LEC_CAT[x.cat] || '' : '');
+const lecPaso = x => lecBtn(lecDe(x), 'Lección');
+/* the thing of the level rehearsed on the fewest days: its lesson is the one to offer before a talk */
+const lecHoy = row => { const ev = camEv(row); let j = 0; ev.forEach((n, i) => { if (n < ev[j]) j = i; }); return row.m[j].l; };
+function lecApply(h, id) { const L = LEC[lecOf(id)]; if (!L || !h.cam) return; h.cam.lec = id; if (L.lk) h.cam.lk = L.lk.slice(0, 3); if (L.fr && !h.cam.cl) h.cam.fr = L.fr; }
+/* the page of a lesson: what it is for, what his own classes and talks say about it, the same thing without it and with it, the tools, and then saying it */
+function lecSheet(head, id) {
+  id = lecOf(id) || 'seg'; const L = LEC[id], row = camRow(), j = row.m.findIndex(m => m.l === id), N = nota(), d = S.days[dayKey()] || {}, st = camStep(), open = !!S.h;
+  const say = v => (v && canSpeak() ? `<button class="link" data-act="say" data-v="${esc(v)}">Escuchar</button>` : '');
+  let tuyo = '';
+  if (j >= 0) { const m = row.m[j], n = Math.min(3, camEv(row)[j]), f = camFact(m, camLast()); tuyo += `<p class="note">${row.lv} pide: ${esc(m.d.charAt(0).toLowerCase() + m.d.slice(1))}. ${f ? esc(f) + '. ' : ''}Aquí lo has ensayado ${n} de 3 días.</p>`; }
+  const paso = N ? N.steps.find(x => lecDe(x) === id) : null, R = L.cat && RULES.length ? (g => g.no.concat(g.ver.filter(x => x.k.bad)))(reglasNow()).filter(x => x.r.cat === L.cat).slice(0, 3) : [];
+  if (paso || R.length) tuyo += `<p class="lab">De tus clases</p>${paso ? `<p><b lang="es">${esc(paso.t)}</b></p>${paso.en ? `<p lang="en">${esc(paso.en)}</p>` : ''}` : ''}${R.length ? `<ul class="pasos">${R.map(x => `<li><b lang="es">${esc(x.r.n)}</b><span class="hint">${reglaPrueba(x)}</span></li>`).join('')}</ul>` : ''}`;
+  const go = open ? (S.h.cam ? `<button class="btn" data-act="lecgo" data-id="${id}">Volver a tu minuto</button>` : '')
+    : `<button class="btn" data-act="lecgo" data-id="${id}">${camOn() ? IC.mic : IC.pen}${d.bl && d.bl.habla ? 'Decirlo otra vez' : 'Decirlo ahora · ' + st.s + ' segundos'}</button>${L.cat && isFocus(L.cat) ? `<button class="btn ghost" data-act="focus" data-v="${L.cat}">Practicar con azulejos</button>` : ''}`;
+  return head('Lección · ' + L.t) + `<div class="sec lec"><p class="lede" lang="en"><b>${esc(L.en)}.</b> ${esc(L.why)}</p>${tuyo}
+<p class="lab">Antes y después</p><p class="fixl" lang="es">${L.x ? `<s>${esc(L.no)}</s>` : esc(L.no)}</p><p class="fixl" lang="es"><mark class="fill">${esc(L.si)}</mark> ${say(L.si)}</p>
+<p class="lab">Tus herramientas</p><ul class="pasos lec-k">${L.k.map(x => `<li><b lang="es">${esc(x[0])}</b><span lang="en">${esc(x[1])}</span>${say(x[2] === undefined ? x[0].replace(/ · /g, ', ') : x[2])}</li>`).join('')}</ul>
+<p class="note" lang="en">${esc(L.tip)}</p>${go}</div>`;
+}
+/* the buttons of the talk */
+const CAM_ACT = {
+  minuto() { startMode('habla', 'cam'); },
+  camno() { const d = today(); d.cn = 1; leave(); persist(); S.flash = 'Vale. Hoy, primero ' + (camLiga() ? 'el partido.' : 'tus azulejos.'); setView('hoy'); }, // put off: today the tiles lead
+  camvoz() { const h = S.h; if (h && h.cam && h.st === 'ready') { h.typed = false; h.err = ''; render(); } },
+  camre() { const h = S.h; if (!h || !h.cam || h.st !== 'done' || h.counted) return; h.st = 'ready'; h.err = ''; h.text = ''; h.cam.c = null; h.cam.ty = 0; render(); window.scrollTo(0, 0); },
+  camotra() { // the same question once more, with the corrections in sight and ten seconds more
+    const h = S.h, c = h && h.cam; if (!c || c.n !== 1 || !h.counted || (h.st !== 'fixed' && h.st !== 'done')) return;
+    c.fx1 = h.fx || []; c.b1 = h.better || ''; c.c1 = c.c; c.sec1 = h.sec; c.ty1 = c.ty; c.t1x = h.text; c.first = { es: c.c.es, ty: c.ty ? 1 : 0 }; c.n = 2; c.ty = 0; c.c = null; h.limit += 10; h.st = 'ready'; h.err = ''; h.text = ''; h.kept = false; render(); window.scrollTo(0, 0);
+  },
+  camtyped() { // written instead of said: kept and corrected, but never counted as rehearsal
+    const h = S.h, c = h && h.cam, ta = $('#say'); if (!c || (h.st !== 'ready' && h.st !== 'trec')) return; const text = ta ? ta.value.replace(/\s+/g, ' ').trim() : '';
+    if (countWords(text) < 3) { h.err = 'Escribe algo primero.'; render(); const t2 = $('#say'); if (t2) t2.value = text; return; }
+    clearInterval(h.iv); h.text = text; c.ty = 1; finishRound(Math.max((Date.now() - c.t1) / 1000, countWords(text) * 2)); // no speed is taken from writing
+    if (c.n === 1 && h.counted && mindOn() && S.caps.mind.fix) fixWithClaude();
+  },
+  /* from a lesson to saying it: the talk of the day with the lesson's linking words; with a talk already open, back to it */
+  lecgo(b) {
+    const id = lecOf(b && b.dataset.id), h = S.h; S.sheet = null; renderSheet();
+    if (h) { if (h.cam && id && h.st === 'ready' && h.cam.n === 1 && !h.cam.any) { lecApply(h, id); render(); } return; }
+    S.lec = id; try { startMode('habla', 'cam'); } finally { S.lec = ''; }
+  },
+  camfin() { const h = S.h, c = h && h.cam; if (!c) return; if (!c.any) return CAM_ACT.camno(); if (!c.first && c.c) { c.first = { es: c.c.es, ty: c.ty ? 1 : 0 }; c.b1 = h.better || ''; c.t1x = h.text; } clearInterval(h.iv); c.end = 1; persist(); render(); window.scrollTo(0, 0); sfx('fin'); }
+};
 function hablaPrompts() {
   const P0 = coachPlan(), out = (P0 && Array.isArray(P0.talk) ? P0.talk : []).filter(x => x && typeof x.es === 'string' && x.es.trim() && typeof x.en === 'string' && !(typeof x.until === 'string' && x.until < dayKey())).slice(0, 8).map(x => ({ es: x.es.trim().slice(0, 160), en: x.en.trim().slice(0, 200), les: 1 })); // questions the coach wrote from your classes and your week
   allLessons().slice(0, 3).forEach(l => (Array.isArray(l.topics) ? l.topics : []).slice(0, 3).forEach(tp => { if (typeof tp === 'string' && tp.trim() && !GRAMTEMA.test(tp)) out.push({ es: 'Habla de un tema de tu clase: «' + tp.trim() + '».', en: 'From your lesson on ' + dLabel(l.date) + '. Use the words and the grammar you practiced.', les: 1 }); }));
@@ -4425,6 +4807,7 @@ const nextSecs = h => (h.limit > 45 ? 45 : h.limit > 30 ? 30 : 20); // the same 
 function vHabla() {
   const h = S.h; if (!h) return vHoy();
   if (h.write) return vDeberes(h);
+  if (h.cam) return vCam(h);
   const useDict = dictOn() && !h.typed, round = h.round + (['ready', 'wait', 'rec', 'trec'].indexOf(h.st) >= 0 ? 1 : 0);
   const head = `<div class="run-top"><button class="ib" data-act="quit" aria-label="Salir">${IC.x}</button><span class="count">Ronda ${round} · ${h.limit} segundos</span></div>`;
   const card = `<section class="card sec"><div class="q-h"><span class="chip plain">Habla</span><span class="hint">La marca: 90 palabras por minuto</span></div><p class="sent sm" lang="es">${esc(h.p.es)}</p><p class="hint" lang="en">${esc(h.p.en)}</p><p class="hint" lang="es">Ojo con ${esc(FOCUS[(dayNum() + h.round) % FOCUS.length])}.</p></section>`;
@@ -4477,18 +4860,18 @@ async function recEnd(again) {
   if (!d || !d.byEar) return finishRound(sec);
   if (!h.text) { earLog('f', 'h_' + (code && ['silent', 'short', 'cancelled'].indexOf(code) < 0 ? earFail({ code }) : code || 'silent')); h.kept = !!d.kept && d.kept() && ['silent', 'short', 'cancelled'].indexOf(code) < 0; h.st = 'ready'; h.err = h.kept ? (code === 'offline' ? 'No ha llegado, pero tu grabación sigue aquí. Envíala otra vez cuando tengas conexión.' : code === 'quota' ? 'Por hoy se ha acabado el cupo gratuito de Google. Tu grabación sigue aquí hasta que salgas; si no, repítela mañana.' : 'No ha salido, pero tu grabación sigue aquí. Envíala otra vez dentro de un momento.') : code === 'offline' ? 'Sin conexión no te puedo oír. Prueba luego, o usa el teclado.' : !code || code === 'silent' || code === 'short' ? 'No te he oído. Acércate al micrófono y prueba otra vez.' : 'No he podido escribir lo que has dicho. Prueba otra vez, o usa el teclado.'; return render(); }
   earLog('n'); S.micBad = 0; sec = d.said() || sec || 1; finishRound(sec); // the speed counts from your first word to your last
-  if (mindOn() && h.words >= 5) fixWithClaude(); // the corrections come by themselves
+  if (mindOn() && h.words >= 5 && (!h.cam || (h.counted && h.cam.n === 1))) fixWithClaude(); // the corrections come by themselves
 }
 function typedEnd(sec) { const h = S.h; if (!h || h.st !== 'trec') return; clearInterval(h.iv); const s = sec || (Date.now() - h.t0) / 1000, ta = $('#say'); h.text = ta ? ta.value.replace(/\s+/g, ' ').trim() : ''; finishRound(s); }
 function saveAttempt(h) {
-  const a = { id: h.id, k: h.day || dayKey(), p: h.p.es, text: h.text.slice(0, 4000), sec: h.sec, words: h.words, wpm: h.wpm, fx: h.fx || [], better: h.better || '', t: Date.now() }; if (h.nofx) a.nofx = 1;
+  const a = { id: h.id, k: h.day || dayKey(), p: h.p.es, text: h.text.slice(0, 4000), sec: h.sec, words: h.words, wpm: h.wpm, fx: h.fx || [], better: h.better || '', t: Date.now() }; if (h.nofx) a.nofx = 1; if (h.cam) a.cam = camNote(h);
   const i = S.attempts.findIndex(x => x.id === a.id); if (i >= 0) S.attempts[i] = a; else S.attempts.unshift(a); S.attempts = S.attempts.slice(0, 40);
   if (db) db.doc('attempts/' + a.id).set(a).catch(() => {});
 }
 function finishRound(sec) {
   const h = S.h; h.round++; h.sec = Math.max(1, Math.round(sec)); h.words = countWords(h.text); h.wpm = h.words ? Math.round(h.words / Math.max(sec, 5) * 60) : 0;
-  h.id = 'a' + Date.now(); h.fx = null; h.better = ''; h.good = ''; h.counted = h.words >= 10 && sec >= 15;
-  if (h.counted) { const d = today(); d.wpm = Math.max(d.wpm || 0, h.wpm); markDone('habla'); saveAttempt(h); const xp = modeXP('habla', h.round === 1 ? 50 : 20); addXP(xp); h.xp = (h.xp || 0) + xp; h.top = Math.max(h.top || 0, h.wpm); sfx('ok'); }
+  h.id = 'a' + Date.now(); h.fx = null; h.better = ''; h.good = ''; h.counted = h.cam ? camCounts(h, sec) : h.words >= 10 && sec >= 15;
+  if (h.counted) { const d = today(); d.wpm = Math.max(d.wpm || 0, h.wpm); if (h.cam) camDone(h); else markDone('habla'); saveAttempt(h); const xp = modeXP('habla', (h.cam ? h.cam.n : h.round) === 1 ? 50 : 20); addXP(xp); h.xp = (h.xp || 0) + xp; h.top = Math.max(h.top || 0, h.wpm); sfx('ok'); }
   h.st = 'done'; persist(); render(); window.scrollTo(0, 0);
 }
 /* corrections as a list, each with a way to say it was no mistake; and as cards, with an entry for tomorrow */
@@ -4544,12 +4927,12 @@ async function fixWithClaude() {
   if (!allowed('fix')) return; h.text = h.text.replace(/\s+/g, ' ').trim(); // after the question: a no leaves his text as he wrote it
   h.st = 'fixing'; h.err = ''; render();
   try {
-    const by = mindOn() && !!S.caps.mind.fix, r = by ? await S.caps.mind.fix(h.text, !!h.write) : await S.caps.sample.json(fixPrompt(h), { modelTier: 'default' });
+    const by = mindOn() && !!S.caps.mind.fix, r = by ? await S.caps.mind.fix(h.text, !!h.write || camTyped(h)) : await S.caps.sample.json(fixPrompt(h), { modelTier: 'default' });
     const list = r && Array.isArray(r.corrections) ? r.corrections : [];
-    h.fx = list.map(x => fixOf(x, h.text, by && !!h.write)).filter(Boolean).slice(0, h.write ? 8 : 6); // only about words that are really there
+    h.fx = list.map(x => fixOf(x, h.text, by && (!!h.write || camTyped(h)))).filter(Boolean).slice(0, h.write ? 8 : 6); if (h.cam) h.fx = camPick(h.fx); // only about words that are really there; in the daily talk, two
     h.whole = by; h.better = by ? (typeof r.fix === 'string' && exact(r.fix) !== exact(h.text) ? r.fix.trim().slice(0, 1800) : '') : r && typeof r.better === 'string' ? r.better.trim().slice(0, 1800) : ''; h.good = r && typeof r.good === 'string' ? r.good.trim().slice(0, 260) : '';
     addFixes(h.fx, h.write ? 'd' : 'c', (h.write ? 'Tus deberes, ' : 'Tu voz, ') + dLabel(dayKey()), h.write ? { lesson: h.hw } : null, h.text);
-    if (h.counted) saveAttempt(h); if (!h.bonus) { h.bonus = 1; const xp = modeXP('habla', 20); addXP(xp); h.xp = (h.xp || 0) + xp; } h.st = 'fixed';
+    if (h.cam) delete h.cam.nf; if (h.counted) saveAttempt(h); if (!h.bonus) { h.bonus = 1; const xp = modeXP('habla', 20); addXP(xp); h.xp = (h.xp || 0) + xp; } h.st = 'fixed';
   } catch (e) {
     if (S.h !== h) return; const code = e && e.code; h.st = 'done';
     if (['not_granted', 'sampling_disabled', 'not_declared', 'capability_disabled', 'capability_removed'].indexOf(code) >= 0) { S.caps.sample = null; h.err = 'Aquí no se puede corregir. Copia el texto y pégalo en el chat con Claude.'; }
@@ -5041,7 +5424,7 @@ function charlaTicket() {
 function talkTicket() {
   if (!dictOn() || !S.caps.dict.byEar || !canTalk() || // (nothing to listen with, or not now)
     ((S.days[dayKey()] || {}).bl || {}).habla) return '';
-  return `<button class="card ticket" data-act="mode" data-b="habla" data-v="30"><span class="stub">${IC.mic}</span><span class="trip"><span class="eyebrow">Ahora, con tus palabras</span><b lang="es">${esc(hablaPick().es)}</b><span class="hint">Medio minuto en voz alta, con tus correcciones</span></span><span class="arrow" aria-hidden="true">›</span></button>`;
+  return `<button class="card ticket" data-act="minuto"><span class="stub">${IC.mic}</span><span class="trip"><span class="eyebrow">Ahora, con tus palabras</span><b lang="es">${esc(camQ(!!(classCtx() || {}).soon).es)}</b><span class="hint">${camStep().s} segundos en voz alta, con dos correcciones</span></span><span class="arrow" aria-hidden="true">›</span></button>`;
 }
 function tripTicket(short) {
   const {best:x, stamps} = passport();
@@ -5224,7 +5607,7 @@ function soft() {
 function startMode(k, v) {
   leave();
   if (k === 'sprint') { const set = v && Object.prototype.hasOwnProperty.call(SPSET, v) ? v : spPre(); /* v: the set just played ("Otra vez") */ S.sp = { st: 'ready', set, order: sprintOrder(set), i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, opts: null, pick: null, fb: '', back: {} }; S.afterRender = focusGo; return setView('sprint'); }
-  if (k === 'habla') { S.h = { st: 'ready', p: hablaPick(), limit: v === '30' ? 30 : 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; return setView('habla'); }
+  if (k === 'habla') { S.h = { st: 'ready', p: hablaPick(), limit: v === '30' ? 30 : 60, round: 0, text: '', fx: null, typed: false, err: '', iv: null, offs: [], xp: 0, top: 0 }; if (v === 'cam') camStart(S.h); return setView('habla'); }
   if (k === 'sonidos') { S.snd = { res: {}, busy: null, list: soundList() }; return setView('sonidos'); }
   if (k === 'verbos') { S.vb = { st: 'ready', focus: VFOCUS[S.g.vfocus] ? S.g.vfocus : 'subj', order: [], i: 0, ok: 0, n: 0, miss: [], lock: false, iv: null, t0: 0, cur: null, opts: [], pick: null }; S.afterRender = focusGo; return setView('verbos'); }
   if (k === 'historias') return setView('historias');
@@ -5316,7 +5699,7 @@ function mergeStats(r) {
   // both devices used on one day: the fuller record, with what only the other one has. A new object only when something changed (redo() checks for that)
   const days = r.days || {}; for (const k in days) {
     const a = S.days[k], b = JSON.parse(JSON.stringify(days[k])); if (!a) { S.days[k] = b; continue; } const was = JSON.stringify(a), more = tot(b) > tot(a), w = more ? b : JSON.parse(was), l = more ? a : b;
-    w.bl = Object.assign({}, l.bl, w.bl); ['xp', 'ses', 'st', 'cb', 'chq', 'nc', 'nt', 'nv', 'nvb', 'ng', 'chest', 'chf', 'fr', 'tg', 'sp', 'vbs', 'wpm', 'un', 'wu', 'cht', 'pw', 'pl'].forEach(f => { if ((l[f] || 0) > (w[f] || 0)) w[f] = l[f]; }); if (JSON.stringify(w) !== was) S.days[k] = w;
+    w.bl = Object.assign({}, l.bl, w.bl); ['xp', 'ses', 'st', 'cb', 'chq', 'nc', 'nt', 'nv', 'nvb', 'ng', 'chest', 'chf', 'fr', 'tg', 'sp', 'vbs', 'wpm', 'un', 'wu', 'cht', 'cn', 'pw', 'pl'].forEach(f => { if ((l[f] || 0) > (w[f] || 0)) w[f] = l[f]; }); if (JSON.stringify(w) !== was) S.days[k] = w;
   }
   S.best = Math.max(S.best, r.best || 0);
 }
@@ -5374,7 +5757,7 @@ async function syncDown() {
     if (res[2] && res[2].exists) mergeStats(res[2].data() || {});
     if (res[3]) {
       const seen = new Set(S.attempts.map(a => a.id));
-      res[3].docs.forEach(d => { const a = d.data(); if (a && !seen.has(d.id) && typeof a.wpm === 'number' && typeof a.k === 'string') S.attempts.push(Object.assign({}, a, { id: d.id })); });
+      res[3].docs.forEach(d => { const a = d.data(); if (a && !seen.has(d.id) && typeof a.wpm === 'number' && typeof a.k === 'string') S.attempts.push(Object.assign({}, a, { id: d.id })); else camSeen(a, d.id); });
       S.attempts.sort((a, b) => (b.t || 0) - (a.t || 0)); S.attempts = S.attempts.slice(0, 40);
     }
     if (res[4]) { S.lesRemote = rows(res[4]); S.lesLocal = mergeById([S.lesLocal, S.lesRemote]); }
@@ -5390,7 +5773,7 @@ async function syncDown() {
     if (res[11] && res[11].exists) { const P = res[11].data() || {}; if (Array.isArray(P.hist)) S.nivel = P; }
     if (res[12] && res[12].exists) { const P = res[12].data() || {}; if (Array.isArray(P.list)) { setRules(P); try { localStorage.setItem(RULES_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full: next start waits for the sync */ } } }
   } catch (e) { /* keep what this device already has */ }
-  rebuild(); settle(); applyBoost(); if (res[3]) { try { duetIn(rows(res[3])); } catch (e) { /* a talk written down wrong must not stop the rest */ } } persist(); soft(); warmSoon(); lateFix();
+  rebuild(); settle(); applyBoost(); if (res[3]) { try { duetIn(rows(res[3])); } catch (e) { /* a talk written down wrong must not stop the rest */ } } persist(); soft(); warmSoon(); lateFix(); lateCam();
 }
 function initCaps() {
   const use = n => { try { return window.claude && typeof window.claude.use === 'function' ? Promise.resolve(window.claude.use(n)).catch(() => null) : Promise.resolve(null); } catch (e) { return Promise.resolve(null); } };
@@ -5528,6 +5911,7 @@ const act = {
     if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', { off: 1 }); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
     else { sp.miss.push(right + ' ' + w); grade(id, 'no', { off: 1 }); persist(); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
   },
+  ...CAM_ACT,
   rec() { if (S.h && S.h.st === 'ready' && dictOn() && (!S.caps.dict.byEar || allowed('rec'))) recStart(); },
   reenvia() { recEnd(true); },
   recstop() { recEnd(); },
