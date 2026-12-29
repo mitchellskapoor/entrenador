@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v20.1">
+<meta name="version" content="v20.2">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4595,9 +4595,10 @@ function camStart(h) {
 }
 /* a take: what the phone counts in it. It is kept from eight Spanish words on (said aloud: and eight seconds, which also keeps out a transcript of something never said). A first take waits for its corrections (nf) */
 function camCounts(h, sec) {
-  const c = h.cam; c.c = talkCount(h.text); if (c.ty) h.wpm = 0; const ok = c.c.es >= 8 && (c.ty || sec >= 8); if (ok) { c.any = 1; if (c.n === 1) c.nf = 1; } return !!ok;
+  const c = h.cam; c.c = talkCount(h.text); if (c.ty) h.wpm = 0;
+  if (!c.ty && typeof c.pz === 'number') c.c.pa = c.pz; c.pz = null; /* the silences of a second or more that the recorder found in this take */ const ok = c.c.es >= 8 && (c.ty || sec >= 8); if (ok) { c.any = 1; if (c.n === 1) c.nf = 1; } return !!ok;
 }
-const camNote = h => { const c = h.cam, o = { r: c.r, i: c.i, g: c.g, s: h.limit, n: c.n }; if (c.ty) o.ty = 1; if (c.cl) { o.cl = 1; if (c.next) o.nx = c.next; } if (c.nf && c.n === 1) o.nf = 1; return o; };
+const camNote = h => { const c = h.cam, o = { r: c.r, i: c.i, g: c.g, s: h.limit, n: c.n }; if (c.ty) o.ty = 1; if (c.cl) { o.cl = 1; if (c.next) o.nx = c.next; } if (c.nf && c.n === 1) o.nf = 1; if (c.c && typeof c.c.pa === 'number') o.pa = c.c.pa; return o; };
 /* the day of the talk is done: the day it began, also when it ended after midnight */
 const camDone = h => { const d = h.cam && h.day && h.day !== dayKey() ? S.days[h.day] : null; if (d) (d.bl = d.bl || {}).habla = 1; else markDone('habla'); };
 const camTyped = h => !!(h && h.cam && h.cam.ty);
@@ -4626,7 +4627,7 @@ function camMission(open, cx) {
 }
 /* the last class in the grade's line, and what it showed of one of the things a level asks */
 const camLast = () => { const N = nota(), L = N ? N.line.filter(h => h.src !== 'app') : []; return L[L.length - 1] || null; };
-const camFact = (m, c1) => { const v = c1 && m.cls ? c1[m.cls] : null; if (typeof v !== 'number' || !(v >= 0)) return ''; return 'En clase: ' + (m.cls === 'tl' ? plural(v, 'palabra seguida', 'palabras seguidas') : m.cls === 'lk' ? plural(v, 'conector', 'conectores') : v + '% en español'); };
+const camFact = (m, c1) => { const v = c1 && m.cls ? c1[m.cls] : null; if (typeof v !== 'number' || !(v >= 0)) return ''; return 'En clase: ' + (m.cls === 'tl' ? plural(v, 'palabra seguida', 'palabras seguidas') + (c1.mr >= 1 ? '. Una pausa larga cada ' + plural(Math.round(c1.mr), 'palabra', 'palabras') : '') : m.cls === 'lk' ? plural(v, 'conector', 'conectores') : v + '% en español'); };
 /* the card of the way up: how far the next level is, the three things it asks for with what was rehearsed here and what the last class showed, and the talk */
 function camCard(sheet) {
   const N = nota(), row = camRow(), d = S.days[dayKey()] || {}, ev = camEv(row), st = camStep(), cx = classCtx(), c1 = camLast(), gap = N ? row.top - N.v : 0, fact = m => camFact(m, c1);
@@ -4668,7 +4669,7 @@ function vCam(h) {
   const enW = (n.enw || []).slice(0, 4), lks = L => (L.length ? L.map(k => `<span class="chip plain" lang="es">${esc(k)}</span>`).join(' ') : 'ninguno todavía');
   if (c.n === 1) {
     const res = `<section class="card sec"><p class="big-res">${n.es}<small>${n.es === 1 ? 'palabra' : 'palabras'} en español</small></p><div class="cam-bar" role="img" aria-label="${n.es} de ${c.g} palabras"><i style="width:${Math.round(clamp(n.es / c.g * 100, 4, 100))}%"></i></div><p class="hint">${n.es >= c.g ? 'Meta de hoy cumplida: ' + c.g + ' palabras.' : 'Meta de hoy: ' + c.g + ' palabras.'}${c.ty ? ' Escrito: cuenta para hoy, no como ensayo.' : ''}</p>
-<div class="cam-t"><b>Conectores</b><span>${lks(n.links)}</span><b>En inglés</b><span>${n.en ? plural(n.en, 'palabra', 'palabras') + ' <span lang="en">(' + enW.map(esc).join(', ') + ')</span>' : 'nada'}</span>${c.kind === 'past' && n.past ? `<b>En pasado</b><span>al menos ${plural(n.past, 'verbo', 'verbos')}</span>` : c.kind === 'plan' && n.fut ? `<b>En futuro</b><span>${plural(n.fut, 'verbo', 'verbos')}</span>` : ''}${c.ty ? '' : `<b>Tiempo</b><span>${h.sec} segundos</span>`}</div></section>`;
+<div class="cam-t"><b>Conectores</b><span>${lks(n.links)}</span><b>En inglés</b><span>${n.en ? plural(n.en, 'palabra', 'palabras') + ' <span lang="en">(' + enW.map(esc).join(', ') + ')</span>' : 'nada'}</span>${c.kind === 'past' && n.past ? `<b>En pasado</b><span>al menos ${plural(n.past, 'verbo', 'verbos')}</span>` : c.kind === 'plan' && n.fut ? `<b>En futuro</b><span>${plural(n.fut, 'verbo', 'verbos')}</span>` : ''}${typeof n.pa === 'number' ? `<b>Pausas largas</b><span>${n.pa || 'ninguna'}</span>` : ''}${c.ty ? '' : `<b>Tiempo</b><span>${h.sec} segundos</span>`}</div></section>`;
     const said = h.text ? `<details class="card sec cam-x"><summary>Lo que has dicho</summary><p lang="es">${h.st === 'fixed' ? marks(h.text, h.fx || []) : esc(h.text)}</p></details>` : '';
     const otra = `<button class="btn gold" data-act="camotra" id="go">Otra vez${(h.fx || []).length ? ', con esto' : ''} · ${Math.min(60, h.limit + 10)} s</button>`, fin = '<button class="btn ghost" data-act="camfin">Hecho</button>';
     if (h.st === 'fixing') return head + res + '<p class="lede" role="status">Buscando dos cosas que mejorar. Tarda unos segundos.</p><p class="hint">Si no quieres esperar, las correcciones entran solas como azulejos.</p><button class="btn ghost" data-act="camfin">Hecho por hoy</button>';
@@ -4679,7 +4680,7 @@ function vCam(h) {
     return head + res + err + (c.nf && mindOn() ? '<p class="hint">Las correcciones entran solas como azulejos cuando abras la app con conexión.</p>' : '') + said + otra + fin + nota1;
   }
   const a = c.c1 || n, ok = fx1.filter(f => camFixed(f, h.text)), up = n.links.filter(k => a.links.indexOf(k) < 0), row2 = (t, x, y) => `<span>${t}</span><b>${x}</b><b>${y}</b>`;
-  return head + `<section class="card sec"><h2>Primera y segunda vez</h2><div class="cam-2"><span></span><span class="h">1.ª</span><span class="h">2.ª</span>${row2('Palabras en español', a.es, n.es)}${row2('En inglés', a.en, n.en)}${row2('Conectores', a.links.length, n.links.length)}${c.ty || c.ty1 ? '' : row2('Segundos', c.sec1 || 0, h.sec)}</div>${up.length ? `<p class="hint">Nuevo esta vez: ${up.map(k => '«' + esc(k) + '»').join(', ')}.</p>` : ''}</section>
+  return head + `<section class="card sec"><h2>Primera y segunda vez</h2><div class="cam-2"><span></span><span class="h">1.ª</span><span class="h">2.ª</span>${row2('Palabras en español', a.es, n.es)}${row2('En inglés', a.en, n.en)}${row2('Conectores', a.links.length, n.links.length)}${typeof a.pa === 'number' && typeof n.pa === 'number' ? row2('Pausas largas', a.pa, n.pa) : ''}${c.ty || c.ty1 ? '' : row2('Segundos', c.sec1 || 0, h.sec)}</div>${up.length ? `<p class="hint">Nuevo esta vez: ${up.map(k => '«' + esc(k) + '»').join(', ')}.</p>` : ''}</section>
 ${fx1.length ? `<section class="sec"><h2>Arreglado: ${ok.length} de ${fx1.length}</h2><p class="hint">Según lo que ha oído el teléfono.</p>${fx1.map(f => `<p class="fixl" lang="es">${ok.indexOf(f) >= 0 ? '<b class="cam-ok">✓</b> ' : ''}<s>${esc(f.wrong)}</s> <mark class="fill">${esc(f.right)}</mark>${ok.indexOf(f) >= 0 ? '' : '<span class="why">Vuelve en tus azulejos.</span>'}</p>`).join('')}</section>` : ''}
 <details class="card sec cam-x"><summary>Lo que has dicho</summary><p lang="es">${esc(h.text)}</p></details><button class="btn gold" data-act="camfin" id="go">Hecho</button>${nota1}`;
 }
@@ -4873,7 +4874,7 @@ async function recEnd(again) {
   dictOff(h); if (S.h !== h) return; h.text = ((h.fin || '') + ' ' + (h.par || '')).replace(/\s+/g, ' ').trim();
   if (!d || !d.byEar) return finishRound(sec);
   if (!h.text) { earLog('f', 'h_' + (code && ['silent', 'short', 'cancelled'].indexOf(code) < 0 ? earFail({ code }) : code || 'silent')); h.kept = !!d.kept && d.kept() && ['silent', 'short', 'cancelled'].indexOf(code) < 0; h.st = 'ready'; h.err = h.kept ? (code === 'offline' ? 'No ha llegado, pero tu grabación sigue aquí. Envíala otra vez cuando tengas conexión.' : code === 'quota' ? 'Por hoy se ha acabado el cupo gratuito de Google. Tu grabación sigue aquí hasta que salgas; si no, repítela mañana.' : 'No ha salido, pero tu grabación sigue aquí. Envíala otra vez dentro de un momento.') : code === 'offline' ? 'Sin conexión no te puedo oír. Prueba luego, o usa el teclado.' : !code || code === 'silent' || code === 'short' ? 'No te he oído. Acércate al micrófono y prueba otra vez.' : 'No he podido escribir lo que has dicho. Prueba otra vez, o usa el teclado.'; return render(); }
-  earLog('n'); S.micBad = 0; sec = d.said() || sec || 1; finishRound(sec); // the speed counts from your first word to your last
+  earLog('n'); S.micBad = 0; sec = d.said() || sec || 1; if (h.cam) h.cam.pz = d.stops ? d.stops() : null; finishRound(sec); // the speed counts from your first word to your last
   if (mindOn() && h.words >= 5 && (!h.cam || (h.counted && h.cam.n === 1))) fixWithClaude(); // the corrections come by themselves
 }
 function typedEnd(sec) { const h = S.h; if (!h || h.st !== 'trec') return; clearInterval(h.iv); const s = sec || (Date.now() - h.t0) / 1000, ta = $('#say'); h.text = ta ? ta.value.replace(/\s+/g, ' ').trim() : ''; finishRound(s); }

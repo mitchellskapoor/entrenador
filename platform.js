@@ -1,4 +1,4 @@
-/* version v20.1 */
+/* version v20.2 */
 /* Platform layer for the standalone app.
    Inside Claude the trainer got its database, dictation, voice and Claude calls from the artifact
    runtime through window.claude.use(name). This file provides the same capabilities for a phone
@@ -174,7 +174,7 @@
       /* call it inside a tap. o: max, hush (quiet that ends it), lead (time to start talking), all in seconds; level(0 to 1). ready: the microphone
          delivers sound. end: { audio: base64 WAV, said: seconds of speech, sec: seconds in all }, or an error with a code: denied (detail: user, or
          instant when the phone refused without asking), unavailable, silent, short, cancelled */
-      listen: o => { clearTimeout(calm); const rec = M.start(o), end = rec.end.then(async r => { quiet(); return { audio: await base64(r.wav), said: r.said, sec: r.sec, why: r.why }; }, e => { quiet(); throw e; }); end.catch(() => {}); return { ready: rec.ready, end, stop: rec.stop, cancel: rec.cancel }; },
+      listen: o => { clearTimeout(calm); const rec = M.start(o), end = rec.end.then(async r => { quiet(); return { audio: await base64(r.wav), said: r.said, sec: r.sec, why: r.why, stops: r.stops }; }, e => { quiet(); throw e; }); end.catch(() => {}); return { ready: rec.ready, end, stop: rec.stop, cancel: rec.cancel }; },
       hear: async audio => String((await tutor({ t: 'oye', audio }, 22000 + Math.round(audio.length / 40))).text || '')
     };
   }
@@ -183,11 +183,11 @@
     const subs = { final: new Set(), partial: new Set(), state: new Set(), level: new Set() }, emit = (k, e) => subs[k].forEach(f => { try { f(e); } catch (err) { /* a listener's own error */ } }), on = k => f => { subs[k].add(f); return () => subs[k].delete(f); };
     let rec = null, job = null, asked = false; const send = async j => { const text = await E.hear(j.audio); if (job === j) { j.audio = ''; emit('final', { text: text + ' ' }); } };
     return {
-      byEar: true, onFinal: on('final'), onPartial: on('partial'), onState: on('state'), onLevel: on('level'), said: () => (job ? job.said || 0 : 0),
+      byEar: true, onFinal: on('final'), onPartial: on('partial'), onState: on('state'), onLevel: on('level'), said: () => (job ? job.said || 0 : 0), stops: () => (job && typeof job.stops === 'number' ? job.stops : null), // silences of a second or more in what was said
       start: opts => {
         if (rec) return Promise.reject(fail('busy')); asked = false;
         const me = E.listen(Object.assign({ max: 75, hush: 5, lead: 12, level: v => emit('level', v) }, (opts && opts.ear) || {})); rec = me; const j = job = { said: 0, audio: '' };
-        j.p = me.end.then(async r => { j.said = r.said; j.audio = r.audio; await send(j); }).finally(() => { if (rec === me) rec = null; });
+        j.p = me.end.then(async r => { j.said = r.said; j.stops = typeof r.stops === 'number' ? r.stops : null; j.audio = r.audio; await send(j); }).finally(() => { if (rec === me) rec = null; });
         j.p.catch(() => {}); me.end.then(() => { if (!asked) emit('state', { state: 'idle', reason: 'ended' }); }, () => { if (!asked) emit('state', { state: 'idle', reason: 'ended' }); });
         return me.ready.then(() => { emit('state', { state: 'listening' }); }, e => { rec = null; const x = fail(e.code === 'denied' ? 'not_granted' : e.code === 'cancelled' ? 'stopped' : 'unavailable', e.code); x.detail = e.detail; throw x; });
       },
@@ -385,7 +385,7 @@
   /* ---------- installable, and usable with no signal ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     // A new version takes over: load the page again, but only on the home page with nothing open (mkHome), where there is nothing to lose. Anywhere else it waits until you are back there.
-    const PART = 'v20.1', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
+    const PART = 'v20.2', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
     let had = !!navigator.serviceWorker.controller, waiting = 0, gone = false;
     const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
     const renew = () => { if (!gone && !typing() && (!window.mkHome || window.mkHome())) { gone = true; clearInterval(waiting); location.reload(); } };

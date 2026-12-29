@@ -1,4 +1,4 @@
-/* version v20.1 */
+/* version v20.2 */
 /* MicRec: one short spoken sentence -> mono, 16 kHz, 16-bit WAV (ArrayBuffer). Plain browser JavaScript, no dependencies.
 
    const rec = MicRec.start({ level: v => draw(v) });      // directly inside the click handler, nothing awaited before it
@@ -40,15 +40,16 @@
     };
   }
 
-  /* ---------- pure: where the voice is in the finished recording (20 ms frames, measured against the whole of it) ---------- */
+  /* ---------- pure: where the voice is in the finished recording (20 ms frames, measured against the whole of it) ----------
+     stops: how many times nothing was said for a second or more between the first voice and the last */
   function findVoice(x, rate) {
     const F = Math.max(1, Math.round(rate / 50)), n = Math.floor(x.length / F), lv = new Float32Array(n);
     for (let i = 0; i < n; i++) { let s = 0; for (let k = i * F, e = k + F; k < e; k++) s += x[k] * x[k]; lv[i] = dB(Math.sqrt(s / F)); }
     const L = Array.from(lv).filter(v => v > -119).sort((a, b) => a - b); if (L.length < 5) return { first: -1, last: -1, voiced: 0 };
     const at = q => L[Math.min(L.length - 1, Math.floor(q * L.length))], room = at(0.08), top = at(0.97), bar = Math.max(-54, Math.min(room + 8, top - 6), top - 30);
-    let first = -1, last = -1, voiced = 0, run = 0;
-    for (let i = 0; i < n; i++) { if (lv[i] > bar) { run++; if (run === 3) { if (first < 0) first = i - 2; voiced += 3; } else if (run > 3) voiced++; if (run >= 3) last = i + 1; } else run = 0; }
-    return top - room < 7 && top < -30 ? { first: -1, last: -1, voiced: 0 } : { first: first < 0 ? -1 : first * F, last: last < 0 ? -1 : last * F, voiced: voiced / 50 };
+    let first = -1, last = -1, voiced = 0, run = 0, stops = 0;
+    for (let i = 0; i < n; i++) { if (lv[i] > bar) { run++; if (run === 3) { if (first < 0) first = i - 2; else if (i - 2 - last >= 50) stops++; voiced += 3; } else if (run > 3) voiced++; if (run >= 3) last = i + 1; } else run = 0; }
+    return top - room < 7 && top < -30 ? { first: -1, last: -1, voiced: 0 } : { first: first < 0 ? -1 : first * F, last: last < 0 ? -1 : last * F, voiced: voiced / 50, stops };
   }
 
   /* ---------- pure: any rate -> 16 kHz (windowed sinc, exact positions, so 44.1 and 24 kHz are as clean as 48) ---------- */
@@ -80,14 +81,14 @@
     return b;
   }
 
-  /* ---------- pure: whole recording -> { wav, said, sec } or an error ---------- */
+  /* ---------- pure: whole recording -> { wav, said, sec, stops } or an error ---------- */
   function finish(x, rate) {
     const v = findVoice(x, rate); if (v.first < 0) throw fail('silent');
     const said = (v.last - v.first) / rate; if (v.voiced < 0.16 || said < 0.25) throw fail('short');
     const a = Math.max(0, Math.floor(v.first - 0.25 * rate)), z = Math.min(x.length, Math.ceil(v.last + 0.35 * rate)), y = to16k(x.subarray(a, z), rate);
     let top = 0; for (let i = 0; i < y.length; i++) { const m = Math.abs(y[i]); if (m > top) top = m; }
     const up = top > 0 ? Math.min(8, 0.89 / top) : 1; if (up > 1.05 || top > 1) for (let i = 0; i < y.length; i++) y[i] *= up;
-    return { wav: wav(y, OUT), said: Math.round(said * 100) / 100, sec: Math.round(x.length / rate * 100) / 100 };
+    return { wav: wav(y, OUT), said: Math.round(said * 100) / 100, sec: Math.round(x.length / rate * 100) / 100, stops: v.stops };
   }
 
   /* ---------- the phone's sound mode (iOS 16.4 and later; elsewhere this does nothing) ---------- */
