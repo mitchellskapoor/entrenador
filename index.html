@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v19.2">
+<meta name="version" content="v19.3">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -743,6 +743,10 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 .du > .btn { margin-top:4px; } .pl-b { padding:0; border:0; background:none; -webkit-tap-highlight-color:transparent; } .come { margin-top:10px; font:750 16px/1.2 var(--f-d); color:var(--ink2); } .premio .pr-m .boca.abajo { margin-top:-22px; }
 .hero.liga .cancha.sola .boca { max-width:min(76%, 300px); }
 #toast { pointer-events:none; }
+@media (prefers-reduced-motion: reduce) { .grito { animation:none !important; } }
+/* an iPhone only hears a tap on something that would show a hand: the whole intro, the panel while the app goes on by itself (a tap stops it), and the court while the point is played (a tap goes straight on) */
+.du[data-act="duelofin"] { cursor:pointer; } .fb:has(#go.solo) { cursor:pointer; } #app:has(.fb.baja) { cursor:pointer; }
+.fb .mas summary { position:relative; } .fb .mas summary::before { content:""; position:absolute; inset:-5px -24px -5px -14px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2862,7 +2866,8 @@ function nuevoJuego(M, R) { // malDia: a third right or less in this round, and 
   M.b = 0; M.ra = 0; M.q.robo = 0; M.q.fr = M.q.sin ? 1 : 0; if (S.g.ven) { M.q.ven = clamp(S.g.ven, 1, 2); S.g.ven = 0; } else if (M.n) M.q.ven = 0;
   let h = R.tb ? 0 : clamp(vent() + (R.paso ? R.paso(M) : 0), -3, 3); if (!R.tb && malDia()) h = Math.max(h, 2); h = clamp(h + (M.q.ven || 0), -3, 3); M.h = h; M.p = R.tb ? [2 + h, 3] : [Math.max(0, h), Math.max(0, -h)];
 }
-function nuevoPartido(R) { const M = { j: [0, 0], p: [0, 0], b: 0, h: 0, n: 0, ra: 0, q: {}, t: Date.now() }; nuevoJuego(M, R); if (R.id === 'roscon') M.q.en = 3 + Math.floor(Math.random() * 5); lgAll()[R.id] = M; return M; }
+function nuevoPartido(R) { const M = { j: [0, 0], p: [0, 0], b: 0, h: 0, n: 0, ra: 0, q: {}, t: (lgAll()[R.id] || {}).t || 0 }; // without a ball it has no time of its own: one played on the other device comes first
+  nuevoJuego(M, R); if (R.id === 'roscon') M.q.en = 3 + Math.floor(Math.random() * 5); lgAll()[R.id] = M; return M; }
 function partido() { // whoever you play when a round starts, you play until it ends: midnight, or what the other device has won, change nothing in between
   const R = (S.run && RIV[S.run.riv]) || rivalDeHoy(), x = lgAll()[R.id], ok = x && typeof x === 'object' && !x.fin && par(x.j) && par(x.p) && (R.tb || (x.p[0] < 4 && x.p[1] < 4));
   if (ok) { if (!x.q || typeof x.q !== 'object') x.q = {}; ['b', 'h', 'n'].forEach(k => { if (!Number.isInteger(x[k])) x[k] = 0; }); } return { R, M: ok ? x : nuevoPartido(R) };
@@ -2914,7 +2919,7 @@ function cierre(r, min) { // r: the round. Before a class nobody loses: a warm-u
   if (g.yo) {
     x.w++; x.k = 0; d.pw = (d.pw || 0) + 1; f.b = x.w % bo(R) || bo(R); f.come = f.b === bo(R) ? 1 : 0; f.first = x.w <= bo(R) ? 1 : 0; if (f.come && (!x.d || R.dias)) x.d = dayKey();
     if (f.first && f.b === Math.min(2, bo(R)) && ROPA[R.id]) { f.ropa = 1; S.g.rp = R.id; S.g.rpT = Date.now(); }
-  } else { x.l++; x.k++; d.pl = (d.pl || 0) + 1; S.g.vt = Math.max(vent(), 1); } // the rematch never starts uphill
+  } else { x.l++; x.k++; d.pl = (d.pl || 0) + 1; S.g.vt = Math.max(vent(), malDia() ? 2 : 1); } // the rematch never starts uphill, and after a bad round it starts 30-0
   msAll()[R.id] = x; f.di = saca1(f.come ? T.cae : g.yo ? EXTRA_TX[bocado1(R)] : T.vence); lgAll()[R.id] = { fin: 1, t: Date.now() }; S.g.t = Date.now(); return f;
 }
 /* a match left on another day is settled when the app is opened. Ahead, the bite is yours, and it is taken right there on the home screen; behind, it rained and you start again; with fewer than four
@@ -2992,7 +2997,7 @@ function pistaHtml(o) {
   const arde = !f && (R.id === 'pimiento' && M.q.pica || R.id === 'brava' && M.j[0] > 0), hielo = !f && R.id === 'gazpacho' && M.q.hielo, caco = !f && !o.big && R.id === 'chorizo';
   return `<div class="cancha ${cielo()}${o.big ? ' big' : ''}${o.big && !M.n ? ' sola' : ''}" id="pista" data-r="${R.id}">${fondo(H)}
 <div class="jug yo" id="jyo">${cafe(o.y || y1, f && f.visto && !f.yo)}</div><div class="jug riv${arde ? ' arde' : hielo ? ' helado' : ''}" id="jriv"${caco ? ' data-act="pilla"' : ''}>${rival(R, o.m || m1, f ? f.visto || !f.yo ? f.b : f.b - 1 : null)}</div><i class="bola" id="bola" hidden></i>
-${o.big && !M.n ? '' : marcador(R, s, { fin: f && !o.big })}${bocadillo(o.di, (ev && !ev.visto) || (f && !f.visto), o.big)}${av.t ? `<span class="aviso ${av.k}">${av.t}</span>` : ''}<span class="grito" id="grito" aria-hidden="true" hidden></span>${ev && !ev.espera && !o.big ? `<span class="sr" role="status">${esc(ev.go[0])}</span>` : ''}</div>`;
+${o.big && !M.n ? '' : marcador(R, s, { fin: f && !o.big })}${bocadillo(o.di, (ev && !ev.visto) || (f && !f.visto), o.big)}${av.t ? `<span class="aviso ${av.k}">${av.t}</span>` : ''}<span class="grito" id="grito" aria-hidden="true" hidden></span>${ev && !ev.espera && !o.big ? `<span class="sr">${esc(ev.go[0])}</span>` : ''}</div>`;
 }
 /* small helpers for movement: a promise that always comes back, also where nothing can move */
 const quieto = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches), espera = ms => new Promise(ok => setTimeout(ok, ms));
@@ -3126,12 +3131,13 @@ function solo(voz) {
 }
 function soloPara() { soloTok++; const b = $('#go'); if (b && b.classList) b.classList.remove('solo'); if (S.run && S.run.fb) S.run.fb.quieto = 1; }
 /* ---------- taps that were meant for something else ----------
-   The second half of a double tap, when what was tapped has changed under the finger; and a tap on «Seguir» that comes just after the app has gone on by itself. Neither is an answer */
-const ahora = () => (window.performance && window.performance.now ? window.performance.now() : Date.now()), TOQUE = { t: -1e4, x: 0, y: 0, el: null, solo: -1e4 };
+   The second half of a double tap, when what was tapped has changed into something else under the finger; and a tap on «Seguir» that comes just after the app has gone on by itself. Neither is an answer.
+   Two quick taps of the same kind are two taps: the words of a sentence, or «el» and «el» against the clock */
+const ahora = () => (window.performance && window.performance.now ? window.performance.now() : Date.now()), TOQUE = { t: -1e4, x: 0, y: 0, el: null, a: '', solo: -1e4 };
 function toqueDeMas(e) {
   if (!e.detail || e.isTrusted === false) return false; // the keyboard, or a script
-  const n = ahora(), el = e.target && e.target.closest ? e.target.closest('button, a, summary, input, textarea, [data-act]') : null, doble = n - TOQUE.t < 480 && Math.abs(e.clientX - TOQUE.x) < 28 && Math.abs(e.clientY - TOQUE.y) < 28 && el !== TOQUE.el, tarde = n - TOQUE.solo < 450 && !(el && el.dataset && el.dataset.act === 'quit');
-  if (doble || tarde) return true; Object.assign(TOQUE, { t: n, x: e.clientX, y: e.clientY, el }); return false;
+  const n = ahora(), el = e.target && e.target.closest ? e.target.closest('button, a, summary, input, textarea, [data-act]') : null, a = (el && el.dataset && el.dataset.act) || '', doble = n - TOQUE.t < 480 && Math.abs(e.clientX - TOQUE.x) < 28 && Math.abs(e.clientY - TOQUE.y) < 28 && el !== TOQUE.el && !(a && a === TOQUE.a), tarde = n - TOQUE.solo < 450 && a !== 'quit';
+  if (doble || tarde) return true; Object.assign(TOQUE, { t: n, x: e.clientX, y: e.clientY, el, a }); return false;
 }
 document.addEventListener('click', e => { if (toqueDeMas(e)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
 /* ---------- after a miss ----------
@@ -3144,8 +3150,8 @@ function cualDe(it, fb) {
 }
 const cualHtml = f => `<p class="cual">¿Cuál era?</p><div class="opts two" role="group" aria-label="¿Cuál era?">${f.cual.o.map((x, i) => `<button class="opt" data-act="cual" data-i="${i}" lang="es">${esc(x)}</button>`).join('')}</div>`;
 async function baja() { // the panel goes down, the point is played, and on to the next one. A tap goes straight on
-  const r = S.run, pt = r && r.st === 'fb' && r.fb && r.fb.pt; if (!pt || !pt.espera) return advance(); pt.espera = 0; hush(); const tok = ++soloTok, f = document.querySelector('.fb'), P = $('#pista'); if (!f || !P || !P.animate || quieto()) return advance();
-  f.classList.add('baja'); $('#app').classList.remove('has-fb'); window.scrollTo(0, 0); await jugada(); await espera(pt.juego ? 1000 : 480); if (tok === soloTok && S.run === r && r.st === 'fb') advance();
+  const r = S.run, pt = r && r.st === 'fb' && r.fb && r.fb.pt; if (!pt || !pt.espera) return advance(); pt.espera = 0; hush(); const tok = ++soloTok, f = document.querySelector('.fb'), P = $('#pista'); if (!f || !P || !P.animate) return advance();
+  f.classList.add('baja'); $('#app').classList.remove('has-fb'); window.scrollTo(0, 0); await jugada(); await espera(pt.juego || quieto() ? 1000 : 480); if (tok === soloTok && S.run === r && r.st === 'fb') advance();
 }
 const YA = '<p class="hint ya">Aquí no hay árbitro, así que di la verdad. La siguiente vale doble.</p>'; // no reason to be kind with your own mark
 /* ---------- the dare ----------
@@ -4254,7 +4260,11 @@ function storyList() { return (S.stories || []).filter(storyOk).sort((a, b) => {
 const stQs = s => (Array.isArray(s.q) ? s.q : []).filter(q => q && typeof q.q === 'string' && Array.isArray(q.o) && q.o.indexOf(q.a) >= 0);
 const stDone = id => !!(S.g.hs && S.g.hs[id]);
 const stCur = () => (S.st && S.st.id ? storyList().find(s => s.id === S.st.id) || null : null);
-const keep = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
+const keep = () => { // drawn again where he was: the same height, what was open still open, and a row of cards where it had been moved to
+  const y = window.scrollY, F = ['.otros', '.arm'], det = () => { const n = {}; return Array.from(document.querySelectorAll('#main details') || []).map(d => { const s = d.querySelector('summary'), t = s && s.firstChild ? s.firstChild.textContent : ''; n[t] = (n[t] || 0) + 1; return [t + n[t], d]; }); };
+  const ab = new Set(det().filter(x => x[1].open).map(x => x[0])), X = F.map(q => { const e = $(q); return (e && e.scrollLeft) || 0; });
+  render(); if (ab.size) det().forEach(x => { if (ab.has(x[0])) x[1].open = true; }); F.forEach((q, i) => { const e = X[i] ? $(q) : null; if (e) e.scrollLeft = X[i]; }); window.scrollTo(0, y);
+};
 // the lesson's words, in bold inside a sentence
 function stHi(es, vocab) {
   const low = es.toLowerCase(), marks = [];
@@ -5209,7 +5219,7 @@ function soft() {
   if (S.sheet) return;
   const it = $('#imp-text'), fr = $('#f-right'), fc = $('#f-cue');
   if (S.view === 'mosaico' && ((fr && fr.value) || (fc && fc.value))) return;
-  if (S.view === 'hoy' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+  if (S.view === 'hoy' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) keep();
 }
 function startMode(k, v) {
   leave();
@@ -5624,7 +5634,7 @@ const act = {
   impcancel() { const im = S.imp; if (im.st !== 'reading') return; S.imp = Object.assign(newImp(), { files: im.files, text: im.text, open: true }); render(); const t = $('#imp-text'); if (t) t.value = S.imp.text; }
 };
 document.addEventListener('click', e => {
-  if (document.querySelector('.fb.baja')) { advance(); return; } // the point is being played: no need to wait for it
+  if (document.querySelector('.fb.baja') && !(e.target.closest && e.target.closest('[data-act="quit"]'))) { advance(); return; } // the point is being played: no need to wait for it, and leaving is leaving
   if (e.target.closest('.fb') && !e.target.closest('#go')) soloPara(); // he is reading
   const tab = e.target.closest('#tabs a'); if (tab) { leave(); setView(tab.dataset.tab); return; }
   if (e.target.id === 'sheet') { act.closesheet(); return; }
@@ -5657,6 +5667,7 @@ document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   const tag = e.target && e.target.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA';
   if (e.key === 'Escape' && S.sheet) { act.closesheet(); return; }
+  { const du = $('#duelo'); if (du && du.hidden === false) { if ((e.key === 'Enter' || e.key === 'Escape') && du.querySelector('[data-act="duelofin"]')) { e.preventDefault(); dueloFin(); } return; } } // who comes is on top: nothing behind hears the keys
   if (S.view === 'viaje' && e.key === 'Enter' && typing && e.target.id === 'ans' && !e.isComposing) { e.preventDefault(); tripCheck(false); return; }
   if (S.view === 'charla' && e.key === 'Enter' && typing && e.target.id === 'ans' && !e.isComposing) { e.preventDefault(); act.chenvia(); return; }
   if (S.view === 'sesion' && S.run) {
@@ -5664,6 +5675,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && typing && e.target.id === 'ans' && r.st === 'ask') { e.preventDefault(); doCheck(); return; }
     if (typing) return;
     if (e.key === 'Enter' && r.st === 'fb' && tag !== 'BUTTON') { e.preventDefault(); if (!r.fb.cual) act.go(); return; }
+    if (r.st === 'fb' && r.fb.cual && /^[12]$/.test(e.key)) { e.preventDefault(); const cu = document.querySelectorAll('.fb [data-act="cual"]')[Number(e.key) - 1]; if (cu) act.cual(cu); return; }
     if (r.st === 'ask' && r.ui && r.ui.opts && !r.ui.reto && /^[1-4]$/.test(e.key)) { const o = r.ui.opts[Number(e.key) - 1]; if (o != null) act.pick({ dataset: { v: o } }); }
     return;
   }
