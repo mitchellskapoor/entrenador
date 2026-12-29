@@ -1,7 +1,7 @@
 /* Service worker: keeps the app on the phone, so it opens at once and with no signal.
    To publish a change, give it a new number in four places: here, in the first lines of index.html, and on the first line of platform.js and mic.js
    (test-env/numero.mjs does it). The phone takes the new version when the app is opened and when you come back to it: all of it, or nothing. */
-const VERSION = 'v19.1';
+const VERSION = 'v19.2';
 const CACHE = 'mk-es-' + VERSION;
 const SHELL = ['./', 'index.html', 'config.js', 'mic.js', 'platform.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const NUMBERED = ['./', 'index.html', 'platform.js', 'mic.js'];

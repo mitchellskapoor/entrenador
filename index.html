@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v19.1">
+<meta name="version" content="v19.2">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -663,10 +663,10 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 @keyframes bump { 50% { transform: scale(1.35); } }
 @keyframes shake { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
 /* the league: a court on top of every round, the big one on the home screen, the prizes and the table */
-.pista { --c1:#8ED0FF; --c2:#FFEBC8; --s1:#2C5BEA; --s2:#1F47CB; position:relative; height:146px; margin:0 0 12px; border-radius:20px; overflow:hidden; background:linear-gradient(180deg, var(--c1) 0, var(--c2) 61%, var(--s1) 61.5%, var(--s2) 100%); box-shadow:var(--shadow); isolation:isolate; -webkit-user-select:none; user-select:none; transition:height .22s cubic-bezier(.2,.8,.2,1); }
-.pista.alba, .du.alba { --c1:#8793E6; --c2:#FFC9A8; } .pista.tarde, .du.tarde { --c1:#FF9D78; --c2:#FFDB90; }
-.pista.noche, .du.noche { --c1:#0C1434; --c2:#2C3D8C; --s1:#2549C8; --s2:#17309A; }
-.pista .fondo { position:absolute; inset:0; width:100%; height:100%; } .pista .luna { fill:#0C1434; }
+.cancha { --c1:#8ED0FF; --c2:#FFEBC8; --s1:#2C5BEA; --s2:#1F47CB; position:relative; height:146px; margin:0 0 12px; border-radius:20px; overflow:hidden; background:linear-gradient(180deg, var(--c1) 0, var(--c2) 61%, var(--s1) 61.5%, var(--s2) 100%); box-shadow:var(--shadow); isolation:isolate; -webkit-user-select:none; user-select:none; transition:height .22s cubic-bezier(.2,.8,.2,1); }
+.cancha.alba, .du.alba { --c1:#8793E6; --c2:#FFC9A8; } .cancha.tarde, .du.tarde { --c1:#FF9D78; --c2:#FFDB90; }
+.cancha.noche, .du.noche { --c1:#0C1434; --c2:#2C3D8C; --s1:#2549C8; --s2:#17309A; }
+.cancha .fondo { position:absolute; inset:0; width:100%; height:100%; } .cancha .luna { fill:#0C1434; }
 .jug { position:absolute; bottom:3px; width:74px; height:89px; will-change:transform; } .jug.yo { left:7.5%; } .jug.riv { right:7.5%; }
 .jug .tapa { width:100%; height:100%; overflow:visible; }
 .tapa { display:block; } .tapa .bod { transform-origin:50px 110px; animation:bota 1.3s ease-in-out infinite alternate; } .jug.riv .bod { animation-delay:-.6s; }
@@ -679,7 +679,7 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 .jug.baila { animation:baila .5s ease-in-out 3; } @keyframes baila { 25% { transform:translateY(-10px) rotate(-9deg); } 75% { transform:translateY(-10px) rotate(9deg); } }
 .jug.arde .tapa { filter:drop-shadow(0 0 5px #FF6A2B) drop-shadow(0 0 9px rgba(255,90,30,.75)); }
 .bola { position:absolute; left:-6px; top:-6px; width:12px; height:12px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #F8FFB0, #D5EE3A 60%, #A9C41F); box-shadow:0 0 0 2px #0E1A3A; z-index:3; }
-.pista.ole .gente .p0 { animation:ola .34s ease-out 3; } .pista.ole .gente .p1 { animation:ola .34s ease-out .08s 3; } .pista.ole .gente .p2 { animation:ola .34s ease-out .16s 3; } @keyframes ola { 45% { transform:translateY(-7px); } }
+.cancha.ole .gente .p0 { animation:ola .34s ease-out 3; } .cancha.ole .gente .p1 { animation:ola .34s ease-out .08s 3; } .cancha.ole .gente .p2 { animation:ola .34s ease-out .16s 3; } @keyframes ola { 45% { transform:translateY(-7px); } }
 .marc { position:absolute; left:8px; top:8px; z-index:4; display:grid; gap:1px; border-radius:9px; overflow:hidden; background:rgba(255,255,255,.22); color:#fff; font:700 12px/1 var(--f-d); box-shadow:0 2px 6px rgba(14,26,58,.25); }
 .marc .fi { display:grid; grid-template-columns:8px minmax(48px, auto) auto auto; align-items:center; gap:4px; padding-left:5px; background:rgba(14,26,58,.9); }
 .marc i { width:6px; height:6px; border-radius:50%; } .marc i.sv { background:#D5EE3A; } .marc .nm { white-space:nowrap; padding-right:3px; }
@@ -690,15 +690,15 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 .aviso { position:absolute; left:50%; bottom:6px; z-index:4; transform:translateX(-50%); padding:4px 9px; border-radius:999px; background:#0E1A3A; color:#fff; font:750 11.5px/1 var(--f-d); white-space:nowrap; } .aviso.partido, .aviso.oro { background:var(--gold); color:#0E1A3A; animation:late 1s ease-in-out infinite alternate; } .aviso.contra { background:#A8262D; } @keyframes late { to { transform:translateX(-50%) scale(1.07); } }
 .grito { position:absolute; left:50%; top:44%; z-index:5; white-space:nowrap; transform:translate(-50%, -50%) rotate(-5deg); color:#FFC61A; font:900 25px/1 var(--f-d); letter-spacing:-.01em; -webkit-text-stroke:5px #0E1A3A; paint-order:stroke fill; animation:grito 1.15s cubic-bezier(.2,1.5,.4,1) both; pointer-events:none; } .grito.gordo { font-size:34px; animation-duration:1.7s; } .grito.malo { color:#fff; font-size:19px; } .grito.gordo.malo { font-size:22px; } .grito.medio { color:#fff; font-size:19px; }
 @keyframes grito { 0% { transform:translate(-50%, -30%) rotate(-5deg) scale(.4); opacity:0; } 22% { transform:translate(-50%, -50%) rotate(-5deg) scale(1.08); opacity:1; } 80% { transform:translate(-50%, -50%) rotate(-5deg) scale(1); opacity:1; } 100% { transform:translate(-50%, -80%) rotate(-5deg) scale(.96); opacity:0; } }
-@media (max-height:690px) { .pista { height:118px; } .pista:not(.big) .jug { width:62px; height:75px; } }
+@media (max-height:690px) { .cancha { height:118px; } .cancha:not(.big) .jug { width:62px; height:75px; } }
 /* typing: the keyboard takes half the screen, so only the score stays */
-#app.tecla.in-run .pista { height:46px; border-radius:14px; } #app.tecla .pista .jug, #app.tecla .pista .fondo, #app.tecla .pista .boca, #app.tecla .pista .bola { visibility:hidden; } #app.tecla .pista { background:var(--s2); } #app.tecla .marc { top:3px; left:5px; } #app.tecla .aviso { bottom:auto; top:14px; left:auto; right:10px; transform:none; animation:none; }
+#app.tecla.in-run .cancha { height:46px; border-radius:14px; } #app.tecla .cancha .jug, #app.tecla .cancha .fondo, #app.tecla .cancha .boca, #app.tecla .cancha .bola { visibility:hidden; } #app.tecla .cancha { background:var(--s2); } #app.tecla .marc { top:3px; left:5px; } #app.tecla .aviso { bottom:auto; top:14px; left:auto; right:10px; transform:none; animation:none; }
 .puntos { margin-left:auto; padding:6px 10px; border-radius:999px; background:#0E1A3A; color:#fff; font:800 16px/1 var(--f-d); font-variant-numeric:tabular-nums; } .fb.ok .puntos { background:var(--gold); color:#0E1A3A; }
 .btn.solo { position:relative; overflow:hidden; } .btn.solo::after { content:""; position:absolute; inset:0; background:rgba(255,255,255,.24); transform-origin:0 50%; animation:llena 2.6s linear both; } @keyframes llena { from { transform:scaleX(0); } }
 .tapado { display:grid; gap:12px; margin-top:4px; } .tapado .x2 { background:#0E1A3A; color:#FFC61A; }
 .x2 { display:inline-flex; align-items:center; padding:5px 9px; border-radius:999px; background:var(--gold); color:#0E1A3A; font:800 12.5px/1 var(--f-d); }
 /* the home screen */
-.hero.liga { display:block; padding:0 0 16px; background:linear-gradient(180deg, #1F47CB, var(--blue)); } .hero.liga::after { display:none; } .hero.liga .pista { height:216px; margin:0; border-radius:0; box-shadow:none; --s2:#1F47CB; } .hero.liga .jug { width:120px; height:144px; bottom:2px; } .hero.liga .jug.yo { left:6%; } .hero.liga .jug.riv { right:6%; }
+.hero.liga { display:block; padding:0 0 16px; background:linear-gradient(180deg, #1F47CB, var(--blue)); } .hero.liga::after { display:none; } .hero.liga .cancha { height:216px; margin:0; border-radius:0; box-shadow:none; --s2:#1F47CB; } .hero.liga .jug { width:120px; height:144px; bottom:2px; } .hero.liga .jug.yo { left:6%; } .hero.liga .jug.riv { right:6%; }
 .hero.liga .boca { top:10px; right:10px; max-width:min(54%, 230px); font-size:15px; padding:9px 12px; } .hero.liga .marc { font-size:13px; top:10px; left:10px; }
 .hero.liga .he { display:grid; gap:12px; padding:14px 16px 0; } .hero.liga h1 { margin:0; font-size:25px; } .hero.liga .he .sub { margin:3px 0 0; } .hero.liga .he-t { display:flex; align-items:center; justify-content:space-between; gap:10px; } .hero.liga .he-t > div { min-width:0; }
 .hero .liga-b { flex:none; display:grid; gap:4px; justify-items:center; min-width:62px; min-height:48px; padding:7px 9px; border:1px solid rgba(255,255,255,.32); border-radius:14px; background:rgba(0,0,0,.14); color:#fff; font:700 12.5px/1 var(--f-d); } .liga-b b { font-size:17px; } .hero.liga .aho { font:500 14.5px/1.35 var(--f-b); color:rgba(255,255,255,.88); text-align:center; }
@@ -718,8 +718,8 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 .mesa { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px 8px; padding:16px 10px; border-radius:22px; background:repeating-conic-gradient(#E5484D 0 25%, #F9D9D3 0 50%) 0 0 / 26px 26px; box-shadow:var(--shadow), inset 0 0 0 5px #fff; } .sitio { display:grid; justify-items:center; gap:5px; width:100%; padding:0; border:0; background:none; color:#0E1A3A; } .sitio b { padding:4px 8px; border-radius:999px; background:#fff; font:800 13.5px/1 var(--f-d); box-shadow:0 1px 3px rgba(14,26,58,.2); } .sitio small { min-height:15px; padding:0 6px; border-radius:6px; font:700 11.5px/15px var(--f-b); background:rgba(255,255,255,.86); } .sitio small:empty { visibility:hidden; }
 .sitio.hoy .plato { box-shadow:0 0 0 4px #FFB703, 0 8px 18px rgba(14,26,58,.2); } .nadie .tapa { filter:brightness(0) opacity(.2); } .sitio.nadie b { background:rgba(255,255,255,.8); color:#5A6685; } .mesa .plato .tapa { width:66%; }
 .arm { display:grid; grid-auto-flow:column; grid-auto-columns:78px; gap:8px; overflow-x:auto; padding:2px; } .arm button { padding:4px 4px 2px; border:2px solid var(--clay2); border-radius:14px; background:#DDE7FB; } .arm button[aria-pressed="true"] { border-color:var(--gold); } .rv-c { display:grid; justify-items:center; } .rv-c .plato { width:170px; }
-.fin-m { width:100%; } .fin-m .pista { margin:0; text-align:left; } .du-l { display:grid; gap:8px; } .du-l li { display:grid; gap:1px; } .du-l span { font-size:13.5px; color:var(--ink2); }
-.run-top + .pista { margin-top:-10px; }
+.fin-m { width:100%; } .fin-m .cancha { margin:0; text-align:left; } .du-l { display:grid; gap:8px; } .du-l li { display:grid; gap:1px; } .du-l span { font-size:13.5px; color:var(--ink2); }
+.run-top + .cancha { margin-top:-10px; }
 .duo .eyebrow { font-size:11px; } .duo b.mas { display:inline; font:inherit; font-weight:800; color:var(--ink); }
 .arm .bod, .arm .vapor, .rv-c .vapor, .plato .vapor { animation:none; }
 .fb.baja { animation:baja .24s ease-in both; pointer-events:none; } @keyframes baja { to { transform:translateY(105%); } } .cual { margin-top:4px; font:750 17px/1.2 var(--f-d); color:var(--ink); } .fb .opts.two .opt { min-height:54px; padding:10px 8px; font-size:18px; } .opt.tiembla { animation:shake .32s ease; opacity:.55; }
@@ -741,7 +741,8 @@ i.si { background:var(--ok); } i.ver { background:var(--gold); } i.no { backgrou
 /* the English of what they say */
 .boca small, .du-h small, .du-t small { display:block; margin-top:4px; font:500 .78em/1.3 var(--f-b); opacity:.72; } .boca.tr { padding-right:30px; } .boca.tr::after { content:"EN"; position:absolute; right:6px; bottom:5px; padding:2px 3px; border-radius:5px; background:#E3E9F7; font:800 9px/1 var(--f-d); letter-spacing:.02em; color:#44507A; } .boca.en { background:#E3EBFF; } .boca.en::after { content:"ES"; background:#fff; }
 .du > .btn { margin-top:4px; } .pl-b { padding:0; border:0; background:none; -webkit-tap-highlight-color:transparent; } .come { margin-top:10px; font:750 16px/1.2 var(--f-d); color:var(--ink2); } .premio .pr-m .boca.abajo { margin-top:-22px; }
-.hero.liga .pista.sola .boca { max-width:min(76%, 300px); }
+.hero.liga .cancha.sola .boca { max-width:min(76%, 300px); }
+#toast { pointer-events:none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -1552,7 +1553,7 @@ function buildWarm() {
   const L = allLessons()[0]; if (L) CARDS.filter(c => c.k === 'tema' && cardDate(c) === L.date && fc.indexOf(c.cat) >= 0).forEach(add);
   if (out.length < 6) { all = true; CARDS.filter(c => S.srs[c.id] && rests(c.id) && canDecir(c)).sort((a, b) => (cardDate(b) || '').localeCompare(cardDate(a) || '')).forEach(add); }
   const W = out.map(x => { const c = again.indexOf(x.c) >= 0 ? x.c : vary(x.c, x.kind); return c === x.c ? x : { c, type: canDecir(c) ? 'decir' : typeFor(c), kind: x.kind }; });
-  const nu = W.filter(x => x.kind === 'new'), ya = W.filter(x => x.kind !== 'new'); if (ya.length < 2 || !nu.length) return W; const top = ya.reduce((a, b) => (sureOf(b.c.id) > sureOf(a.c.id) ? b : a)), R = [top].concat(ya.filter(x => x !== top)); nu.forEach((x, i) => R.splice(Math.min(R.length, 2 + 2 * i), 0, x)); return R;
+  const nu = W.filter(x => x.kind === 'new'), ya = W.filter(x => x.kind !== 'new'); if (!ligaOn() || ya.length < 2 || !nu.length) return W; const top = ya.reduce((a, b) => (sureOf(b.c.id) > sureOf(a.c.id) ? b : a)), R = [top].concat(ya.filter(x => x !== top)); nu.forEach((x, i) => R.splice(Math.min(R.length, 2 + 2 * i), 0, x)); return R;
 }
 function lastWpm() { const t = dayNum(); for (let i = 0; i < 150; i++) { const d = S.days[dayKey(t - i)]; if (d && d.wpm) return { wpm: d.wpm, key: dayKey(t - i) }; } return null; }
 function mergeById(lists) { const m = new Map(); lists.forEach(list => (list || []).forEach(x => { if (!x || typeof x.id !== 'string') return; if (x.off) m.delete(x.id); else m.set(x.id, x); })); /* off: taken back, also where an older copy is still on the phone */ return Array.from(m.values()); }
@@ -2383,10 +2384,10 @@ function prepItem() {
 function startSession(focus, dose, quick) {
   if (focus) { const R = runSaved(true); if (R && R.focus === focus && resumeRun()) return; } // the same focus round, left halfway today: it goes on where it was
   if (quick && !quickReady()) { toast('Termina primero la ronda pendiente o vuelve cuando haya cinco repasos.'); return; }
-  leave(); cierraViejo(); VIEJO = null; const kind = focus || quick ? '' : doseKind(dose), q = quick ? buildQuick() : focus ? buildFocus(focus) : buildSession(kind);
+  leave(); cierraViejo(1); VIEJO = null; const kind = focus || quick ? '' : doseKind(dose), q = quick ? buildQuick() : focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus === 'chequeo' ? 'Hoy no hay nada que comprobar. Vuelve en un par de días.' : focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   if (ligaOn() && q.length > 3 && q[q.length - 1].kind === 'libre') q.splice(q.length - 2, 0, q.pop());
-  S.run = { q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
+  const riv = rivalDeHoy().id; S.run = { riv, q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
   const fc = focusCats(), bs = new Set(boostIds()), d = today();
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
   if (!quick) d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
@@ -2515,7 +2516,7 @@ function saveRun() {
   const r = S.run; if (!r) return;
   try {
     localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, quick:!!r.quick, rr:saveReturnSteps(r.q), q:r.q.map(saveStep),
-      chk: r.chk || [], total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, retado: r.retado ? 1 : 0, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
+      chk: r.chk || [], total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, retado: r.retado ? 1 : 0, riv: r.riv || '', xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
   } catch (e) { dropRun(); } // storage full or blocked: the session goes on without a copy, and an older copy must not outlive an answer it lacks
 }
 function dropRun() { try { localStorage.removeItem(RUN_LS); } catch (e) { /* ignore */ } }
@@ -2543,9 +2544,9 @@ function resumeRun() {
   const q = keep.map(x => { const mk = x.id + '|' + (Number.isInteger(x.v) ? x.v : ''); if (!m.has(mk)) m.set(mk, x.id.startsWith('v:') ? verbItem(x.id,x.v) : withVar(m.get(x.id + '|') || item(x.id), x.v)); const c = m.get(mk); return Object.assign(restoredStep({ c, type: fitsType(c, x.type) ? x.type : x.kind === 'retry' ? retryType(c) : typeFor(c), kind: x.kind },R.rr), x.x2 === 3 ? { x2: 3 } : {}); }); // one instance per id, as in the session
   const tries = {}; if (R.tries && typeof R.tries === 'object' && !Array.isArray(R.tries)) Object.keys(R.tries).forEach(k => { if (k !== '__proto__' && num1(R.tries[k])) tries[k] = R.tries[k]; });
   S.run = { q, quick:R.quick === true, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
-    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, retado: R.retado ? 1 : 0, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), chk: arr(R.chk).filter(x => x && (typeof x.r === 'string' || typeof x.w === 'string') && typeof x.res === 'string'), day: R.day };
+    t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, retado: R.retado ? 1 : 0, riv: RIV[R.riv] ? R.riv : rivalDeHoy().id, own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), chk: arr(R.chk).filter(x => x && (typeof x.r === 'string' || typeof x.w === 'string') && typeof x.res === 'string'), day: R.day };
   if (S0.done) { finish(); return true; }
-  sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
+  sfx('tap'); prepItem(); saveRun(); setView('sesion'); duelo(); return true;
 }
 /* the one-time card about what is new; a fresh install never sees it (boot marks it read) */
 function newsCard() {
@@ -2840,7 +2841,7 @@ const LIGA = [
   { id: 'jamon', n: 'El Jamón', v: 'Charon', pica: 4, paso: () => -1, truco: ['Empieza cada juego con 15 más. Dice que se lo merece.', 'He starts every game 15 higher. He says he deserves it.'] },
   { id: 'pulpo', n: 'El Pulpo', v: 'Charon', pica: 5, dev: .4, truco: ['Cuatro palas: si te devuelve una bola, la siguiente vale doble.', 'Four rackets: if he returns the ball, the next one is worth two.'] },
   { id: 'paella', n: 'La Paella', v: 'Aoede', pica: 5, paso: () => (esJueves() ? -2 : -1), truco: ['Empieza con 15 más. Los jueves, con 30.', 'She starts 15 higher. On Thursdays, 30.'] },
-  { id: 'uvas', n: 'Las Uvas', v: 'Aoede', pica: 2, bo: 1, tb: 12, dias: () => entre('12-31', '01-03'), truco: ['Un punto, una uva. A las cuatro primeras invita la casa.', 'One point, one grape. The first four are on the house.'] },
+  { id: 'uvas', n: 'Las Uvas', v: 'Aoede', pica: 2, bo: 1, tb: 12, dias: () => entre('12-31', '01-03'), truco: ['Un punto, una uva. A las dos primeras invita la casa. ¿Llegas a doce?', 'One point, one grape. The first two are on the house. Can you make it to twelve?'] },
   { id: 'roscon', n: 'El Roscón', v: 'Charon', pica: 3, bo: 1, dias: () => entre('01-05', '01-08'), truco: ['Dentro lleva una sorpresa. ¿Para quién?', 'There is a surprise inside. For whom?'] }
 ];
 const RIV = {}; LIGA.forEach(x => { RIV[x.id] = x; }); const FIJOS = LIGA.filter(x => !x.dias), PTS = ['0', '15', '30', '40'];
@@ -2859,15 +2860,15 @@ const vent = () => (Number.isInteger(S.g.vt) ? clamp(S.g.vt, -3, 2) : 2), malDia
 function ajusta(k) { S.g.vt = clamp(vent() + (k ? 1 : -1), -3, 2); }
 function nuevoJuego(M, R) { // malDia: a third right or less in this round, and the next game starts 30-0 for you
   M.b = 0; M.ra = 0; M.q.robo = 0; M.q.fr = M.q.sin ? 1 : 0; if (S.g.ven) { M.q.ven = clamp(S.g.ven, 1, 2); S.g.ven = 0; } else if (M.n) M.q.ven = 0;
-  let h = R.tb ? 0 : clamp(vent() + (R.paso ? R.paso(M) : 0), -3, 3); if (!R.tb && malDia()) h = Math.max(h, 2); h = clamp(h + (M.q.ven || 0), -3, 3); M.h = h; M.p = R.tb ? [4 + h, 3] : [Math.max(0, h), Math.max(0, -h)];
+  let h = R.tb ? 0 : clamp(vent() + (R.paso ? R.paso(M) : 0), -3, 3); if (!R.tb && malDia()) h = Math.max(h, 2); h = clamp(h + (M.q.ven || 0), -3, 3); M.h = h; M.p = R.tb ? [2 + h, 3] : [Math.max(0, h), Math.max(0, -h)];
 }
 function nuevoPartido(R) { const M = { j: [0, 0], p: [0, 0], b: 0, h: 0, n: 0, ra: 0, q: {}, t: Date.now() }; nuevoJuego(M, R); if (R.id === 'roscon') M.q.en = 3 + Math.floor(Math.random() * 5); lgAll()[R.id] = M; return M; }
-function partido() {
-  const R = rivalDeHoy(), x = lgAll()[R.id], ok = x && typeof x === 'object' && !x.fin && par(x.j) && par(x.p) && (R.tb || (x.p[0] < 4 && x.p[1] < 4));
+function partido() { // whoever you play when a round starts, you play until it ends: midnight, or what the other device has won, change nothing in between
+  const R = (S.run && RIV[S.run.riv]) || rivalDeHoy(), x = lgAll()[R.id], ok = x && typeof x === 'object' && !x.fin && par(x.j) && par(x.p) && (R.tb || (x.p[0] < 4 && x.p[1] < 4));
   if (ok) { if (!x.q || typeof x.q !== 'object') x.q = {}; ['b', 'h', 'n'].forEach(k => { if (!Number.isInteger(x[k])) x[k] = 0; }); } return { R, M: ok ? x : nuevoPartido(R) };
 }
 /* a point for k (0 you, 1 the rival). At 40-40 the next one decides, as in pádel today */
-function sumar(M, R, k) { M.p[k]++; M.b++; if (R.tb || M.p[k] < 4) return {}; M.j[k]++; ajusta(k); nuevoJuego(M, R); return { juego: 1 }; }
+function sumar(M, R, k) { if (!R.tb || M.p[k] < R.tb) M.p[k]++; M.b++; if (R.tb || M.p[k] < 4) return {}; M.j[k]++; ajusta(k); nuevoJuego(M, R); return { juego: 1 }; }
 /* who has the match if it ended now: more games; level, whoever won the last ball, which is worth a whole game (q.ult); and if nobody won it, whoever leads the open game, or you: the café plays at home */
 function quien(R, M) { const [a, b] = M.j, [x, y] = M.p; if (R.tb) return { yo: x >= y, como: x === y ? 'empate' : '' }; if (a !== b) return { yo: a > b, como: '' }; if (M.q.ult) return { yo: M.q.ult > 0, como: 'ultimo' }; return M.b > 0 && x !== y ? { yo: x > y, como: 'hora' } : { yo: true, como: 'empate' }; }
 const quedan = (r, i) => r.q.slice(i == null ? r.i : i).filter(x => x.kind !== 'libre').length, trasUlt = (R, M, k) => { const j = M.j.slice(), p = M.p.slice(); (R.tb ? p : j)[k]++; return { j, p, b: 0, q: { ult: k ? -1 : 1 } }; }, decide = (R, M) => quien(R, trasUlt(R, M, 0)).yo && !quien(R, trasUlt(R, M, 1)).yo; // balls left in the round; does the last one settle the match?
@@ -2906,8 +2907,8 @@ function regla1(ev) {
 }
 /* the round is over, and the match with it. An open game goes to whoever leads it only when the games are level. What a bite brings: with the first, the saying; with the second, what he wears; with the
    last, the joke and his place on your table. A match lost takes no bite away */
-function cierre(r, min) { // r: the round. Before a class nobody loses: a warm-up is won, or the match stays open
-  if (!ligaOn()) return null; const { R, M } = partido(); if (!(M.n >= (min || CORTO)) || (!M.b && !(M.j[0] + M.j[1]))) return null; const g = quien(R, M); if (r && r.warm && (!g.yo || g.como === 'empate')) return null;
+function cierre(r, min) { // r: the round. Before a class nobody loses: a warm-up is won, or the match stays open; and the same when he leaves with balls still to play (fuera)
+  if (!ligaOn()) return null; const { R, M } = partido(); if (!(M.n >= (min || CORTO)) || (!M.b && !(M.j[0] + M.j[1]))) return null; const g = quien(R, M); if (r && (r.warm || r.fuera) && (!g.yo || g.como === 'empate')) return null;
   const x = recDe(R.id), d = today(), f = { r: R.id, yo: g.yo ? 1 : 0, como: g.como, j: M.j.slice(), j0: M.j.slice(), p: M.p.slice(), b: bocados(R) };
   if (!R.tb && (g.como === 'hora' || g.como === 'empate')) f.j[g.yo ? 0 : 1]++; f.ult = M.q.dec || 0; const T = TX[R.id] || TX.aceituna; x.t = Date.now();
   if (g.yo) {
@@ -2919,10 +2920,10 @@ function cierre(r, min) { // r: the round. Before a class nobody loses: a warm-u
 /* a match left on another day is settled when the app is opened. Ahead, the bite is yours, and it is taken right there on the home screen; behind, it rained and you start again; with fewer than four
    balls, or level, it goes on. Closed on the last panel, it was over. After two days away or more the next one starts 30-0. VIEJO: what the home screen has to tell, {f: as cierre()} or {lluvia: 1} */
 let VIEJO = null;
-function cierraViejo() {
-  if (!ligaOn() || S.run || runSaved(true)) return; const { R, M } = partido(), otro = M.n > 0 && Number.isFinite(M.t) && dayNum(M.t) < dayNum(); let algo = 0; if (M.q.ult) { VIEJO = { f: cierre() }; algo = 1; }
+function cierraViejo(otra) { // otra: another round is about to start
+  if (!ligaOn() || S.run) return; const { R, M } = partido(), sv = runSaved(true); if (sv && !(M.q.ult && (otra || sv.focus))) return; const u = Math.max.apply(null, LIGA.map(x => recDe(x.id).t).concat(M.n > 0 && Number.isFinite(M.t) ? M.t : 0)), otro = M.n > 0 && Number.isFinite(M.t) && dayNum(M.t) < dayNum(); let algo = 0; if (M.q.ult) { VIEJO = { f: cierre() }; algo = 1; }
   else if (otro && M.n >= 4) { const g = quien(R, M); if (g.yo && g.como !== 'empate') { VIEJO = { f: cierre(null, 4) }; algo = 1; } else if (!g.yo) { nuevoPartido(R); VIEJO = { lluvia: 1 }; algo = 1; } } if (VIEJO && !VIEJO.f && !VIEJO.lluvia) VIEJO = null;
-  const z = partido(), u = Math.max.apply(null, LIGA.map(x => recDe(x.id).t)), dias = u ? dayNum() - dayNum(u) : 0; if (!z.M.n && dias >= 2 && dias < 400 && !z.M.q.aus) { S.g.vt = 2; nuevoJuego(z.M, z.R); z.M.q.aus = dias; algo = 1; } if (algo) { S.g.t = Date.now(); persist(); }
+  const z = partido(), dias = u ? dayNum() - dayNum(u) : 0; if (!z.M.n && dias >= 2 && dias < 400 && !z.M.q.aus) { S.g.vt = 2; nuevoJuego(z.M, z.R); z.M.q.aus = dias; algo = 1; } if (algo) { S.g.t = Date.now(); persist(); }
 }
 /* the shot by its name: words he will hear on a real court */
 function golpe(ev, it, dura, combo) {
@@ -2959,7 +2960,7 @@ function saludo(R, M) {
 let HOLA = { k: '', x: null }; const claveHola = (R, M) => R.id + '|' + recDe(R.id).w + '|' + recDe(R.id).l + '|' + M.j + '|' + (M.n ? 1 : 0) + '|' + dayKey(), holaDe = (R, M) => { const k = claveHola(R, M); if (HOLA.k !== k) HOLA = { k, x: saludo(R, M) }; return HOLA.x; }; // the same line on the home screen and when the match starts
 /* the state of the match in a word. r: the round, to count the balls left */
 function aviso(R, M, r) {
-  if (r && r.q[r.i] && r.q[r.i].kind === 'libre') return { k: '', t: '' }; if (R.tb && M.p[0] === 11) return { k: 'partido', t: 'La última uva' }; const n = r && !r.warm && M.n + quedan(r) >= CORTO ? quedan(r) : 99, [a, b] = M.p; if (n === 1) return decide(R, M) ? { k: 'partido', t: 'Última bola: decide el partido' } : { k: 'ult', t: 'Última bola' };
+  if (r && r.q[r.i] && r.q[r.i].kind === 'libre') return { k: '', t: '' }; if (R.tb && M.p[0] >= 11) return M.p[0] === 11 ? { k: 'partido', t: 'La última uva' } : { k: 'bien', t: 'Las doce, ya en la boca' }; const n = r && !r.warm && M.n + quedan(r) >= CORTO ? quedan(r) : 99, [a, b] = M.p; if (n === 1) return decide(R, M) ? { k: 'partido', t: 'Última bola: decide el partido' } : { k: 'ult', t: 'Última bola' };
   if (R.tb) return n === 2 || n === 3 ? { k: 'ult', t: 'Quedan ' + n + ' bolas' } : { k: '', t: '' };
   if (!M.b && M.h) return { k: M.h > 0 ? 'bien' : 'ult', t: M.q.ven && M.h > 0 ? PTS[M.h] + ' de ventaja por hablar con Claude' : (M.h > 0 ? 'Te da ' : 'Le das ') + PTS[Math.abs(M.h)] + ' de ventaja' };
   if (a === 3 && b === 3) return { k: 'oro', t: 'Punto de oro' }; if (a === 3) return { k: 'juego', t: 'Bola de juego' }; if (b === 3) return { k: 'contra', t: 'Bola de juego en contra' }; return n === 2 || n === 3 ? { k: 'ult', t: 'Quedan ' + n + ' bolas' } : { k: '', t: '' };
@@ -2989,7 +2990,7 @@ const cafe = (m, seco) => tapa('cafecito', m, { ropa: ROPA[S.g.rp] ? ROPA[S.g.rp
 function pistaHtml(o) {
   o = o || {}; const { R, M } = o.de || partido(), H = o.big ? 216 : 146, ev = o.ev, f = o.fin, [m1, y1] = ev && ev.visto ? caras(ev) : ['n', 'n'], s = o.s || (ev && !ev.visto ? ev.a : ev ? ev.b : foto(M)), av = ev || o.big || f || o.mudo ? { t: '' } : aviso(R, M, S.run);
   const arde = !f && (R.id === 'pimiento' && M.q.pica || R.id === 'brava' && M.j[0] > 0), hielo = !f && R.id === 'gazpacho' && M.q.hielo, caco = !f && !o.big && R.id === 'chorizo';
-  return `<div class="pista ${cielo()}${o.big ? ' big' : ''}${o.big && !M.n ? ' sola' : ''}" id="pista" data-r="${R.id}">${fondo(H)}
+  return `<div class="cancha ${cielo()}${o.big ? ' big' : ''}${o.big && !M.n ? ' sola' : ''}" id="pista" data-r="${R.id}">${fondo(H)}
 <div class="jug yo" id="jyo">${cafe(o.y || y1, f && f.visto && !f.yo)}</div><div class="jug riv${arde ? ' arde' : hielo ? ' helado' : ''}" id="jriv"${caco ? ' data-act="pilla"' : ''}>${rival(R, o.m || m1, f ? f.visto || !f.yo ? f.b : f.b - 1 : null)}</div><i class="bola" id="bola" hidden></i>
 ${o.big && !M.n ? '' : marcador(R, s, { fin: f && !o.big })}${bocadillo(o.di, (ev && !ev.visto) || (f && !f.visto), o.big)}${av.t ? `<span class="aviso ${av.k}">${av.t}</span>` : ''}<span class="grito" id="grito" aria-hidden="true" hidden></span>${ev && !ev.espera && !o.big ? `<span class="sr" role="status">${esc(ev.go[0])}</span>` : ''}</div>`;
 }
@@ -3121,9 +3122,18 @@ const soloCorta = f => f.res === 'ok' && !f.regla && !f.reto && !f.tilde && !f.n
 function vaSolo() { const r = S.run, it = r && r.q[r.i], nx = r && r.q[r.i + 1]; return !!r && S.g.solo !== 0 && ligaOn() && !!it && !!nx && it.kind !== 'libre' && nx.type !== 'dictado' && !!r.fb && !r.fb.quieto && soloCorta(r.fb); }
 function solo(voz) {
   const tok = ++soloTok, r = S.run, it = r && r.q[r.i], t0 = Date.now(), b = $('#go'); if (!vaSolo() || !b || !b.classList) return; b.classList.add('solo');
-  Promise.race([Promise.resolve(voz), espera(7000)]).then(() => espera(Math.max(350, 1700 - (Date.now() - t0)))).then(() => { if (tok === soloTok && S.run === r && r.st === 'fb' && r.q[r.i] === it && S.view === 'sesion' && !S.sheet && document.visibilityState === 'visible') advance(); });
+  Promise.race([Promise.resolve(voz), espera(7000)]).then(() => espera(Math.max(350, 1700 - (Date.now() - t0)))).then(() => { if (tok === soloTok && S.run === r && r.st === 'fb' && r.q[r.i] === it && S.view === 'sesion' && !S.sheet && document.visibilityState === 'visible') { TOQUE.solo = ahora(); advance(); } });
 }
 function soloPara() { soloTok++; const b = $('#go'); if (b && b.classList) b.classList.remove('solo'); if (S.run && S.run.fb) S.run.fb.quieto = 1; }
+/* ---------- taps that were meant for something else ----------
+   The second half of a double tap, when what was tapped has changed under the finger; and a tap on «Seguir» that comes just after the app has gone on by itself. Neither is an answer */
+const ahora = () => (window.performance && window.performance.now ? window.performance.now() : Date.now()), TOQUE = { t: -1e4, x: 0, y: 0, el: null, solo: -1e4 };
+function toqueDeMas(e) {
+  if (!e.detail || e.isTrusted === false) return false; // the keyboard, or a script
+  const n = ahora(), el = e.target && e.target.closest ? e.target.closest('button, a, summary, input, textarea, [data-act]') : null, doble = n - TOQUE.t < 480 && Math.abs(e.clientX - TOQUE.x) < 28 && Math.abs(e.clientY - TOQUE.y) < 28 && el !== TOQUE.el, tarde = n - TOQUE.solo < 450 && !(el && el.dataset && el.dataset.act === 'quit');
+  if (doble || tarde) return true; Object.assign(TOQUE, { t: n, x: e.clientX, y: e.clientY, el }); return false;
+}
+document.addEventListener('click', e => { if (toqueDeMas(e)) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); } }, true);
 /* ---------- after a miss ----------
    This is the second that teaches most, so the court stays still: the right sentence, what he had, one reason. Then he picks the right form out of the two (his own only shakes), and only that tap
    plays the point */
@@ -3156,11 +3166,12 @@ const VAMOS = '<button class="btn gold" data-act="duelofin">¡Vamos!</button>';
 function duelo(then) {
   const el = $('#duelo'); if (!ligaOn() || !el) return; const { R, M } = partido(); if (M.n) return; const di = holaDe(R, M), n = FIJOS.indexOf(R), q = R.id === 'tortilla' && M.q.sin == null ? 'cebolla' : R.id === 'pimiento' && M.q.pica == null ? 'pica' : '';
   const [L, Len] = { cebolla: ['¿Con cebolla o sin cebolla?', 'With onion or without onion?'], pica: ['Elige uno. Unos pican y otros no.', 'Pick one. Some are hot and some are not.'] }[q] || [di.es, di.en], rec = recDe(R.id), nuevo = !rec.w && !rec.l; DUE.nuevo = nuevo; // the first time he meets somebody there is something to read: it waits
-  el.innerHTML = `<div class="du ${cielo()}" data-act="${q || nuevo ? '' : 'duelofin'}" role="dialog" aria-label="${esc(R.n)}"><p class="eyebrow">${n < 0 ? 'Rival de estas fiestas' : 'Rival ' + (n + 1) + ' de ' + FIJOS.length}</p>
+  el.innerHTML = `<div class="du ${cielo()}" tabindex="-1" data-act="${q || nuevo ? '' : 'duelofin'}" role="dialog" aria-modal="true" aria-label="${esc(R.n)}"><p class="eyebrow">${n < 0 ? 'Rival de estas fiestas' : 'Rival ' + (n + 1) + ' de ' + FIJOS.length}</p>
 <div class="du-v"><div class="du-p yo">${cafe('g')}<b>Tú</b></div><span class="du-c">contra</span><div class="du-p riv">${rival(R, 'n')}<b>${esc(solo1(R))}</b></div></div>
 <p class="du-h" lang="es"><span>${esc(L)}</span>${Len ? `<small lang="en">${esc(Len)}</small>` : ''}</p>${q === 'cebolla' ? '<div class="row"><button class="btn gold" data-act="cebolla" data-v="con">Con cebolla</button><button class="btn ghost" data-act="cebolla" data-v="sin">Sin cebolla</button></div>' : q ? `<div class="picas">${[1, 2, 3].map(i => `<button data-act="pica" aria-label="Pimiento ${i}">${GUINDILLA}</button>`).join('')}</div>` : ''}
 <div class="du-t">${chiles(R.pica)}${bocasHtml(R, bocados(R))}${R.truco ? `<p>${esc(R.truco[0])}${nuevo ? `<small lang="en">${esc(R.truco[1])}</small>` : ''}</p>` : ''}</div>${nuevo && !q ? VAMOS : ''}</div>`;
   el.hidden = false; sfx('tap'); DUE.then = then || null; DUE.n++; DUE.tierno = 1; setTimeout(() => { DUE.tierno = 0; }, 380); // the second half of a double tap on the gold button is not an answer
+  { const d = el.querySelector('.du'); if (d && d.focus) d.focus({ preventScroll: true }); }
   const voz = S.g.auto ? habla(q ? { es: L } : di, R.v) : null; if (!q && !nuevo) cierraSolo(voz);
 }
 /* what was asked before the first ball has been answered: he says something, and the game starts */
@@ -5432,7 +5443,7 @@ const act = {
   quit() {
     if (S.ch && S.ch.st === 'habla' && S.ch.turn) { charlaEnd(); leave(); S.flash = 'Guardado. Las correcciones entran solas como azulejos.'; return setView('hoy'); } // what he said is kept, and corrected
     const r = S.run, left = r ? r.q.slice(r.i + (r.st === 'fb' ? 1 : 0)) : [];
-    if (r && (r.st === 'fb' || r.n1 > 0) && left.every(x => EXTRA.indexOf(x.kind) >= 0)) { if (r.st === 'ask' && left.some(x => x.kind === 'libre')) today().fr = 1; return finish(); } // nothing left to answer, or only the sentence of your own: the session is done, so it finishes and counts
+    if (r && (r.st === 'fb' || r.n1 > 0) && left.every(x => EXTRA.indexOf(x.kind) >= 0)) { if (r.st === 'ask' && left.some(x => x.kind === 'libre')) today().fr = 1; r.fuera = quedan(r, r.i + (r.st === 'fb' ? 1 : 0)) > 0 ? 1 : 0; return finish(); } // nothing left to answer, or only the sentence of your own: the session is done, so it finishes and counts
     const part = (S.run && S.run.n1 > 0) || (S.sp && S.sp.n > 0) || (S.vb && S.vb.n > 0); persist(); // a sprint left halfway keeps its answers too
     const k = Math.max(0, 5 - nAns(dayNum())); leave(); if (part && ligaOn()) { const { R, M } = partido(); if (M.n) HOLA = { k: claveHola(R, M), x: saca1(EXTRA_TX.aplaza) }; }
     if (part) S.flash = activeReal(dayNum()) || !k ? 'Guardado. Hoy ya cuenta.' : 'Guardado. Con ' + plural(k, 'respuesta más', 'respuestas más') + ', hoy cuenta.';
@@ -5689,7 +5700,7 @@ function boot() {
   if (window.__MKTEST) window.__mk = { S, setRules, know, knowAll, toCheck, probe, onPoint, tells, startOf, verbOf, noDuda, otherEnd, lastH, otraPersona, joinH, pickChecks, buildChequeo, reglasNow, reglasSheet, reglasCard, chequeoFin, pastOf, ansAt, rules: () => RULES, ruleOf: id => RULEOF.get(id), plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
-  if (window.__mk) Object.assign(window.__mk, { LIGA, RIV, FIJOS, TX, EXTRA_TX, ROPA, TAPAS, tapa, tanto, sumar, partido, nuevoPartido, nuevoJuego, quien, decide, quedan, cierre, cierraViejo, bocados, comida, retable, vent, holaDe, saludo, robo, pilla, botonLiga, heroLiga, rivalDeHoy, recDe, vuelta, aviso, pistaHtml, marcador, vPremio, vMesa, rivalSheet, chistesHtml, duelo, dueloFin, duetIn, duetCard, duetConecta, duetAyuda, DUET_MSG, mergeLiga, cualDe, baja, cierraViejo, viejo: v => (v === undefined ? VIEJO : (VIEJO = v)), chisteClase, botonesLiga, comerse, OIDO, vaSolo, solo, soloCorta, pullas, vista, soloPara, tanteo, finLiga, vHoy, vFrases, jugada });
+  if (window.__mk) Object.assign(window.__mk, { LIGA, RIV, FIJOS, TX, EXTRA_TX, ROPA, TAPAS, tapa, tanto, sumar, partido, nuevoPartido, nuevoJuego, quien, decide, quedan, cierre, cierraViejo, bocados, comida, retable, vent, toqueDeMas, TOQUE, ahora, holaDe, saludo, robo, pilla, botonLiga, heroLiga, rivalDeHoy, recDe, vuelta, aviso, pistaHtml, marcador, vPremio, vMesa, rivalSheet, chistesHtml, duelo, dueloFin, duetIn, duetCard, duetConecta, duetAyuda, DUET_MSG, mergeLiga, cualDe, baja, cierraViejo, viejo: v => (v === undefined ? VIEJO : (VIEJO = v)), chisteClase, botonesLiga, comerse, OIDO, vaSolo, solo, soloCorta, pullas, vista, soloPara, tanteo, finLiga, vHoy, vFrases, jugada });
   if (window.__mk) Object.assign(window.__mk, { DOSE, NEW_DAY, tierOf, newLeft, doseKind, nAns, activeReal, neverRight, loadLocal, rebuild, pushNow, eta });
   if (window.__mk) Object.assign(window.__mk, { classCtx, classAt, buildWarm, syncOf, heroText, tally, AULA, saveLocal, syncDown, bonusMode, retoKeys });
   if (window.__mk) Object.assign(window.__mk, { IDK, ONE_W, oneWord, saveRun, dropRun, runSaved, resumeRun, newsCard, RUN_LS, NEWS_LS, NEWS_V });
