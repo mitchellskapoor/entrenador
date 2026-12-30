@@ -1,4 +1,4 @@
-/* version v22.0 */
+/* version v23.0 */
 /* MicRec: one short spoken sentence -> mono, 16 kHz, 16-bit WAV (ArrayBuffer). Plain browser JavaScript, no dependencies.
 
    const rec = MicRec.start({ level: v => draw(v) });      // directly inside the click handler, nothing awaited before it

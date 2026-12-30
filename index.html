@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v22.0">
+<meta name="version" content="v23.0">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -762,6 +762,10 @@ details.cam-x { display: block; }
 .mod-s { display:block; width:100%; max-width:360px; margin:0 auto; } .mod-s text { font:700 17px var(--f-b); fill:var(--ink); } .mod-s .e { font-size:44px; text-anchor:middle; } .mod-s .n { font-size:15px; font-weight:600; fill:var(--ink2); text-anchor:middle; } .mod-s .o { fill:none; stroke:var(--blue); stroke-width:6; stroke-linecap:round; } .mod-s .r { stroke:var(--clay2); stroke-width:4; stroke-dasharray:2 10; stroke-linecap:round; } .mod-s .p { fill:var(--c-prep); stroke:var(--bg); stroke-width:4; } .mod-s .r2 { fill:none; stroke:var(--c-prep); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; } .mod-s .r2.z { stroke:var(--blue); }
 @media (max-height:690px) { .mod { gap:11px; } .mod h1 { font-size:24px; } .mod-e { font-size:44px; } .mod-yo { width:82px; } .mod-yo.big { width:120px; } }
 #app.in-mod { min-height:100dvh; padding-bottom:0; display:flex; flex-direction:column; } #app.in-mod main { flex:1; display:flex; flex-direction:column; }
+/* ---------- side quests ---------- */
+.mision { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; width:100%; min-height:60px; padding:9px 16px; border:0; border-radius:18px; background:var(--card); color:var(--ink); text-align:left; box-shadow:var(--shadow); } .mision > span:first-child { font-size:28px; line-height:1; } .mision > span:nth-child(2) { display:grid; gap:1px; } .mision small { font-size:14px; color:var(--ink2); } .mision b { font:750 18px/1.2 var(--f-d); } .mision i, .fila .mi-i { font:700 24px/1 var(--f-d); color:var(--ink2); } .fila .mi-i { font-size:20px; text-align:center; color:var(--ok-t); }
+.mi-di { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; padding:14px 16px; border:0; border-radius:18px 18px 18px 4px; background:var(--card); color:var(--ink); text-align:left; box-shadow:var(--shadow); } .mi-di > span { display:grid; gap:4px; } .mi-di b { font:700 20px/1.3 var(--f-b); overflow-wrap:anywhere; } .mi-di small { font-size:15px; line-height:1.35; color:var(--ink2); } .mi-di svg { flex:none; width:24px; height:24px; color:var(--blue); } .mi-di.mia { border-radius:18px 18px 4px 18px; background:var(--gold-l); }
+.mi-sl { display:flex; flex-wrap:wrap; gap:8px; } .mi-sl .chip::before { display:none; } .mi-sl .chip { white-space:normal; min-height:44px; padding:9px 14px; border:2px solid var(--clay2); border-radius:14px; background:var(--card); color:var(--ink); font:650 16px/1.25 var(--f-b); text-align:left; } .mi-sl .chip.on { border-color:var(--gold-d); background:var(--gold-l); } .mi .opts { gap:8px; } .mi .opt { min-height:50px; padding:11px 14px; font-size:18px; } .mi .mod-yo:not(.big) { width:78px; } .mi-sl { gap:6px; } .mi { gap:11px; } @media (max-height:690px) { .mi .mod-yo:not(.big) { width:56px; } .mi .sent { font-size:21px; } .mi-di b { font-size:18px; } } .mi .cam-k { justify-content:center; }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="az0" viewBox="0 0 40 40"><path class="za" d="M0 0h13A13 13 0 0 1 0 13zM40 0v13A13 13 0 0 1 27 0zM40 40H27a13 13 0 0 1 13-13zM0 40V27a13 13 0 0 1 13 13z"/><path class="zb" d="M20 7c4.6 4.2 4.6 8.8 0 13c-4.6-4.2-4.6-8.800 0-13zM33 20c-4.2 4.6-8.8 4.6-13 0c4.2-4.6 8.8-4.6 13 0zM20 33c-4.6-4.2-4.6-8.8 0-13c4.6 4.2 4.6 8.8 0 13zM7 20c4.2-4.6 8.8-4.6 13 0c-4.2 4.6-8.8 4.6-13 0z"/><circle class="zc" cx="20" cy="20" r="3.4"/></symbol>
@@ -813,7 +817,7 @@ function lev1(a, b) {
 /* ---------- icons ---------- */
 const svg = (d, o) => `<svg viewBox="0 0 24 24" fill="${o && o.fill ? 'currentColor' : 'none'}" stroke="${o && o.fill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
-  luz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.700-1.300-2.700-3-2.700-5a6.200 6.200 0 0 1 12.400 0c0 2-1 3.700-2.700 5z"/></svg>', atras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7l7 7"/></svg>', logo2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg>',
+  mundo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5l-5 2l2-5z"/></svg>', luz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.700-1.300-2.700-3-2.700-5a6.200 6.200 0 0 1 12.400 0c0 2-1 3.700-2.700 5z"/></svg>', atras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7l7 7"/></svg>', logo2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg>',
   fire: svg('<path d="M12 2.500c.6 3.300 2.400 4.800 3.900 6.700c1.400 1.800 2.100 3.500 2.100 5.300a6 6 0 0 1-12 0c0-1.700.6-3.100 1.700-4.200c.2 1.500.9 2.500 2 3.100c-.5-3.700.4-7.700 2.300-10.900z"/>', { fill: 1 }),
   bolt: svg('<path d="M13.500 2L5 13.500h5.500L9.500 22L19 10h-5.500z"/>', { fill: 1 }),
   gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'),
@@ -1311,7 +1315,7 @@ const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Có
 const COMO = { elegir: 'Tap the missing word.', genero: 'Tap the one that goes with it.', vchoose: 'Tap the Spanish for this.', vflip: 'Say it, then look.', ordenar: 'Tap the words in order. Some are extra.', vbuild: 'Tap the words in order. Some are extra.', escribir: 'Type the missing word.', vtype: 'Type it in Spanish.', caza: 'One word is wrong. Tap it.', dictado: 'Type what you hear.', oir: 'Listen, and tap what it means.', decir: 'Say this in Spanish, out loud.', traducir: 'Type the whole sentence in Spanish.' };
 function comoEn(it, done) { const t = it.type; if (done || !COMO[t]) return ''; if (t === 'decir' && it.kind === 'new' && !(S.run && S.run.ui && S.run.ui.shown)) return '<p class="como" lang="en">New for you. Try it out loud, or look first: it is free.</p>'; const n = obj(S.g.cm) ? S.g.cm[t] || 0 : 0; return n <= 4 ? `<p class="como" lang="en">${COMO[t]}</p>` : ''; }
 const CHEER = ['¡Bien!', '¡Eso es!', '¡Perfecto!', '¡Correcto!', '¡Muy bien!', '¡Genial!'];
-const TABS = ['hoy', 'mas', 'clases', 'mosaico', 'frases', 'tapas', 'aprender'];
+const TABS = ['hoy', 'mas', 'clases', 'mosaico', 'frases', 'tapas', 'aprender', 'mundo'];
 const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york', 'georgia', 'acción', 'gracias', 'maría', 'mitchell', 'ramón']);
 
 /* ---------- state ---------- */
@@ -1344,7 +1348,7 @@ function rebuild() {
   }
   for (const [id, c] of m) { if (!c.en && EN0[id]) m.set(id, Object.assign({}, c, { en: EN0[id] })); }
   const un = new Set(S.g.un || []); EXPR.forEach(x => { if (un.has(x.id)) m.set(x.id, exprCard(x)); });
-  CARDS = Array.from(m.values()); CARDSET = new Set(CARDS.map(c => c.id)); IDX = {};
+  mundoCards().forEach(c => m.set(c.id, c)); CARDS = Array.from(m.values()); CARDSET = new Set(CARDS.map(c => c.id)); IDX = {};
   for (const c of BANK) IDX[c.id] = c;
   for (const c of CARDS) IDX[c.id] = c;
 }
@@ -1406,6 +1410,7 @@ function loadLocal() {
   try { const L = JSON.parse(localStorage.getItem(VARS_LS) || '[]'); if (Array.isArray(L)) setVars(L); } catch (e) { /* no copy yet */ }
   try { setRules(JSON.parse(localStorage.getItem(RULES_LS) || 'null')); } catch (e) { /* no copy yet */ }
   try { setMods(JSON.parse(localStorage.getItem(MODS_LS) || 'null')); } catch (e) { /* no copy yet */ }
+  try { setMundo(JSON.parse(localStorage.getItem(MUNDO_LS) || 'null')); } catch (e) { /* no copy yet */ }
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
@@ -2529,7 +2534,7 @@ function leave() {
   if (S.st) stStop();
   if (S.h) { clearInterval(S.h.iv); if (S.h.write) hwSave(S.h); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict && S.caps.dict.cancel) S.caps.dict.cancel(); else if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
   try { hush(); } catch (e) { /* no speech to stop */ } // no sentence keeps talking after you leave
-  S.run = null; S.mod = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null; soloTok++; if (YA) YA();
+  S.run = null; S.mod = null; S.mi = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null; soloTok++; if (YA) YA();
 }
 /* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
    Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
@@ -3089,7 +3094,7 @@ function deHoy(d) {
 }
 function vHoy() {
   const d = S.days[dayKey()] || {}, h = deHoy(d), T = tapaDeHoy(), nadie = !LISTA.some(x => comidas(x.id));
-  return `<section class="hoy">${escena({ big: 1, di: ligaOn() ? hola() : null })}<h1 lang="es">${esc(T.n)}</h1><button class="btn gold" data-act="${h.act}" id="go">${T.id === 'gazpacho' ? '¡A beber!' : '¡A comer!'}</button><p class="gris" lang="en">${esc(h.t)}</p>${nadie ? '<p class="gris regla" lang="en">Every right answer is a bite. Finish it and it tells you its joke.</p>' : ''}</section>`;
+  return `<section class="hoy">${escena({ big: 1, di: ligaOn() ? hola() : null })}<h1 lang="es">${esc(T.n)}</h1><button class="btn gold" data-act="${h.act}" id="go">${T.id === 'gazpacho' ? '¡A beber!' : '¡A comer!'}</button><p class="gris" lang="en">${esc(h.t)}</p>${nadie ? '<p class="gris regla" lang="en">Every right answer is a bite. Finish it and it tells you its joke.</p>' : ''}${misionPill(misionHoy())}</section>`;
 }
 /* ---------- the end of a round: the last bite, the joke, and one button ---------- */
 const barra = () => `<ul class="barra" aria-label="${enBarra()} of 12">${FIJAS.map(x => { const v = comidas(x.id) > vuelta(); return `<li class="${v ? 'ya' : ''}">${tapa(x.id, 'n', v ? { f: 1 } : {})}</li>`; }).join('')}</ul>`;
@@ -3105,7 +3110,7 @@ function finTapa(d, mas) {
   if (!d.fm) return `<section class="fin"><h1 lang="es">Hecho</h1><button class="btn gold" data-act="home" id="go">Listo</button>${mas || ''}</section>`; const f = d.fm, T = TAPA[f.r], R = ROPA[f.r], P = d.warm ? coachPlan() : null, ask = P && Array.isArray(P.ask) ? P.ask.filter(x => typeof x === 'string' && x.trim()).slice(0, 2) : [], n1 = d.n1 != null ? d.n1 : d.n, ok1 = d.ok1 != null ? d.ok1 : d.ok;
   return `<section class="fin">${escena({ big: 1, fin: f })}<h1 lang="es" id="tit">${f.visto ? titFin(T) : 'Sus últimas palabras'}</h1><p class="gris res${f.visto ? ' ya' : ''}" id="res" lang="en">${n1 ? `${ok1} of ${n1} right the first time.` : ''}${n1 && d.mal && d.mal.length ? ` Still slipping: <span lang="es">${d.mal.map(esc).join(', ')}</span>.` : ''}${f.nueva && R ? ` It left you ${esc(R.en)}.` : ''}</p>${chisteHtml(f)}
 <button class="btn gold" data-act="start" id="go">Otra tapa</button><button class="link" data-act="home">Done</button>
-${mas || ''}${ask.length ? `<section class="card sec"><p class="eyebrow" lang="en">To ask in class</p>${ask.map(x => `<p class="cam-q" lang="es">${esc(x)}</p>`).join('')}</section>` : ''}${hablaCard(d)}</section>`;
+${mas || ''}${ask.length ? `<section class="card sec"><p class="eyebrow" lang="en">To ask in class</p>${ask.map(x => `<p class="cam-q" lang="es">${esc(x)}</p>`).join('')}</section>` : ''}${(X => (X ? misionCard(X) : hablaCard(d)))((cx => (cx && cx.soon ? null : misionHoy()))(classCtx()))}</section>`;
 }
 /* ---------- everything else, in one plain list ---------- */
 const fila = (at, ic, t, en, big) => `<button class="fila${big ? ' big' : ''}" ${at}>${ic}<span><b lang="es">${t}</b>${en ? `<small lang="en">${en}</small>` : ''}</span><i aria-hidden="true">›</i></button>`;
@@ -3114,7 +3119,7 @@ function vMas() {
   const P = coachPlan(), N = nota(), cx = classCtx(), soon = !!(cx && cx.soon), by = {}; recents().forEach(c => { const k = cardDate(c); by[k] = (by[k] || 0) + 1; }); const last = Object.keys(by).sort().reverse().find(k => by[k] >= 3), L = LISTA.filter(x => comidas(x.id)).length, hw = hwPending();
   const g = charlaTicket() ? charlaPick() : null, v = passport().best, rf = focusCats()[0], lv = N ? (N.at < .34 ? 'just past the start of ' + N.lv : N.at < .67 ? 'halfway to ' + N.next : 'very close to ' + N.next) : '';
   return `<div class="run-top"><button class="ib" data-act="home" aria-label="Back">${IC.atras}</button><span class="count" lang="es">Más</span></div>
-<section class="lista">${fila('data-act="ver" data-v="aprender"', IC.luz, 'Aprender', 'Short lessons: understand it first, then practise')}${fila('data-act="minuto"', IC.mic, 'Hablar', soon ? 'Practise how you will start ' + esc(claseEn(cx.next)) : 'Answer one question out loud, ' + camStep().s + ' seconds')}
+<section class="lista">${fila('data-act="ver" data-v="aprender"', IC.luz, 'Aprender', 'Short lessons: understand it first, then practise')}${fila('data-act="ver" data-v="mundo"', IC.mundo, 'Tu mundo', 'Side quests: words and talk from your own life')}${fila('data-act="minuto"', IC.mic, 'Hablar', soon ? 'Practise how you will start ' + esc(claseEn(cx.next)) : 'Answer one question out loud, ' + camStep().s + ' seconds')}
 ${fila('data-act="ver" data-v="clases"', IC.book, 'Clases', hw ? 'Homework to write, and what came up in each class' : 'What came up in each class, and what to say in the next one')}
 ${N ? fila('data-act="sheet" data-k="nota"', IC.target, 'Tu nivel: ' + N.lv, 'From your classes: ' + esc(lv) + '. And what to do next') : ''}
 ${last ? fila(`data-act="focus" data-v="clase:${last}"`, IC.plus, recents().filter(c => cardDate(c) === last).every(c => /^duv?\d/.test(c.id)) ? 'Tu charla con Claude' : 'Tu última clase', 'Practise what came up on ' + dEn(last)) : ''}${fila('data-act="mode" data-b="refuerzo"', IC.bolt, 'Tus fallos', P && typeof P.now === 'string' && P.now.trim() && P.now.length <= 90 ? 'Right now: ' + esc(P.now) : 'What you miss most often')}
@@ -3140,7 +3145,7 @@ function habla(x, v) { if (!x || !canSpeak()) return Promise.resolve(false); otr
 let TOQ = 0;
 const TAPA_ACT = {
   endicho(b) { const es = b.dataset.es; if (es) { hush(); habla({ es }, tapaAhora().v); } }, // a tap on a bubble reads it aloud
-  ya() { if (YA) YA(); }, mas() { leave(); setView('mas'); }, ver(b) { const v = b.dataset.v; if (['clases', 'mosaico', 'frases', 'tapas', 'aprender'].indexOf(v) >= 0) { leave(); setView(v); } },
+  ya() { if (YA) YA(); }, mas() { leave(); setView('mas'); }, ver(b) { const v = b.dataset.v; if (['clases', 'mosaico', 'frases', 'tapas', 'aprender', 'mundo'].indexOf(v) >= 0) { leave(); setView(v); } },
   toca() { // the tapa can be tickled, for no reason at all
     if (S.view !== 'hoy') return; const T = tapaDeHoy(), X = TX[T.id] || TX.aceituna, L = X.hola.concat(X.falla), x = L[TOQ++ % L.length], b = $('#boca'); sfx('tap'); clase($('#jriv'), 'cosq', 600); if (b) { b.dataset.es = x[0]; b.innerHTML = `<span>${esc(x[0])}</span><small lang="en">${esc(x[1])}</small>`; clase(b, 'sale', 300); BOCA = x[0]; }
   },
@@ -4307,10 +4312,10 @@ function camHero(d) {
   return { h1: 'Tu minuto', sub: (camQ(false).les ? 'Una pregunta de tu clase, ' : 'Una pregunta, ') + st.s + ' segundos en voz alta.' + '', btn: 'Hablar', act: 'minuto' };
 }
 function camStart(h) {
-  const cx = classCtx(), cl = !!(cx && cx.soon), st = camStep(), q = camQ(cl), row = camRow(), kind = cl ? 'past' : camKind(q.es), F = CAM_FR[kind];
+  const cx = classCtx(), Q = S.quest || null, cl = !Q && !!(cx && cx.soon), st = camStep(), q = Q ? { es: Q.es, en: Q.en, les: false, rep: 0 } : camQ(cl), row = camRow(), kind = cl ? 'past' : camKind(q.es), F = CAM_FR[kind];
   h.p = { es: q.es, en: q.en }; h.limit = st.s; h.day = dayKey(); // a talk that crosses midnight stays on the day it began
   h.cam = { r: row.id, i: st.i, g: st.g, n: 1, cl: cl ? 1 : 0, rep: q.rep, les: q.les ? 1 : 0, kind, fr: cl ? F[dayNum() % F.length] : (CAM_FX.find(y => y[0].test(' ' + norm(q.es) + ' ')) || [0, F[dayNum() % F.length]])[1], lk: camChips(kind, row), t1: Date.now(), next: cl ? cx.next : 0, old: camTakes().filter(camFirst).length };
-  if (S.lec) lecApply(h, S.lec);
+  if (Q) { h.cam.fr = Q.fr; h.cam.wd = Q.w; } if (S.lec) lecApply(h, S.lec);
 }
 /* a take: what the phone counts in it. It is kept from eight Spanish words on (said aloud: and eight seconds, which also keeps out a transcript of something never said). A first take waits for its corrections (nf) */
 function camCounts(h, sec) {
@@ -4367,7 +4372,7 @@ function vCam(h) {
   const chips = (L, mute) => `<div class="cam-k">${L.map(k => (canSpeak() && !mute ? `<button class="chip plain" data-act="say" data-v="${esc(k)}" lang="es">${esc(k)}</button>` : `<span class="chip plain" lang="es">${esc(k)}</span>`)).join('')}</div>`;
   const qcard = (tag, more) => `<section class="card sec"><p class="sent sm" lang="es">${esc(h.p.es)}</p>${more || ''}</section>`;
   const fx1 = c.fx1 || [], lkLeft = c.lk.filter(k => !c.c1 || c.c1.links.indexOf(k) < 0);
-  const pistas = `<p class="lab" lang="en">Start like this</p><p class="cam-f" lang="es">«${esc(c.fr)}»</p>`, ayuda = `<p class="hint" lang="en">Join your sentences with:</p>${chips(c.lk)}<p class="hint" lang="en">Missing a word? Stay in Spanish: «es como…», «es una cosa que…».</p>`;
+  const pistas = `<p class="lab" lang="en">Start like this</p><p class="cam-f" lang="es">«${esc(c.fr)}»</p>${c.wd ? '<p class="lab" lang="en">Use one or two of these</p>' + chips(c.wd) : ''}`, ayuda = `<p class="hint" lang="en">Join your sentences with:</p>${chips(c.lk)}<p class="hint" lang="en">Missing a word? Stay in Spanish: «es como…», «es una cosa que…».</p>`;
   const tag = c.cl ? 'Así empieza tu clase' : c.n > 1 ? 'La misma pregunta' : c.rep ? 'Otra vez, sin pistas' : c.les ? 'De tu clase' : 'Tu pregunta';
   const clock = `<div class="clock"><div class="prog" aria-hidden="true"><i id="ck-bar" style="width:100%"></i></div><span class="count" id="ck">${h.limit}</span></div>`;
   if (h.st === 'ready' || h.st === 'trec') {
@@ -4381,7 +4386,7 @@ function vCam(h) {
       : `<div class="field"><label for="say">Escríbelo aquí, en español. ${first ? 'Escrito cuenta para hoy, pero no como ensayo: el ensayo es decirlo en voz alta.' : 'Con tus correcciones.'}</label><textarea class="inp" id="say" lang="es" rows="5" autocomplete="off" autocapitalize="sentences"></textarea></div><button class="btn gold" data-act="camtyped" id="go">Listo</button><div class="links">${h.typed && camOn() ? '<button class="link idk" data-act="camvoz">Mejor hablando</button>' : ''}${out}</div>`) + '';
   }
   if (h.st === 'wait') return head + qcard(tag) + '<p class="lede" role="status">One moment…</p>';
-  if (h.st === 'rec') return head + qcard(tag, c.n === 1 && c.rep ? '' : chips(c.n === 1 ? c.lk : lkLeft, true)) + clock + (by ? `<div class="oye s-rec" role="status"><span class="oye-c"><i id="lv"></i>${IC.mic}</span><p lang="en">Listening.</p></div>` : '<p class="live" lang="es" id="live" aria-label="Lo que dices"></p>') + '<button class="btn" data-act="recstop">Terminar</button>';
+  if (h.st === 'rec') return head + qcard(tag, c.n === 1 && c.rep ? '' : chips(c.n === 1 ? c.wd || c.lk : lkLeft, true)) + clock + (by ? `<div class="oye s-rec" role="status"><span class="oye-c"><i id="lv"></i>${IC.mic}</span><p lang="en">Listening.</p></div>` : '<p class="live" lang="es" id="live" aria-label="Lo que dices"></p>') + '<button class="btn" data-act="recstop">Terminar</button>';
   if (h.st === 'ending') return head + qcard(tag) + `<p class="lede" role="status">${by ? 'Escribiendo lo que has dicho…' : 'Contando palabras…'}</p>`;
   if (!n) return head + qcard(tag) + err;
   if (!h.counted) return head + `<section class="card sec"><h2>Muy corto para contar</h2><p>${n.es >= 8 ? 'Has hablado menos de ocho segundos. Dilo otra vez, con más calma.' : n.en > n.es ? 'Casi todo ha salido en inglés. Dilo otra vez en español, aunque sea más sencillo.' : 'Di al menos ocho palabras en español. Puedes empezar con «Pues mira…».'}</p>${h.text ? `<p class="hint" lang="es">He oído: «${esc(h.text.slice(0, 300))}»</p>` : ''}</section><button class="btn gold" data-act="camre" id="go">Otra vez</button><div class="links"><button class="link idk" data-act="${c.any ? 'camfin' : 'camno'}">Ahora no</button></div>`;
@@ -4830,6 +4835,77 @@ function vAprender() {
   return atras('Aprender') + `<p class="gris" lang="en">Understand it first, then practise. One or two minutes each.</p>${A.length ? `<p class="lab" lang="en">For you now</p><section class="lista">${A.map(modFila).join('')}</section>` : ''}
 ${Object.keys(MODG).map(g => { const L = MODS.filter(m => m.g === g), n = L.filter(m => mdDia(modVisto(m.id).d)).length; return L.length ? `<details class="card pleg"><summary lang="en">${esc(MODG[g])}<small>${n ? n + ' of ' + L.length + ' read' : L.length}</small></summary><section class="lista">${L.map(modFila).join('')}</section></details>` : ''; }).join('')}
 <details class="card pleg"><summary lang="en">Speaking<small>${lec.length}</small></summary><section class="lista">${lec.map(k => `<button class="fila" data-act="sheet" data-k="lec" data-id="${k}">${IC.mic}<span><b lang="es">${esc(LEC[k].t)}</b><small lang="en">${esc(LEC[k].en)}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section></details>`;
+}
+/* ---------- side quests: words and talk from his own life ----------
+   coach/mundo, kept by the lesson sync: {day, list: [world: {id, e an emoji, t, en, d 'l' for working days or 'f' for weekends, q: [quest: {id, t, en the situation, di [what somebody says to him, English],
+   w: five words [word, English, sentence with ___, the right one, [two others], English of the sentence], l: a line he puts together {s with {0} {1}, en, o: for each slot [[es, en], ...]}, a: {es, en, fr}, a question to talk about}]}]}
+   Nothing of it stands in this file: it is his life. The words of a quest become tiles of his from its first answer on, with ids mu-<quest>-<n>, and come back in the rounds like any other word.
+   S.g.mu: {quest: {d the last day, n how often, l his line}} */
+const MUNDO_LS = 'mk-es-mundo-v1'; let MUNDO = [];
+function okQuest(q) {
+  return !!q && /^[a-z0-9-]{2,16}$/.test(q.id || '') && modTx(q.t, 40) && modTx(q.en, 140) && Array.isArray(q.di) && modTx(q.di[0], 120) && modTx(q.di[1], 140) && Array.isArray(q.w) && q.w.length >= 3 && q.w.length <= 6
+    && q.w.every(x => Array.isArray(x) && [0, 1, 3].every(i => modTx(x[i], 60)) && modTx(x[2], 120) && x[2].split('___').length === 2 && Array.isArray(x[4]) && x[4].length === 2 && x[4].every(y => modTx(y, 60) && y !== x[3]) && x[4][0] !== x[4][1] && modTx(x[5], 160))
+    && obj(q.l) && modTx(q.l.s, 120) && modTx(q.l.en, 140) && Array.isArray(q.l.o) && q.l.o.length > 0 && q.l.o.length <= 3 && q.l.o.every((o, i) => q.l.s.indexOf('{' + i + '}') >= 0 && Array.isArray(o) && o.length >= 2 && o.length <= 4 && o.every(y => Array.isArray(y) && modTx(y[0], 80) && modTx(y[1], 80)))
+    && obj(q.a) && modTx(q.a.es, 160) && modTx(q.a.en, 160) && modTx(q.a.fr, 120);
+}
+const okMundo = w => obj(w) && /^[a-z0-9-]{2,16}$/.test(w.id || '') && modTx(w.e, 16) && modTx(w.t, 40) && modTx(w.en, 60) && Array.isArray(w.q);
+function setMundo(P) { const W = new Set(), Q = new Set(); MUNDO = (P && Array.isArray(P.list) ? P.list : []).filter(w => okMundo(w) && !W.has(w.id) && W.add(w.id)).slice(0, 40).map(w => Object.assign({}, w, { q: w.q.filter(q => okQuest(q) && !Q.has(q.id) && Q.add(q.id)).slice(0, 30) })).filter(w => w.q.length); }
+const muAll = () => (obj(S.g.mu) ? S.g.mu : (S.g.mu = {})), muDe = id => (obj(S.g.mu) && obj(S.g.mu[id]) ? S.g.mu[id] : {}), muId = (q, i) => 'mu-' + q.id + '-' + i, quest = id => { for (const w of MUNDO) for (const q of w.q) if (q.id === id) return { w, q }; return null; };
+/* the words he has met there, as tiles, each with its own sentence */
+function mundoCards() {
+  const out = []; MUNDO.forEach(w => w.q.forEach(q => q.w.forEach((x, i) => { const id = muId(q, i); if (!S.srs[id]) return; out.push({ id, t: 'flash', cat: 'vocab', k: 'mundo', q: x[1], a: x[0], src: 'Tu mundo · ' + w.t }); VARS[id] = [{ s: x[2], a: x[3], o: [x[3]].concat(x[4]), en: x[5], why: x[0] + ': ' + x[1] + '.' }]; }))); return out;
+}
+function mergeMundo(r) { if (!obj(r.mu)) return; const L = muAll(); for (const id in r.mu) { const a = r.mu[id]; if (!obj(a) || !/^[a-z0-9-]{2,16}$/.test(id) || !mdDia(a.d)) continue; const b = obj(L[id]) ? L[id] : (L[id] = {}); if (mdDia(a.d) > mdDia(b.d)) { b.d = a.d; if (typeof a.l === 'string') b.l = a.l.slice(0, 200); } b.n = Math.max(Number(b.n) || 0, Number(a.n) || 0); } }
+/* the one of the day: what the coach asks for (coach/plan, quest), or else the world he has not been to for longest, the office from Monday to Friday and the park at the weekend. One a day, and then it is quiet */
+function misionHoy() {
+  if (!MUNDO.length || Object.keys(muAll()).some(id => muDe(id).d === dayKey())) return null; const t = dayNum(), dow = new Date().getDay(), fin = dow === 0 || dow === 6;
+  for (const id of planList('quest')) { const x = quest(id); if (x && !muDe(id).d) return x; }
+  const C = MUNDO.map(w => { const q = w.q.find(y => !muDe(y.id).d), last = Math.max.apply(null, w.q.map(y => mdDia(muDe(y.id).d))); return q ? { w, q, p: (w.d === 'f' ? (fin ? 2 : -1) : w.d === 'l' ? (fin ? -1 : 2) : 1) + (last ? Math.min(6, t - last) : 6) / 2 + (hashId(w.id + t) % 10) / 6 } : null; }).filter(Boolean).sort((a, b) => b.p - a.p);
+  return C[0] ? { w: C[0].w, q: C[0].q } : null;
+}
+const linea = (q, sl, k) => q.l[k ? 'en' : 's'].replace(/\{(\d)\}/g, (m, j) => (q.l.o[j] ? q.l.o[j][clamp((sl || [])[j] || 0, 0, q.l.o[j].length - 1)][k ? 1 : 0] : ''));
+/* S.mi: {id, i the page, de where from: hoy, fin or mundo, v: {word: what he tapped}, sl his choices, op the options as they were shuffled}. Pages: the situation, the words, one try for each, his line, his turn */
+const miPags = q => ['s', 'w'].concat(q.w.map((x, i) => i), ['l', 'z']);
+function vMision() {
+  const o = S.mi, X = o && quest(o.id); if (!X) return vHoy(); const { w, q } = X, P = miPags(q), i = o.i = clamp(o.i, 0, P.length - 1), p = P[i], n = P.length, ojo = v => (canSpeak() ? ` data-act="say" data-v="${esc(v)}"` : ' disabled'); let body = '', btn = 'Seguir', act1 = 'misigue', mas = '';
+  if (p === 's') { btn = '¡Vamos!'; body = `<p class="mod-e mi-e" aria-hidden="true">${esc(w.e)}</p><h1 lang="es">${esc(q.t)}</h1><p class="mod-t" lang="en">${esc(q.en)}</p><button class="mi-di"${ojo(q.di[0])}><span><b lang="es">«${esc(q.di[0])}»</b><small lang="en">${esc(q.di[1])}</small></span>${canSpeak() ? IC.ear : ''}</button>`; }
+  else if (p === 'w') body = `<h1>${q.w.length === 5 ? 'Five' : 'Some'} words you want here</h1>` + q.w.map(x => ej(x[0], x[1])).join('');
+  else if (p === 'l') body = `<h1>Your line</h1><p class="mod-t" lang="en">Make it true for you.</p><button class="mi-di mia"${ojo(linea(q, o.sl))}><span><b lang="es">${esc(linea(q, o.sl))}</b><small lang="en">${esc(linea(q, o.sl, 1))}</small></span>${canSpeak() ? IC.ear : ''}</button>` + q.l.o.map((L, j) => `<div class="mi-sl" role="group">${L.map((y, k) => `<button class="chip${(o.sl[j] || 0) === k ? ' on' : ''}" data-act="mislot" data-j="${j}" data-k="${k}" aria-pressed="${(o.sl[j] || 0) === k}" lang="es">${esc(y[0])}</button>`).join('')}</div>`).join('');
+  else if (p === 'z') {
+    const calla = !!S.caps.ear && lately(CALLADO_LS); btn = calla ? 'Hecho' : 'Contestar'; act1 = calla ? 'quit' : 'mihabla'; mas = calla ? '<button class="link" data-act="mihabla" lang="en">Say it out loud</button>' : '<button class="link" data-act="quit" lang="en">Not now, I am done</button>';
+    body = `<div class="mod-yo big">${cafe('f')}</div><h1>Now you tell it</h1><p class="sent sm" lang="es">${esc(q.a.es)}</p><p class="mod-c" lang="en">${esc(q.a.en)}</p><p class="gris" lang="en">You can start like this: <b lang="es">«${esc(q.a.fr)}»</b></p>`;
+  } else {
+    const x = q.w[p], v = o.v[p], si = v === x[3], C = x[2].split('___'), cola = (/^[,.;:?!]+/.exec(C[1]) || [''])[0], O = o.op[p] || (o.op[p] = shuffle([x[3]].concat(x[4])));
+    body = `<div class="mod-yo">${cafe(v == null ? 'n' : si ? 'f' : 'o')}</div><p class="sent" lang="es">${esc(C[0])}${v == null ? '<span class="nw"><span class="gap"></span>' + esc(cola) + '</span>' : '<mark>' + esc(x[3]) + '</mark>' + esc(cola)}${esc(C[1].slice(cola.length))}</p><p class="mod-c" lang="en">${esc(x[5])}</p><div class="opts">${O.map(y => `<button class="opt${v == null ? '' : y === x[3] ? ' right' : y === v ? ' wrong' : ' dim'}" data-act="miopt" data-v="${esc(y)}"${v == null ? '' : ' disabled'} lang="es">${esc(y)}</button>`).join('')}</div>${v == null ? '' : `<p class="mod-r ${si ? 'ok' : 'no'}" role="status"><b lang="es">${si ? '¡Eso es!' : 'Aquí no.'}</b> <b lang="es">${esc(x[0])}</b>: <span lang="en">${esc(x[1])}</span></p>`}`;
+  }
+  const espera1 = typeof p === 'number' && o.v[p] == null;
+  return `<div class="run-top"><button class="ib" data-act="quit" aria-label="Leave">${IC.x}</button><div class="mod-p" role="img" aria-label="Page ${i + 1} of ${n}">${P.map((y, j) => `<i class="${j < i ? 'ya' : j === i ? 'aqui' : ''}"></i>`).join('')}</div></div>
+<section class="mod mi" data-id="${esc(q.id)}" data-p="${typeof p === 'number' || p === 'z' ? 'p' : p}"><p class="eyebrow">${i ? '' : 'Side quest: '}<span lang="es">${esc(i ? q.t : w.t)}</span></p>${body}</section>
+<div class="mod-b">${espera1 ? '' : `<button class="btn gold" data-act="${act1}" id="go">${act1 === 'mihabla' ? IC.mic : ''}${btn}</button>`}<span class="links">${i && p !== 'z' ? '<button class="link" data-act="miatras" lang="en">Back</button>' : ''}${mas}</span></div>`;
+}
+const MI_ACT = {
+  mision(b) { const x = quest(b.dataset.id); if (!x) return; const de = ['hoy', 'fin'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'mundo'; leave(); S.mi = { id: x.q.id, i: 0, de, v: {}, sl: [], op: {} }; sfx('tap'); setView('mision'); if (S.g.auto && canSpeak()) speak(x.q.di[0]); }, // still inside the tap
+  misigue() {
+    const o = S.mi, X = o && quest(o.id); if (!X) return setView('hoy'); const P = miPags(X.q), p = P[o.i]; if (typeof p === 'number' && o.v[p] == null) return; if (o.i >= P.length - 1) return; o.i++; sfx('tap'); try { hush(); } catch (e) { /* nothing was being read */ }
+    if (P[o.i] === 'z') { const L = muAll(), v = obj(L[o.id]) ? L[o.id] : (L[o.id] = {}); v.d = dayKey(); v.n = (Number(v.n) || 0) + 1; v.l = linea(X.q, o.sl).slice(0, 200); S.g.t = Date.now(); persist(); sfx('fin'); }
+    render(); window.scrollTo(0, 0);
+  },
+  miatras() { const o = S.mi; if (!o || !o.i) return; o.i--; render(); window.scrollTo(0, 0); },
+  miopt(b) {
+    const o = S.mi, X = o && quest(o.id), p = X && miPags(X.q)[o.i]; if (typeof p !== 'number' || o.v[p] != null) return; const x = X.q.w[p], v = b.dataset.v; if (v !== x[3] && x[4].indexOf(v) < 0) return;
+    o.v[p] = v; const si = v === x[3], id = muId(X.q, p), e = S.srs[id]; if (!e || dayNum(e.l || 0) !== dayNum()) { grade(id, si ? 'ok' : 'no', { fresh: 1 }); rec('vocab', si); rebuild(); } persist(); sfx(si ? 'ok' : 'near'); buzz(si ? 14 : [20, 40, 20]); render(); if (S.g.auto && canSpeak()) speak(x[2].replace('___', x[3]));
+  },
+  mislot(b) { const o = S.mi, X = o && quest(o.id), j = Number(b.dataset.j), k = Number(b.dataset.k); if (!X || !X.q.l.o[j] || !X.q.l.o[j][k]) return; for (let i = 0; i < X.q.l.o.length; i++) o.sl[i] = o.sl[i] || 0; o.sl[j] = k; sfx('tap'); render(); },
+  mihabla() { const o = S.mi, X = o && quest(o.id); if (!X) return; S.quest = { es: X.q.a.es, en: X.q.a.en, fr: X.q.a.fr, w: X.q.w.map(x => x[0]) }; try { startMode('habla', 'cam'); } finally { S.quest = null; } }
+};
+/* the offer, small on the home screen and as a card after a round */
+const misionPill = X => (X ? `<button class="mision" data-act="mision" data-id="${esc(X.q.id)}" data-v="hoy"><span aria-hidden="true">${esc(X.w.e)}</span><span><small lang="en">Side quest: ${esc(X.w.en)}, 2 min</small><b lang="es">${esc(X.q.t)}</b></span><i aria-hidden="true">›</i></button>` : '');
+const misionCard = X => `<section class="card oferta"><p class="eyebrow" lang="en">Side quest</p><p class="sent sm" lang="es">${esc(X.w.e)} ${esc(X.q.t)}</p><p class="gris" lang="en">${esc(X.q.en)} Two minutes.</p><button class="btn ghost" data-act="mision" data-id="${esc(X.q.id)}" data-v="fin">¡Vamos!</button></section>`;
+function vMundo() {
+  const fila1 = (q, e) => `<button class="fila" data-act="mision" data-id="${esc(q.id)}" data-v="mundo"><span class="mi-i" aria-hidden="true">${e || (muDe(q.id).d ? '✓' : '')}</span><span><b lang="es">${esc(q.t)}</b><small lang="en">${esc(q.en)}</small></span><i aria-hidden="true">›</i></button>`, X = misionHoy(), L = Object.keys(muAll()).map(id => ({ id, v: muDe(id), x: quest(id) })).filter(y => y.x && typeof y.v.l === 'string' && y.v.l).sort((a, b) => mdDia(b.v.d) - mdDia(a.v.d));
+  return atras('Tu mundo') + (MUNDO.length ? `<p class="gris" lang="en">Words and talk from your own life. Two minutes each.</p>${X ? `<p class="lab" lang="en">Today</p><section class="lista">${fila1(X.q, esc(X.w.e))}</section>` : ''}
+${MUNDO.map(w => { const n = w.q.filter(q => muDe(q.id).d).length; return `<details class="card pleg"><summary><span><span aria-hidden="true">${esc(w.e)}</span> <span lang="es">${esc(w.t)}</span></span><small lang="en">${n ? n + ' of ' + w.q.length : w.q.length}</small></summary><section class="lista">${w.q.map(q => fila1(q)).join('')}</section></details>`; }).join('')}
+${L.length ? `<details class="card pleg"><summary lang="en">Your lines<small>${L.length}</small></summary><div>${L.slice(0, 40).map(y => ej(y.v.l, y.x.w.t)).join('')}</div></details>` : ''}` : '<p class="gris" lang="en">Your side quests are on their way. They arrive with the next sync.</p>');
 }
 /* the buttons of the talk */
 const CAM_ACT = {
@@ -5644,10 +5720,10 @@ function tripFinishView(d) {
 }
 
 /* ---------- render ---------- */
-const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: () => atras('Clases') + vClases(), mosaico: () => atras('Tu vocabulario') + vMosaico(), frases: () => atras('Frases de España') + vFrases(), pasaporte: vPassport, viaje: vTrip, charla: vCharla, mas: vMas, tapas: vTapas, modulo: vModulo, aprender: vAprender };
+const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: () => atras('Clases') + vClases(), mosaico: () => atras('Tu vocabulario') + vMosaico(), frases: () => atras('Frases de España') + vFrases(), pasaporte: vPassport, viaje: vTrip, charla: vCharla, mas: vMas, tapas: vTapas, modulo: vModulo, aprender: vAprender, mision: vMision, mundo: vMundo };
 function render() {
   const run = S.view !== 'hoy', app = $('#app');
-  app.className = (run ? 'in-run' : '') + (S.view === 'modulo' && S.mod ? ' in-mod' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
+  app.className = (run ? 'in-run' : '') + ((S.view === 'modulo' && S.mod) || (S.view === 'mision' && S.mi) ? ' in-mod' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
   if (!run) $('#top').innerHTML = topBar();
   $('#main').innerHTML = (S.note && !run ? `<p class="note" role="status">${esc(S.note)}</p>` : '') + (VIEWS[S.view] || vHoy)();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.tab === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -5663,7 +5739,7 @@ function soft() {
   if (S.sheet) return;
   const it = $('#imp-text'), fr = $('#f-right'), fc = $('#f-cue');
   if (S.view === 'mosaico' && ((fr && fr.value) || (fc && fc.value))) return;
-  if (S.view === 'hoy' || S.view === 'mas' || S.view === 'tapas' || S.view === 'aprender' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) keep();
+  if (S.view === 'hoy' || S.view === 'mas' || S.view === 'tapas' || S.view === 'aprender' || S.view === 'mundo' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) keep();
 }
 function startMode(k, v) {
   leave();
@@ -5777,7 +5853,7 @@ function mergeGame(r) {
   if (r.gem != null && ((r.gemT || 0) > (g.gemT || 0) || g.gem == null)) { g.gem = r.gem ? 1 : 0; g.gemT = r.gemT || 0; } // the last yes or no counts, whatever else that device did later
   if (r.chs && typeof r.chs === 'object') { const L = chLog(); for (const k in r.chs) if (/^\d{4}-\d{2}-\d{2}$/.test(r.chs[k]) && r.chs[k] > (L[k] || '')) L[k] = r.chs[k]; }
   if (typeof r.nv === 'string' && r.nv > (g.nv || '')) g.nv = r.nv; // the last grade he has looked at
-  mergeTapas(r, newer); mergeMods(r);
+  mergeTapas(r, newer); mergeMods(r); mergeMundo(r);
   g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0); g.ch = Math.max(g.ch || 0, Number(r.ch) || 0);
   if (r.us && typeof r.us === 'object') { if (!g.us || typeof g.us !== 'object') g.us = {}; for (const k in r.us) { if (/^\d{4}-\d{2}-\d{2}$/.test(r.us[k]) && r.us[k] > (g.us[k] || '')) g.us[k] = r.us[k]; } }
   if (r.alt && typeof r.alt === 'object') { if (!g.alt || typeof g.alt !== 'object') g.alt = {}; for (const k in r.alt) { if (Array.isArray(r.alt[k])) g.alt[k] = Array.from(new Set((Array.isArray(g.alt[k]) ? g.alt[k] : []).concat(r.alt[k].filter(x => typeof x === 'string')))).slice(-6); } }
@@ -5807,7 +5883,7 @@ async function syncDown() {
     () => db.collection('cards').limit(1000).get(), () => db.doc('state/srs').get(), () => db.doc('state/stats').get(),
     () => db.collection('attempts').orderBy('t', 'desc').limit(60).get(), () => db.collection('lessons').limit(300).get(),
     () => db.doc('sync/last').get(), () => db.doc('state/game').get(), () => db.collection('stories').limit(300).get(),
-    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get(), () => db.doc('coach/rules').get(), () => db.doc('coach/mods').get()
+    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get(), () => db.doc('coach/rules').get(), () => db.doc('coach/mods').get(), () => db.doc('coach/mundo').get()
   ].map(read));
   clearTimeout(timer); syncing = false;
   if (res.some(Boolean)) { S.note = ''; lastSync = Date.now(); }
@@ -5833,6 +5909,7 @@ async function syncDown() {
     if (res[9] && res[9].exists) { const P = res[9].data() || {}; if (typeof P.day === 'string') S.coach = P; }
     if (res[11] && res[11].exists) { const P = res[11].data() || {}; if (Array.isArray(P.hist)) S.nivel = P; }
     if (res[12] && res[12].exists) { const P = res[12].data() || {}; if (Array.isArray(P.list)) { setRules(P); try { localStorage.setItem(RULES_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full: next start waits for the sync */ } } }
+    if (res[14] && res[14].exists) { const P = res[14].data() || {}; if (Array.isArray(P.list)) { setMundo(P); try { localStorage.setItem(MUNDO_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full */ } } }
     if (res[13] && res[13].exists) { const P = res[13].data() || {}; if (Array.isArray(P.list)) { setMods(P); try { localStorage.setItem(MODS_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full */ } } }
   } catch (e) { /* keep what this device already has */ }
   rebuild(); settle(); applyBoost(); if (res[3]) { try { duetIn(rows(res[3])); } catch (e) { /* a talk written down wrong must not stop the rest */ } } persist(); soft(); warmSoon(); lateFix(); lateCam();
@@ -5896,6 +5973,7 @@ const act = {
   news() { try { localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked: the card goes for this visit */ } newsOff = true; const y = window.scrollY; render(); window.scrollTo(0, y); },
   home() { leave(); setView('hoy'); },
   quit() {
+    if (S.view === 'mision' && S.mi) { const de = S.mi.de; persist(); leave(); return setView(de === 'mundo' ? 'mundo' : 'hoy'); }
     if (S.view === 'modulo' && S.mod && S.mod.de !== 'ronda') return modSale(false); // from an answer: back to it; from the list: back to the list
     if (S.ch && S.ch.st === 'habla' && S.ch.turn) { charlaEnd(); leave(); S.flash = 'Guardado. Las correcciones entran solas como azulejos.'; return setView('hoy'); } // what he said is kept, and corrected
     const r = S.run, left = r ? r.q.slice(r.i + (r.st === 'fb' ? 1 : 0)) : [];
@@ -5973,7 +6051,7 @@ const act = {
     if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', { off: 1 }); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
     else { sp.miss.push(right + ' ' + w); grade(id, 'no', { off: 1 }); persist(); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
   },
-  ...CAM_ACT, ...MOD_ACT,
+  ...CAM_ACT, ...MOD_ACT, ...MI_ACT,
   rec() { if (S.h && S.h.st === 'ready' && dictOn() && (!S.caps.dict.byEar || allowed('rec'))) recStart(); },
   reenvia() { recEnd(true); },
   recstop() { recEnd(); },
@@ -6148,10 +6226,11 @@ function boot() {
   // hidden or closing: send what is waiting for the upload timer. Captured on window, so it is queued before platform.js flushes on the same event
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (S.h && S.h.write) hwSave(S.h); pushNow(); } }, true); // the last words of a homework text too, which are otherwise saved a second after the last key
   window.addEventListener('pagehide', pushNow);
-  window.mkIdle = () => !S.run && !S.mod && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
+  window.mkIdle = () => !S.run && !S.mod && !S.mi && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
   // platform.js asks this before it loads a new version: on the home page with nothing open, nothing chosen for a class being added, and nobody speaking, nothing is lost
   window.mkHome = () => window.mkIdle() && S.view === 'hoy' && !S.sheet && !sounding && S.imp.st === 'idle' && !S.imp.text && !S.imp.files.length;
   if (window.__MKTEST) window.__mk = { S, setRules, know, knowAll, toCheck, probe, onPoint, tells, startOf, verbOf, noDuda, otherEnd, lastH, otraPersona, joinH, pickChecks, buildChequeo, reglasNow, reglasSheet, reglasCard, chequeoFin, pastOf, ansAt, rules: () => RULES, ruleOf: id => RULEOF.get(id), plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
+  if (window.__mk) Object.assign(window.__mk, { mundo: () => MUNDO, setMundo, okQuest, okMundo, quest, misionHoy, mundoCards, mergeMundo, vMision, vMundo, miPags, linea, muId, muDe, misionPill });
   if (window.__mk) Object.assign(window.__mk, { MODS0, MODG, mods: () => MODS, okMod, setMods, modId, modOf, modTile, modVisto, mdMark, mergeMods, modToca, modDe, modJunta, buildMod, modPages, modTuyos, vModulo, vAprender, modAhora, modAbre, modSale, PINT, rico, cel });
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
