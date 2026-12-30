@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v21.0">
+<meta name="version" content="v22.0">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -512,7 +512,7 @@ u.dm { text-decoration: none; background: var(--no-l); color: var(--no-t); borde
 .oido p { font: 600 19px/1.35 var(--f-b); overflow-wrap: anywhere; }
 .oye-n { text-align: center; }
 .fx-no { display: block; margin-top: 2px; padding: 4px 0; font-size: 13px; color: var(--ink2); }
-.fb-ask { align-self: flex-start; padding: 4px 0; }
+.fb-ask { align-self: flex-start; padding: 4px 0; text-align: left; } .fb .mas .fb-ask { display: block; min-height: 34px; }
 .sit { padding: 10px 12px; border-radius: 12px; background: var(--blue-l); color: var(--ink); font-size: 15px; line-height: 1.35; }
 .vd { display: grid; gap: 8px; }
 .vd li { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; }
@@ -748,6 +748,20 @@ details.cam-x { display: block; }
 .lec-k li > span { grid-column: 1; font-size: 14px; color: var(--ink2); }
 .lec-k li > .link { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: 14px; }
 .lec .btn { width: 100%; }
+/* ---------- the modules: understand it first ---------- */
+.mod-p { flex:1; display:flex; gap:4px; } .mod-p i { flex:1; height:6px; border-radius:99px; background:var(--clay2); } .mod-p i.ya, .mod-p i.aqui { background:var(--gold); } .mod-p i.aqui { box-shadow:0 0 0 2px var(--gold-l); } .mod-k { min-height:44px; padding:6px 4px; }
+.mod { flex:1; display:flex; flex-direction:column; justify-content:center; gap:14px; padding:4px 0 10px; animation:rise .22s cubic-bezier(.2,.8,.2,1) both; } .mod h1 { font-size:27px; line-height:1.15; } .mod .eyebrow span { text-transform:none; letter-spacing:0; font-size:14px; }
+.mod-t { font-size:18px; line-height:1.45; } .mod b[lang="es"] { font-weight:750; } .mod em { font-style:normal; font-weight:750; } .mod-e { font-size:54px; line-height:1.1; } .mod-n { font-size:15px; line-height:1.45; color:var(--ink2); }
+.mod-ej { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:58px; padding:10px 14px; border:0; border-radius:14px; background:var(--card); color:var(--ink); text-align:left; box-shadow:var(--shadow); } .mod-ej > span { display:grid; gap:2px; } .mod-ej b { font:700 18px/1.3 var(--f-b); overflow-wrap:anywhere; } .mod-ej small { font-size:14px; line-height:1.35; color:var(--ink2); } .mod-ej svg { flex:none; width:22px; height:22px; color:var(--blue); } .mod-ej.ld svg { opacity:.35; }
+.mod-v { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; padding:12px; border-radius:18px; background:var(--card); border-left:6px solid var(--blue); box-shadow:var(--shadow); } .mod-v.v1 { border-color:var(--c-prep); } .mod-v.v2 { border-color:var(--c-estar); } .mod-v .ico { font-size:32px; line-height:1; white-space:nowrap; } .mod-v > div > b { font:800 21px/1.15 var(--f-d); } .mod-v > div > p { font-size:15px; line-height:1.35; color:var(--ink2); } .mod-v .mod-ej { grid-column:1 / -1; min-height:52px; padding:8px 12px; background:var(--bg); box-shadow:none; }
+.mod-g { width:100%; border-collapse:separate; border-spacing:0; border-radius:16px; overflow:hidden; background:var(--card); box-shadow:var(--shadow); } .mod-g th, .mod-g td { padding:9px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:17px; line-height:1.3; } .mod-g tr:last-child > * { border-bottom:0; } .mod-g thead th { font:700 14px/1.2 var(--f-b); color:var(--ink2); } .mod-g tbody th { font-weight:600; color:var(--ink2); font-size:16px; } .mod-g td { font-weight:700; } .mod-g.ancha th, .mod-g.ancha td { padding:9px 7px; font-size:16px; } .mod-g.dos tbody th { color:var(--ink); font-weight:700; } .mod-g.dos td { font-weight:500; } .mod mark { background:var(--gold-l); color:inherit; padding:0 .1em; border-radius:5px; box-shadow:inset 0 -3px 0 var(--gold); font-weight:800; }
+.mod-q { display:grid; gap:8px; margin:0; } .mod-q > div { display:grid; gap:3px; padding:11px 14px; border-radius:14px; background:var(--card); box-shadow:var(--shadow); } .mod-q dt { font-size:15px; line-height:1.35; color:var(--ink2); } .mod-q dd { margin:0; font-size:18px; line-height:1.35; }
+.mod-y { display:grid; gap:4px; padding:13px 14px; border-radius:16px; background:var(--card); box-shadow:var(--shadow); font-size:15px; color:var(--ink2); } .mod-y s { color:var(--no-t); } .mod-y .si { font:700 19px/1.3 var(--f-b); color:var(--ink); } .mod-y small { font-size:14px; line-height:1.35; }
+.mod-yo { width:104px; align-self:center; } .mod-yo.big { width:150px; } .mod-yo svg { display:block; width:100%; height:auto; overflow:visible; } .mod[data-p="f"], .mod[data-p="p"] { text-align:center; } .mod-f { font-size:21px; line-height:1.45; } .mod .nw { white-space:nowrap; } .mod-c { margin-top:-6px; color:var(--ink2); } .mod-r { padding:12px 14px; border-radius:14px; font-size:16px; line-height:1.42; text-align:left; } .mod-r.ok { background:var(--ok-l); color:var(--ok-t); } .mod-r.no { background:var(--near-l); color:var(--near-t); }
+.mod-b { position:sticky; bottom:0; display:grid; gap:4px; padding:10px 0 calc(8px + env(safe-area-inset-bottom, 0px)); background:var(--bg); } .mod-b .btn { min-height:60px; font-size:20px; } .mod-b .links { min-height:40px; } .mod-b .link { min-height:40px; }
+.mod-s { display:block; width:100%; max-width:360px; margin:0 auto; } .mod-s text { font:700 17px var(--f-b); fill:var(--ink); } .mod-s .e { font-size:44px; text-anchor:middle; } .mod-s .n { font-size:15px; font-weight:600; fill:var(--ink2); text-anchor:middle; } .mod-s .o { fill:none; stroke:var(--blue); stroke-width:6; stroke-linecap:round; } .mod-s .r { stroke:var(--clay2); stroke-width:4; stroke-dasharray:2 10; stroke-linecap:round; } .mod-s .p { fill:var(--c-prep); stroke:var(--bg); stroke-width:4; } .mod-s .r2 { fill:none; stroke:var(--c-prep); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; } .mod-s .r2.z { stroke:var(--blue); }
+@media (max-height:690px) { .mod { gap:11px; } .mod h1 { font-size:24px; } .mod-e { font-size:44px; } .mod-yo { width:82px; } .mod-yo.big { width:120px; } }
+#app.in-mod { min-height:100dvh; padding-bottom:0; display:flex; flex-direction:column; } #app.in-mod main { flex:1; display:flex; flex-direction:column; }
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="az0" viewBox="0 0 40 40"><path class="za" d="M0 0h13A13 13 0 0 1 0 13zM40 0v13A13 13 0 0 1 27 0zM40 40H27a13 13 0 0 1 13-13zM0 40V27a13 13 0 0 1 13 13z"/><path class="zb" d="M20 7c4.6 4.2 4.6 8.8 0 13c-4.6-4.2-4.6-8.800 0-13zM33 20c-4.2 4.6-8.8 4.6-13 0c4.2-4.6 8.8-4.6 13 0zM20 33c-4.6-4.2-4.6-8.8 0-13c4.6 4.2 4.6 8.8 0 13zM7 20c4.2-4.6 8.8-4.6 13 0c-4.2 4.6-8.8 4.6-13 0z"/><circle class="zc" cx="20" cy="20" r="3.4"/></symbol>
@@ -799,7 +813,7 @@ function lev1(a, b) {
 /* ---------- icons ---------- */
 const svg = (d, o) => `<svg viewBox="0 0 24 24" fill="${o && o.fill ? 'currentColor' : 'none'}" stroke="${o && o.fill ? 'none' : 'currentColor'}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
-  atras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7l7 7"/></svg>', logo2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg>',
+  luz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M8.500 15c-1.700-1.300-2.700-3-2.700-5a6.200 6.200 0 0 1 12.400 0c0 2-1 3.700-2.700 5z"/></svg>', atras: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7l7 7"/></svg>', logo2: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg>',
   fire: svg('<path d="M12 2.500c.6 3.300 2.400 4.800 3.900 6.700c1.400 1.800 2.100 3.500 2.100 5.300a6 6 0 0 1-12 0c0-1.700.6-3.100 1.700-4.200c.2 1.500.9 2.500 2 3.100c-.5-3.700.4-7.700 2.300-10.900z"/>', { fill: 1 }),
   bolt: svg('<path d="M13.500 2L5 13.500h5.500L9.500 22L19 10h-5.500z"/>', { fill: 1 }),
   gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/>'),
@@ -1297,7 +1311,7 @@ const ASK = { elegir: 'Completa la frase', genero: '¿El o la?', vchoose: '¿Có
 const COMO = { elegir: 'Tap the missing word.', genero: 'Tap the one that goes with it.', vchoose: 'Tap the Spanish for this.', vflip: 'Say it, then look.', ordenar: 'Tap the words in order. Some are extra.', vbuild: 'Tap the words in order. Some are extra.', escribir: 'Type the missing word.', vtype: 'Type it in Spanish.', caza: 'One word is wrong. Tap it.', dictado: 'Type what you hear.', oir: 'Listen, and tap what it means.', decir: 'Say this in Spanish, out loud.', traducir: 'Type the whole sentence in Spanish.' };
 function comoEn(it, done) { const t = it.type; if (done || !COMO[t]) return ''; if (t === 'decir' && it.kind === 'new' && !(S.run && S.run.ui && S.run.ui.shown)) return '<p class="como" lang="en">New for you. Try it out loud, or look first: it is free.</p>'; const n = obj(S.g.cm) ? S.g.cm[t] || 0 : 0; return n <= 4 ? `<p class="como" lang="en">${COMO[t]}</p>` : ''; }
 const CHEER = ['¡Bien!', '¡Eso es!', '¡Perfecto!', '¡Correcto!', '¡Muy bien!', '¡Genial!'];
-const TABS = ['hoy', 'mas', 'clases', 'mosaico', 'frases', 'tapas'];
+const TABS = ['hoy', 'mas', 'clases', 'mosaico', 'frases', 'tapas', 'aprender'];
 const PROPER = new Set(['madrid', 'españa', 'olga', 'sevilla', 'nueva', 'york', 'georgia', 'acción', 'gracias', 'maría', 'mitchell', 'ramón']);
 
 /* ---------- state ---------- */
@@ -1391,6 +1405,7 @@ function loadLocal() {
   try { const rc = JSON.parse(localStorage.getItem(CARDS_LS) || '[]'); if (Array.isArray(rc)) S.remote = rc.filter(c => c && (c.off || validCard(c))); } catch (e) { /* no cached cards */ }
   try { const L = JSON.parse(localStorage.getItem(VARS_LS) || '[]'); if (Array.isArray(L)) setVars(L); } catch (e) { /* no copy yet */ }
   try { setRules(JSON.parse(localStorage.getItem(RULES_LS) || 'null')); } catch (e) { /* no copy yet */ }
+  try { setMods(JSON.parse(localStorage.getItem(MODS_LS) || 'null')); } catch (e) { /* no copy yet */ }
   const t = dayNum(); for (const k in S.days) { if (t - keyNum(k) > 150) delete S.days[k]; }
   for (const k in S.g.fzd) { if (t - keyNum(k) > 150) delete S.g.fzd[k]; }
 }
@@ -2006,7 +2021,7 @@ function setRules(P) {
     if (!r || typeof r.id !== 'string' || !r.id || seen.has(r.id) || typeof r.n !== 'string' || !r.n.trim() || !Array.isArray(r.ids)) return; seen.add(r.id);
     const x = { id: r.id, n: r.n.trim().slice(0, 44), en: typeof r.en === 'string' ? r.en.trim().slice(0, 220) : '', cat: Object.prototype.hasOwnProperty.call(CAT, r.cat) && r.cat !== 'vocab' ? r.cat : 'other', need: clamp(Math.round(Number(r.need)) || 2, 1, 3), ok: cita(r.ok), no: cita(r.no),
       ids: r.ids.filter(i => typeof i === 'string' && i && !RULEOF.has(i)).slice(0, 90), ev: (Array.isArray(r.ev) ? r.ev : []).filter(e => Array.isArray(e) && /^\d{4}-\d{2}-\d{2}$/.test(e[0] || '') && [e[1], e[2]].every(n => typeof n === 'number' && n >= 0)).slice(-60) };
-    const L = f => (Array.isArray(r[f]) ? r[f].filter(v => typeof v === 'string' && v.trim()) : []); if (L('w').length) x.w = new Set(L('w').map(norm)); ['x', 'y'].forEach(f => { if (L(f).length) x[f] = new Set(L(f).map(exact)); }); const P = (Array.isArray(r.p) ? r.p : []).filter(v => Number.isInteger(v) && v >= 0 && v < 6); if (P.length) x.p = P;
+    if (typeof r.m === 'string') x.m = r.m; const L = f => (Array.isArray(r[f]) ? r[f].filter(v => typeof v === 'string' && v.trim()) : []); if (L('w').length) x.w = new Set(L('w').map(norm)); ['x', 'y'].forEach(f => { if (L(f).length) x[f] = new Set(L(f).map(exact)); }); const P = (Array.isArray(r.p) ? r.p : []).filter(v => Number.isInteger(v) && v >= 0 && v < 6); if (P.length) x.p = P;
     x.ids.forEach(i => RULEOF.set(i, x)); RULES.push(x);
   });
 }
@@ -2193,7 +2208,7 @@ function weakCat() {
   return best;
 }
 /* a short focused round: one weak kind of mistake, or ('fallos') the items you have missed most */
-const claseDe = f => ((/^clase:(\d{4}-\d{2}-\d{2})$/.exec(String(f || '')) || [])[1] || ''), reglaDe = f => { const m = /^regla:(.+)$/.exec(String(f || '')); return m ? RULES.find(r => r.id === m[1]) || null : null; }, focusName = f => (claseDe(f) ? 'Clase del ' + dLabel(claseDe(f)) : f === 'chequeo' ? 'Chequeo' : /^regla:/.test(String(f || '')) ? 'Regla' + (reglaDe(f) ? ': ' + reglaDe(f).n : '') : 'Refuerzo: ' + (f === 'fallos' ? 'tus fallos' : CAT[f].n.toLowerCase())), isFocus = f => f === 'fallos' || f === 'chequeo' || (typeof f === 'string' && Object.prototype.hasOwnProperty.call(CAT, f)) || !!claseDe(f) || !!reglaDe(f);
+const claseDe = f => ((/^clase:(\d{4}-\d{2}-\d{2})$/.exec(String(f || '')) || [])[1] || ''), reglaDe = f => { const m = /^regla:(.+)$/.exec(String(f || '')); return m ? RULES.find(r => r.id === m[1]) || null : null; }, focusName = f => (claseDe(f) ? 'Clase del ' + dLabel(claseDe(f)) : f === 'chequeo' ? 'Chequeo' : /^mod:/.test(String(f || '')) ? 'Lección' + (modFoco(f) ? ': ' + modFoco(f).t : '') : /^regla:/.test(String(f || '')) ? 'Regla' + (reglaDe(f) ? ': ' + reglaDe(f).n : '') : 'Refuerzo: ' + (f === 'fallos' ? 'tus fallos' : CAT[f].n.toLowerCase())), isFocus = f => f === 'fallos' || f === 'chequeo' || (typeof f === 'string' && Object.prototype.hasOwnProperty.call(CAT, f)) || !!claseDe(f) || !!reglaDe(f) || !!modFoco(f);
 /* one class: what has not been asked yet first (its corrections, then its words), then what is due, then the weakest of the rest; ten at most */
 function buildClase(date) {
   const mine = CARDS.filter(c => cardDate(c) === date && S.srs[c.id] && !isVida(c)), out = recents(date).slice(0, clamp(newLeft(), 4, 7)).map(c => ({ c, type: typeFor(c, 0), kind: 'new' }));
@@ -2201,7 +2216,7 @@ function buildClase(date) {
   return arrange(out.map(varied));
 }
 function buildFocus(cat) {
-  if (claseDe(cat)) return buildClase(claseDe(cat)); if (cat === 'chequeo') return buildChequeo(); if (reglaDe(cat)) return buildRegla(reglaDe(cat).id);
+  if (claseDe(cat)) return buildClase(claseDe(cat)); if (cat === 'chequeo') return buildChequeo(); if (reglaDe(cat)) return buildRegla(reglaDe(cat).id); if (modFoco(cat)) return buildMod(modFoco(cat).id);
   const fallos = cat === 'fallos', all = CARDS.concat(Object.keys(S.srs).filter(id => !CARDSET.has(id)).map(item).filter(Boolean)).filter(c => !isVida(c));
   const rests = restsOf(knowAll()), seen = all.filter(c => S.srs[c.id] && !rests(c.id) && (fallos ? (S.srs[c.id].w || 0) > 0 : c.cat === cat)); // what you have by now is not brought up again
   seen.sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || ((S.srs[b.id].w || 0) - (S.srs[a.id].w || 0)) || (boxOf(a.id) - boxOf(b.id)));
@@ -2389,7 +2404,7 @@ function prepItem() {
   if (!obj(S.g.cm)) S.g.cm = {}; S.g.cm[t] = Math.min(9, (S.g.cm[t] || 0) + 1);
   r.st = 'ask'; r.fb = null; r.ui = ui;
   warm((r.i ? r.q.slice(r.i, r.i + 4) : r.q).filter(x => x.type !== 'genero').map(x => sayOf(x.c))); // the whole session at its start: a sentence never heard takes the server a few seconds
-  if (t === 'dictado' || t === 'oir') speak(sayOf(c)); // still inside the tap, so phones allow the sound
+  if ((t === 'dictado' || t === 'oir') && !S.mod) speak(sayOf(c)); // still inside the tap, so phones allow the sound
 }
 function startSession(focus, dose, quick) {
   if (focus) { const R = runSaved(true); if (R && R.focus === focus && resumeRun()) return; } // the same focus round, left halfway today: it goes on where it was
@@ -2397,13 +2412,15 @@ function startSession(focus, dose, quick) {
   leave(); const kind = focus || quick ? '' : doseKind(dose), q = quick ? buildQuick() : focus ? buildFocus(focus) : buildSession(kind);
   if (!q.length) { toast(focus === 'chequeo' ? 'Hoy no hay nada que comprobar. Vuelve en un par de días.' : focus ? 'Aún no hay fallos que repasar. Vuelve después de unas sesiones.' : 'No hay nada pendiente. Vuelve mañana.'); return; }
   if (ligaOn() && q.length > 3 && q[q.length - 1].kind === 'libre') q.splice(q.length - 2, 0, q.pop());
-  const riv = tapaDeHoy().id; S.run = { riv, q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
+  const mo = !quick && kind !== 'warm' && kind !== 'ease' && focus !== 'chequeo' && !modFoco(focus) ? modDe(q, S.modHoy) : null; if (mo) modJunta(q, mo); // understand it first, and then its questions
+  const riv = tapaDeHoy().id; S.run = { mod: mo ? mo.id : '', riv, q, quick:!!quick, i: 0, total: q.length, pts: 0, ok1: 0, n1: 0, combo: 0, best: 0, xp: 0, ups: [], tries: {}, st: 'ask', ui: null, fb: null, t0: Date.now(), focus: focus || null, xp0: (S.days[dayKey()] || {}).xp || 0, cb0: (S.days[dayKey()] || {}).cb || 0, warm: kind === 'warm', day: dayKey() }; // day: the day it started, the only day it can be continued
   const fc = focusCats(), bs = new Set(boostIds()), d = today();
   if (d.st == null && (d.ses || 0) > 0) d.bl.dosis = 1; // a day an older version recorded: its finished session was the dose, and st is about to hide that
   if (!quick) d.st = (Number(d.st) || 0) + 1; // sessions started, against sessions finished
   S.run.own = new Set(q.filter(x => tierOf(x.c, fc, bs) <= 2).map(x => x.c.id)); // class material, for the day's own count
   if (ligaOn()) sirve(q.length);
-  sfx('tap'); prepItem(); persist(); saveRun(); setView('sesion'); // a new session replaces any saved one; the start is saved at once, so a reload cannot leave more sessions finished than started
+  if (mo) { S.mod = { id: mo.id, i: 0, de: 'ronda', v: {}, r: modRegla(q, mo) }; mdMark(mo.id, 'a'); }
+  sfx('tap'); prepItem(); persist(); saveRun(); setView(mo ? 'modulo' : 'sesion'); // a new session replaces any saved one; the start is saved at once, so a reload cannot leave more sessions finished than started
 }
 const EXTRA = ['retry', 'new2', 'libre'];
 /* the state before an answer, so one marked unfairly can be marked again as if the first time had not happened */
@@ -2512,7 +2529,7 @@ function leave() {
   if (S.st) stStop();
   if (S.h) { clearInterval(S.h.iv); if (S.h.write) hwSave(S.h); if (S.h.st === 'rec' || S.h.st === 'wait') { try { if (S.caps.dict && S.caps.dict.cancel) S.caps.dict.cancel(); else if (S.caps.dict) S.caps.dict.stop().catch(() => {}); } catch (e) { /* ignore */ } } dictOff(S.h); }
   try { hush(); } catch (e) { /* no speech to stop */ } // no sentence keeps talking after you leave
-  S.run = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null; soloTok++; if (YA) YA();
+  S.run = null; S.mod = null; S.sp = null; S.h = null; S.snd = null; S.vb = null; S.st = null; soloTok++; if (YA) YA();
 }
 /* ---------- a session left halfway: a copy on this device only (mk-es-run-v1), never uploaded ----------
    Written when a session starts and after every answer and every advance; removed when it finishes. Cards by id, never by text. Answers were
@@ -2525,7 +2542,7 @@ function saveRun() {
   const r = S.run; if (!r) return;
   try {
     localStorage.setItem(RUN_LS, JSON.stringify({ v: RUN_V, day: r.day || dayKey(), at: Date.now(), sec: Math.max(0, Math.round((Date.now() - r.t0) / 1000)), i: r.i, fb: r.st === 'fb' ? 1 : 0, quick:!!r.quick, rr:saveReturnSteps(r.q), q:r.q.map(saveStep),
-      chk: r.chk || [], total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, riv: r.riv || '', lei: r.lei || 0, mord: r.mord || 0, fal: r.fal || 0, callo: r.callo || 0, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
+      chk: r.chk || [], total: r.total, pts: r.pts, ok1: r.ok1, n1: r.n1, combo: r.combo, best: r.best, xp: r.xp, ups: r.ups, tries: r.tries, nre: r.nre || 0, focus: r.focus || null, warm: !!r.warm, riv: r.riv || '', mod: r.mod || '', lei: r.lei || 0, mord: r.mord || 0, fal: r.fal || 0, callo: r.callo || 0, xp0: r.xp0 || 0, cb0: r.cb0 || 0, own: r.own ? Array.from(r.own) : [], retos: r.retos || [] }));
   } catch (e) { dropRun(); } // storage full or blocked: the session goes on without a copy, and an older copy must not outlive an answer it lacks
 }
 function dropRun() { try { localStorage.removeItem(RUN_LS); } catch (e) { /* ignore */ } }
@@ -2555,7 +2572,8 @@ function resumeRun() {
   S.run = { q, quick:R.quick === true, i: Math.min(pos, q.length - 1), total: n(R.pts) + q.length - pos, pts: n(R.pts), ok1: n(R.ok1), n1: n(R.n1), combo: n(R.combo), best: n(R.best), xp: n(R.xp), ups: arr(R.ups).filter(u => u && typeof u.id === 'string' && num1(u.b)), tries, nre: n(R.nre), st: 'ask', ui: null, fb: null,
     t0: Date.now() - n(R.sec) * 1000, focus: S0.focus, xp0: n(R.xp0), cb0: n(R.cb0), warm: S0.warm, riv: repon(R, q.length - pos), lei: n(R.lei), mord: n(R.mord), fal: n(R.fal), callo: n(R.callo), own: new Set(arr(R.own).filter(x => typeof x === 'string')), retos: arr(R.retos).filter(x => x && typeof x.id === 'string' && typeof x.txt === 'string'), chk: arr(R.chk).filter(x => x && (typeof x.r === 'string' || typeof x.w === 'string') && typeof x.res === 'string'), day: R.day };
   if (S0.done) { finish(); return true; }
-  sfx('tap'); prepItem(); saveRun(); setView('sesion'); return true;
+  if (typeof R.mod === 'string' && R.mod && modId(R.mod) && !S.run.n1 && !S.run.i) { S.run.mod = R.mod; S.mod = { id: R.mod, i: 0, de: 'ronda', v: {}, r: modRegla(S.run.q, modId(R.mod)) }; } // left while reading: it begins with the module again
+  sfx('tap'); prepItem(); saveRun(); setView(S.mod ? 'modulo' : 'sesion'); return true;
 }
 /* the one-time card about what is new; a fresh install never sees it (boot marks it read) */
 function newsCard() {
@@ -3065,9 +3083,9 @@ function enQue() { const P = coachPlan(), L = P && typeof P.now === 'string' && 
 /* the grey line under the button: how much there is, and for what. act: what the button does */
 function deHoy(d) {
   const R = runSaved(true), left = R ? R.keep.length - R.pos : 0; if (R && (R.R.quick || !R.focus)) repon(R.R, left); else if (!R) repuesto(); const T = tapaDeHoy(); if (R && (R.R.quick || !R.focus)) return { act: 'resume', t: R.done ? 'One tap and it is finished.' : 'You left it half eaten. ' + bocadosEn(T, left) + ' to go.' };
-  const kind = doseKind(), cx = classCtx(), n = kind === 'warm' ? buildWarm().length : buildSession(kind).length, ses = d.ses || 0;
+  const kind = doseKind(), cx = classCtx(), Q = kind === 'warm' ? buildWarm() : buildSession(kind), n = Q.length, ses = d.ses || 0, mo = kind === 'warm' || kind === 'ease' ? null : modDe(Q, S.modHoy), pri = mo ? ' First, a one-minute lesson: ' + (/^[A-Z][a-z]/.test(mo.en) && !/^(El|La|Los|Las|I) /.test(mo.en) ? mo.en.charAt(0).toLowerCase() + mo.en.slice(1) : mo.en) + '.' : '', nm = n + (mo ? 3 : 0); S.modHoy = mo ? mo.id : '';
   if (!n) return { act: 'start', t: 'Nothing is due. A free round, if you are hungry.' }; if (kind === 'warm') return { act: 'start', t: bocadosEn(T, n) + ' to warm up for ' + claseEn(cx.next) + '.' };
-  if (kind === 'post') return { act: 'start', t: cap1(minEn(n)) + ', with what is new from your class on ' + dEn(cx.les) + '.' }; return { act: 'start', t: ses ? 'You have eaten today. Still hungry?' : cap1(minEn(n)) + (kind === 'ease' ? '' : enQue()) + '.' };
+  if (kind === 'post') return { act: 'start', t: cap1(minEn(nm)) + (mo ? ', with your class of ' : ', with what is new from your class on ') + dEn(cx.les) + '.' + pri }; return { act: 'start', t: ses ? 'You have eaten today. Still hungry?' + pri : cap1(minEn(nm)) + (kind === 'ease' || mo ? '' : enQue()) + '.' + pri };
 }
 function vHoy() {
   const d = S.days[dayKey()] || {}, h = deHoy(d), T = tapaDeHoy(), nadie = !LISTA.some(x => comidas(x.id));
@@ -3096,7 +3114,7 @@ function vMas() {
   const P = coachPlan(), N = nota(), cx = classCtx(), soon = !!(cx && cx.soon), by = {}; recents().forEach(c => { const k = cardDate(c); by[k] = (by[k] || 0) + 1; }); const last = Object.keys(by).sort().reverse().find(k => by[k] >= 3), L = LISTA.filter(x => comidas(x.id)).length, hw = hwPending();
   const g = charlaTicket() ? charlaPick() : null, v = passport().best, rf = focusCats()[0], lv = N ? (N.at < .34 ? 'just past the start of ' + N.lv : N.at < .67 ? 'halfway to ' + N.next : 'very close to ' + N.next) : '';
   return `<div class="run-top"><button class="ib" data-act="home" aria-label="Back">${IC.atras}</button><span class="count" lang="es">Más</span></div>
-<section class="lista">${fila('data-act="minuto"', IC.mic, 'Hablar', soon ? 'Practise how you will start ' + esc(claseEn(cx.next)) : 'Answer one question out loud, ' + camStep().s + ' seconds')}
+<section class="lista">${fila('data-act="ver" data-v="aprender"', IC.luz, 'Aprender', 'Short lessons: understand it first, then practise')}${fila('data-act="minuto"', IC.mic, 'Hablar', soon ? 'Practise how you will start ' + esc(claseEn(cx.next)) : 'Answer one question out loud, ' + camStep().s + ' seconds')}
 ${fila('data-act="ver" data-v="clases"', IC.book, 'Clases', hw ? 'Homework to write, and what came up in each class' : 'What came up in each class, and what to say in the next one')}
 ${N ? fila('data-act="sheet" data-k="nota"', IC.target, 'Tu nivel: ' + N.lv, 'From your classes: ' + esc(lv) + '. And what to do next') : ''}
 ${last ? fila(`data-act="focus" data-v="clase:${last}"`, IC.plus, recents().filter(c => cardDate(c) === last).every(c => /^duv?\d/.test(c.id)) ? 'Tu charla con Claude' : 'Tu última clase', 'Practise what came up on ' + dEn(last)) : ''}${fila('data-act="mode" data-b="refuerzo"', IC.bolt, 'Tus fallos', P && typeof P.now === 'string' && P.now.trim() && P.now.length <= 90 ? 'Right now: ' + esc(P.now) : 'What you miss most often')}
@@ -3122,7 +3140,7 @@ function habla(x, v) { if (!x || !canSpeak()) return Promise.resolve(false); otr
 let TOQ = 0;
 const TAPA_ACT = {
   endicho(b) { const es = b.dataset.es; if (es) { hush(); habla({ es }, tapaAhora().v); } }, // a tap on a bubble reads it aloud
-  ya() { if (YA) YA(); }, mas() { leave(); setView('mas'); }, ver(b) { const v = b.dataset.v; if (['clases', 'mosaico', 'frases', 'tapas'].indexOf(v) >= 0) { leave(); setView(v); } },
+  ya() { if (YA) YA(); }, mas() { leave(); setView('mas'); }, ver(b) { const v = b.dataset.v; if (['clases', 'mosaico', 'frases', 'tapas', 'aprender'].indexOf(v) >= 0) { leave(); setView(v); } },
   toca() { // the tapa can be tickled, for no reason at all
     if (S.view !== 'hoy') return; const T = tapaDeHoy(), X = TX[T.id] || TX.aceituna, L = X.hola.concat(X.falla), x = L[TOQ++ % L.length], b = $('#boca'); sfx('tap'); clase($('#jriv'), 'cosq', 600); if (b) { b.dataset.es = x[0]; b.innerHTML = `<span>${esc(x[0])}</span><small lang="en">${esc(x[1])}</small>`; clase(b, 'sale', 300); BOCA = x[0]; }
   },
@@ -3212,7 +3230,7 @@ function toughHtml() {
 
 /* ---------- session ---------- */
 function optsHtml(opts, a, fb, done, cls, act) {
-  return `<div class="opts${opts.length === 2 ? ' two' : ''}" role="group" aria-label="Opciones">${opts.map(o => `<button class="opt${cls || ''}${done ? (o === a ? ' right' : fb && fb.pick === o ? ' wrong' : ' dim') : ''}" data-act="${act || 'pick'}" data-v="${esc(o)}"${done ? ' disabled' : ''} lang="es">${esc(o === '—' ? 'nada' : o)}</button>`).join('')}</div>`;
+  return `<div class="opts${opts.length === 2 ? ' two' : ''}" role="group" aria-label="Opciones">${opts.map(o => `<button class="opt${cls || ''}${done ? (o === a ? ' right' : fb && fb.pick === o ? ' wrong' : ' dim') : ''}" data-act="${act || 'pick'}" data-v="${esc(o)}"${done ? ' disabled' : ''} lang="${o === '—' ? 'en' : 'es'}">${esc(o === '—' ? 'nothing' : o)}</button>`).join('')}</div>`;
 }
 /* the whole tense of a verb, the asked form marked */
 function conjHtml(c) {
@@ -3328,9 +3346,10 @@ function fbPanel(it, fb) {
   const why = c.why && !(fb.jw && isVida(c)) ? `<p class="fb-why" lang="en">${esc(c.why)}</p>` : '', jw = fb.jw ? `<p class="fb-why" lang="en">${esc(fb.jw)}</p>` : '', nom = named ? `<p class="fb-you" lang="en">${esc(named)}</p>` : '', en = sub ? `<p class="fb-en" lang="en">${esc(sub)}</p>` : '';
   const tabla = (res !== 'ok' && frameHtml(c, fb.given != null ? fb.given : fb.pick)) || conjHtml(c), ej = c.ex ? `<p class="fb-why" lang="es"><i>${esc(c.ex)}</i></p>` : '', mas = (t, x) => (x ? `<details class="mas"><summary>${t}</summary><div>${x}</div></details>` : '');
   const LEI = fb.read && fb.pt && fb.pt.k === 'ok', cls = LEI ? 'ok' : res, vuelve = fb.again || (res !== 'ok' && !LEI && it.kind === 'new' && S.run.q.slice(S.run.i + 1).some(x => x.kind === 'new2' && x.c.id === c.id)) ? `<p class="fb-you" lang="en">${LEI ? 'It comes back in a moment, without looking.' : 'It comes back in a moment.'}</p>` : '';
+  const MI = res !== 'ok' && !LEI ? modTile(c) : null, idea = MI ? `<button class="link fb-ask" data-act="modabre" data-id="${esc(MI.id)}" data-v="sesion">Open the lesson: <span lang="es">${esc(MI.t)}</span></button>` : '';
   let cuerpo;
   const uno1 = it.type === 'oir' ? en : note || built || jw || nom || trig || nil + why, resto = [nom, trig, built, jw, nil + why].filter(x => x && x !== uno1).join('');
-  if (res !== 'ok' && !LEI) cuerpo = you + uno1 + reglaNote(fb.regla) + (ap || fb.heard || ['escribir', 'vtype', 'traducir'].indexOf(it.type) >= 0 ? ask : '') + vuelve + mas('Why?', (it.type === 'oir' ? why : en) + (ap || fb.heard || ['escribir', 'vtype', 'traducir'].indexOf(it.type) >= 0 ? '' : ask) + resto + said + link + tabla + ej);
+  if (res !== 'ok' && !LEI) cuerpo = you + uno1 + reglaNote(fb.regla) + (ap || fb.heard || ['escribir', 'vtype', 'traducir'].indexOf(it.type) >= 0 ? ask : '') + vuelve + mas('Why?', idea + (it.type === 'oir' ? why : en) + (ap || fb.heard || ['escribir', 'vtype', 'traducir'].indexOf(it.type) >= 0 ? '' : ask) + resto + said + link + tabla + ej);
   else cuerpo = note + (LEI ? '' : you) + reglaNote(fb.regla) + vuelve + mas('Why?', en + why + tabla + ej);
   const oir = canSpeak() ? `<button class="btn ghost" data-act="say" data-v="${esc(sayOf(c))}" aria-label="Escuchar">${IC.ear}</button>` : '';
   return `<div class="fb ${cls}${fb.pt && fb.pt.k === 'ok' ? ' come' : ''}" role="status" aria-live="polite"><div class="fb-in"><div class="fb-h"><span class="ic">${cls === 'ok' ? IC.check : res === 'near' ? IC.near : IC.x}</span>${esc(LEI ? '¡Bien!' : fb.head)}</div>
@@ -3357,7 +3376,7 @@ function ownPanel(it, fb) {
 const CALLADO_LS = 'mk-es-callado-v1';
 /* What you say, and the typed answers the app is not sure about, go to Google. Nothing goes before you have said yes (S.g.gem: 1 yes, 0 no, undefined not asked):
    the first tap on a microphone asks, and what that tap was for goes on after a yes. Ajustes can change it. mindOn: typed answers may be checked */
-const dijo = c => (/^c\d{13}-/.test(c.id) ? 'You said' : /^d\d{13}-/.test(c.id) ? 'You wrote' : 'In class you said'); // a correction from the app itself, spoken or written, or one from class
+const dijo = c => (/^(c\d{13}-|du\d)/.test(c.id) ? 'You said' : /^d\d{13}-/.test(c.id) ? 'You wrote' : 'In class you said'); // a correction from the app itself, spoken or written, or one from class
 const mindOn = () => !!S.caps.mind && S.g.gem === 1, dictOn = () => !!S.caps.dict && !(S.caps.dict.byEar && S.g.gem === 0);
 function allowed(what) { if (S.g.gem === 1) return true; S.ask = what; S.sheet = { k: 'permiso' }; renderSheet(); return false; }
 const canTalk = () => { if (S.mudo === 'quota' && S.mudoDay !== dayKey()) S.mudo = ''; if (!S.caps.ear || S.g.gem === 0 || S.mudo || navigator.onLine === false) return false; // mudo: the microphone was refused, or failed twice, since the app was opened
@@ -3490,6 +3509,8 @@ function vSesion() {
   // items you keep missing offer the rule before you answer
   const tip = c.vb ? 'Va en ' + TNAME[c.tn] + '.' : c.why;
   const pista = !done && tip && tough(c.id) && t !== 'genero' && t !== 'libre' ? (ui.hint ? `<p class="pista" lang="${c.vb ? 'es' : 'en'}">${esc(tip)}</p>` : '<button class="link pista-b" data-act="hint">Give me a hint</button>') : '';
+  // the first time something is asked and its module has not been read: the idea in one line, before the attempt
+  const MN = !done && !it.back && (it.kind === 'new' || it.kind === 'verb') && !S.srs[(c.base || c).id] ? modTile(c) : null, idea1 = MN && !mdDia(modVisto(MN.id).d) ? `<p class="pista mod-i" lang="en">${rico(MN.f)}</p>` : '';
   // under "Comprobar" of a typed answer, a way to say "I don't know" without typing junk
   const chk = dis => (done ? '' : ui.m === 'mira' ? '<button class="btn" id="chk" disabled role="status">Lo miro…</button>' : `<button class="btn" data-act="check" id="chk"${dis ? ' disabled' : ''}>Comprobar</button>` + (IDK.indexOf(t) >= 0 ? '<button class="link idk" data-act="idk">I don\'t know</button>' : ''));
   // verbs show only the infinitive: choosing the tense from the sentence is half the exercise
@@ -3526,7 +3547,7 @@ function vSesion() {
       + (done ? '' : ui.shown ? '<div class="row rate" role="group" aria-label="How did it go?"><button class="btn no" data-act="self" data-v="0" lang="en">Not yet</button><button class="btn nr" data-act="self" data-v="2" lang="en">Almost</button><button class="btn ok" data-act="self" data-v="1" lang="en">I said it</button></div>' : `<button class="btn" data-act="show" id="go">Mostrar</button>`);
   }
   body = body.replace(/(<span class="gap"><\/span>)([,.;:?!»)…]+)/, '<span class="nw">$1$2</span>'); // a comma does not start a line
-  return head + cancha + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${pista}${body}</section>` + (done ? fbPanel(it, fb) : '');
+  return head + cancha + `<section class="q" data-type="${t}" data-id="${esc(c.id)}">${qh}${pista || idea1}${body}</section>` + (done ? fbPanel(it, fb) : '');
 }
 function vFin() {
   const d = S.done; if (!d) return vHoy();
@@ -4482,6 +4503,334 @@ function lecSheet(head, id) {
 <p class="lab">Tus herramientas</p><ul class="pasos lec-k">${L.k.map(x => `<li><b lang="es">${esc(x[0])}</b><span lang="en">${esc(x[1])}</span>${say(x[2] === undefined ? x[0].replace(/ · /g, ', ') : x[2])}</li>`).join('')}</ul>
 <p class="note" lang="en">${esc(L.tip)}</p>${go}</div>`;
 }
+/* ---------- understand it first ----------
+   Short modules: the idea, the contrast, how to choose, what slipped for him, and three tries that count for nothing. A round that brings something new, or something that keeps slipping,
+   opens with the module of it, and its questions come right after. All of them are under «Aprender».
+   id; g the group; t the name; en what it is about; r the rules it explains (coach/rules; «n-*» all that begin so); f one line to remember; p the pages:
+     ['i', picture, title, text, [[es, en], ...]]                the idea
+     ['v', title, [picture, words, when, es, en] x 2 or 3, note]  side by side
+     ['t', title, heads or null, rows, note]                     a table; «habl|é» marks the ending, «p[ue]do» the middle, here and in the examples
+     ['q', title, [[question, answer], ...], note]               how to choose
+     ['p', sentence with ___, two options, the right one, en, why it is right, why the other is not]
+   s: the pages of the short version, with which a round opens ('' always, or those of the rule that brought it); without s, the first two and the first two tries.
+   *word* is Spanish. The lesson sync adds more in coach/mods, in the same form, when a class brings a subject none of these explains */
+const MODG = { past: 'Talking about the past', prep: 'Little words: a, por, para, con', art: 'El or la, and what goes with it', verb: 'Everyday verbs', frase: 'Building a sentence', subj: 'Wishes and doubts: que vengas' };
+const MODS0 = [
+{ id: 'eraestaba', g: 'past', t: 'era o estaba', en: 'Two ways to say “was”', r: ['era-estaba', 'estar-lugar', 'estar-listo', 'ser-origen', 'ser-evento'], f: '*Era* is the thing itself: what, what kind, what color. *Estaba* is where it was, or the state it was in: tired, cold, open.', s: { '': [0, 1, 3, 4] }, p: [
+  ['i', '🍨 🥶', 'One “was”, two verbs', 'English says “was” for everything. Spanish asks first: are you describing the _thing itself_, or the _state_ it was in?', [['Mi postre favorito era el helado.', 'My favorite dessert was ice cream.'], ['La sopa estaba fría.', 'The soup was cold.']]],
+  ['v', 'The thing itself, or its state', [['🏷️', 'era', 'The thing itself: what it is, what kind, what color, where from', 'Mi abuela era muy alegre.', 'My grandmother was a cheerful person.'], ['🌡️', 'estaba', 'The state it was in, or where it was', 'Estaba cansada y estaba en casa.', 'She was tired and she was at home.']], 'The same choice as *es* and *está* today. *Era listo*: he was clever. *Estaba listo*: he was ready.'],
+  ['q', 'Ask yourself', [['What was it? What kind? What color?', '*era*'], ['Tired, cold, open, broken?', '*estaba*'], ['Where was the thing or the person?', '*estaba*'], ['Where is the party?', '*es*: a party takes place, *la fiesta es en mi casa*']]],
+  ['p', 'Mi primer coche ___ rojo.', ['era', 'estaba'], 'era', 'My first car was red.', 'Its color is part of the car itself: *era*.', '*Estaba* is for the state it was in, or the place. Its color is part of what it was: *era*.'],
+  ['p', 'Cuando llegué, la cena ya ___ fría.', ['era', 'estaba'], 'estaba', 'When I arrived, dinner was already cold.', 'It had gone cold. That is a state: *estaba*.', 'Dinner is not a cold thing by nature. It had gone cold, and a state takes *estaba*.'],
+  ['p', 'Las llaves ___ en la mesa.', ['eran', 'estaban'], 'estaban', 'The keys were on the table.', 'Where a thing is: always *estar*.', 'You are saying where they were, and that is *estar*: *estaban*.']] },
+{ id: 'pelifoto', g: 'past', t: 'era o fue', en: 'Two past tenses, like a film and a photo', r: ['imperfecto', 'ayer', 'fue-evento', 'eran-las'], f: 'The film was running: *era, tenía, jugaba*. Then something happened: *fue, tuvo, jugó*.', s: { '': [0, 1, 4, 6], 'eran-las': [0, 1, 4, 5] }, p: [
+  ['i', 'linea', 'The film and the photo', 'English has one simple past. Spanish has two. One is the _film_: how things were, what used to happen. The other is the _photo_: one thing that happened, and was over.', []],
+  ['v', 'Which one is it?', [['🎬', 'era, tenía, jugaba', 'The film: background, habits, how things were', 'De niño jugaba al fútbol todos los días.', 'As a kid I played soccer every day.'], ['📸', 'fue, tuvo, jugó', 'The photo: it happened, and it was over', 'Ayer jugué al pádel.', 'Yesterday I played pádel.']]],
+  ['i', 'corte', 'Both in one sentence', 'The film is running, and something happens in the middle of it.', [['Dormía cuando sonó el teléfono.', 'I was sleeping when the phone rang.'], ['Era tarde y perdimos el tren.', 'It was late and we missed the train.']]],
+  ['q', 'Words that give it away', [['siempre, todos los días, de niño, mientras', 'the film: *iba*, I used to go'], ['ayer, anoche, el lunes, una vez, de repente', 'the photo: *fui*, I went'], ['What time was it? How old were you?', 'the film: *eran las diez, tenía seis años*'], ['And in the end, how did the party go?', 'the photo: *fue genial*, it was great']], 'They help, but the question decides: was it going on, or did it happen?'],
+  ['p', 'Cuando era niño, ___ al parque todos los días.', ['iba', 'fui'], 'iba', 'When I was a kid, I went to the park every day.', 'Every day: a habit, so the film.', '*Fui* is one trip to the park. “Every day” is a habit: *iba*.'],
+  ['p', '___ las diez cuando llegué a casa.', ['Eran', 'Fueron'], 'Eran', 'It was ten o\'clock when I got home.', 'The hour is the background: the film.', 'The time is the background, never the event: *eran las diez*.'],
+  ['p', 'La fiesta de ayer ___ genial.', ['era', 'fue'], 'fue', 'Yesterday\'s party was great.', 'The whole party, over and judged: one photo.', '*Era genial* leaves us in the middle of the party, waiting for what happened next. It is over: *fue*.']] },
+{ id: 'yoel', g: 'past', t: '-é o -ó', en: 'Past endings: was it me or him?', r: ['preterito', 'llegue', 'fui-di', 'di-dio'], f: 'It ends in *-é* or *-í*: me. It ends in *-ó*: him or her.', s: { '': [0, 1, 4, 5], llegue: [0, 3, 4, 5], 'fui-di': [0, 2, 4, 6], 'di-dio': [0, 2, 4, 6] }, p: [
+  ['i', '🙋 👉', 'The last letter says who', 'Spanish usually leaves out *yo* and *él*, so the ending does all the work. One letter changes who did it.', [['Lleg[ué] tarde.', 'I arrived late.'], ['Lleg[ó] tarde.', 'He arrived late.']]],
+  ['t', 'The endings', ['', 'hablar', 'comer'], [['yo', 'habl|é', 'com|í'], ['tú', 'habl|aste', 'com|iste'], ['él, ella', 'habl|ó', 'com|ió'], ['nosotros', 'habl|amos', 'com|imos'], ['vosotros', 'habl|asteis', 'com|isteis'], ['ellos', 'habl|aron', 'com|ieron']], '*Vivir* goes like *comer*. Say the end louder: *hablé, habló*. With the weight at the front, *hablo* is “I speak”.'],
+  ['t', 'Four short ones, with no accent', ['', 'yo', 'él, ella', 'ellos'], [['ir, ser', 'fui', 'fue', 'fueron'], ['dar', 'di', 'dio', 'dieron'], ['ver', 'vi', 'vio', 'vieron']], '*Fui* is “I went” and also “I was”. The rest of the sentence tells you which.'],
+  ['i', '✍️', 'Only “yo” changes its spelling', 'To keep the sound, *g* becomes *gu* and *c* becomes *qu* before *-é*. And *z* becomes *c*. Nobody else needs it: *llegó, buscó, empezó*.', [['Llegué, pagué, jugué.', 'I arrived, I paid, I played.'], ['Busqué, saqué.', 'I looked for, I took out.'], ['Empecé, almorcé.', 'I started, I had lunch.']]],
+  ['p', 'Mi hermana ___ paella el domingo.', ['comí', 'comió'], 'comió', 'My sister had paella on Sunday.', 'Somebody else did it: *-ió*.', '*Comí* means “I ate”. For your sister: *comió*.'],
+  ['p', 'Ayer yo ___ con el jefe.', ['hablé', 'habló'], 'hablé', 'Yesterday I spoke with the boss.', 'Me: *-é*.', '*Habló* means “he spoke”. For *yo*: *hablé*.'],
+  ['p', 'Mis padres ___ a Sevilla en mayo.', ['fue', 'fueron'], 'fueron', 'My parents went to Seville in May.', 'Two people: *fueron*.', '*Fue* is one person. Your parents are two: *fueron*.']] },
+{ id: 'tuvehizo', g: 'past', t: 'tuve, hizo, dijo', en: 'Everyday verbs that change in the past', r: ['pret-irregular', 'dijo', 'pidio'], f: 'New front part, and no accent at the end: *tuve, tuvo; hice, hizo; dije, dijo*.', s: { '': [0, 1, 3, 4], dijo: [0, 1, 3, 5], pidio: [0, 2, 3, 4] }, p: [
+  ['i', '🔧', 'One new front part, and the rest follows', 'About a dozen everyday verbs change their front part in the past: *tener* becomes *tuv-*, *hacer* becomes *hic-*. Learn the *yo* form, and the rest follow. The weight stays on the front part, so there is no accent.', [['Ayer tuve mucho trabajo.', 'Yesterday I had a lot of work.'], ['¿Qué hiciste el sábado?', 'What did you do on Saturday?']]],
+  ['t', 'The ones you need most', ['', 'yo', 'él, ella'], [['tener', 'tuv|e', 'tuv|o'], ['estar', 'estuv|e', 'estuv|o'], ['poder', 'pud|e', 'pud|o'], ['poner', 'pus|e', 'pus|o'], ['hacer', 'hic|e', 'hiz|o'], ['venir', 'vin|e', 'vin|o'], ['querer', 'quis|e', 'quis|o'], ['decir', 'dij|e', 'dij|o']], 'The others: *tuviste, tuvimos, tuvisteis, tuvieron*. With *decir, traer* and *conducir*: *dijeron*, not “dijieron”.'],
+  ['t', 'These change only for él and ellos', ['', 'yo', 'él, ella', 'ellos'], [['pedir', 'pedí', 'pidió', 'pidieron'], ['dormir', 'dormí', 'durmió', 'durmieron'], ['leer', 'leí', 'leyó', 'leyeron']]],
+  ['p', 'Ayer no ___ tiempo para comer.', ['tuve', 'tuvo'], 'tuve', 'Yesterday I had no time to eat.', 'Me: *tuve*, with *-e*.', '*Tuvo* is “he had”. For *yo*: *tuve*.'],
+  ['p', 'Mi madre ___ una tarta para la fiesta.', ['hice', 'hizo'], 'hizo', 'My mother made a cake for the party.', 'She: *hizo*. The z only keeps the sound.', '*Hice* is “I made”. For her: *hizo*.'],
+  ['p', 'Mis amigos me ___ la verdad.', ['dijeron', 'dijieron'], 'dijeron', 'My friends told me the truth.', 'After j, the ending is *-eron*.', 'After j the *i* falls out: *dijeron, trajeron*.']] },
+{ id: 'hecho', g: 'past', t: 'he comido, he hecho', en: 'I have eaten, I have done', r: ['perfecto', 'participio', 'puesto', 'echado-hecho', 'esta-manana'], f: 'Always two pieces: *he* + *comido*. And today is *he comido*, yesterday is *comí*.', s: { '': [0, 2, 4, 5], perfecto: [0, 1, 4, 5], 'esta-manana': [0, 3, 4, 6] }, p: [
+  ['i', '🧩', 'Two pieces, always', '“I have eaten” is two words in Spanish too: a small form of *haber*, and the verb in *-ado* or *-ido*. The first piece can never be left out.', [['He comido demasiado.', 'I have eaten too much.'], ['¿Has visto mis llaves?', 'Have you seen my keys?']]],
+  ['t', 'The first piece changes, the second never does', ['', 'haber', 'the verb'], [['yo', 'he', 'habl|ado'], ['tú', 'has', 'com|ido'], ['él, ella', 'ha', 'viv|ido'], ['nosotros', 'hemos', 'trabaj|ado'], ['vosotros', 'habéis', 'ten|ido'], ['ellos', 'han', 'ech|ado']]],
+  ['t', 'Eight to know by heart', null, [['hacer', 'hecho'], ['decir', 'dicho'], ['ver', 'visto'], ['escribir', 'escrito'], ['poner', 'puesto'], ['volver', 'vuelto'], ['abrir', 'abierto'], ['romper', 'roto']], '*Hecho* comes from *hacer*, *echado* from *echar*: *he hecho la cena*, *he echado gasolina*.'],
+  ['v', 'Is that time over yet?', [['☀️', 'he comido', 'Today, this week, this year: not over yet', 'Hoy he comido en casa.', 'Today I ate at home.'], ['🌙', 'comí', 'Yesterday, on Monday, in May: closed', 'Ayer comí en casa.', 'Yesterday I ate at home.']], 'This is how most of Spain says it. In Latin America you will hear *comí* for both.'],
+  ['p', 'Hoy ___ mucho.', ['he trabajado', 'trabajado'], 'he trabajado', 'I have worked a lot today.', 'Both pieces are there: *he* + *trabajado*.', '*Trabajado* alone is half a verb. It needs its *he*.'],
+  ['p', 'Ya he ___ la cena.', ['echado', 'hecho'], 'hecho', 'I have already made dinner.', 'To make is *hacer*, and its form is *hecho*.', '*Echado* is from *echar*, to pour or throw. To make dinner is *hacer*: *hecho*.'],
+  ['p', 'Esta semana ___ dos libros.', ['he leído', 'leí'], 'he leído', 'This week I have read two books.', 'The week is not over: *he leído*.', 'You will hear *leí* in Latin America. In Spain, a week that is not over takes *he leído*.']] },
+{ id: 'porpara', g: 'prep', t: 'por o para', en: 'Two words for “for”', r: ['para', 'para-inf', 'tiempo-para', 'por', 'pagar-por', 'por-medio'], f: '*Para* looks ahead, to the goal. *Por* looks back, to the reason.', s: { '': [0, 1, 3, 4], para: [0, 1, 4, 5] }, p: [
+  ['i', 'meta', 'Ahead or behind?', 'Both can be “for”. *Para* points ahead: what you want to reach. *Por* points back: what made it happen, or what you gave for it.', [['Trabajo para vivir mejor.', 'I work in order to live better.'], ['No salí por la lluvia.', 'I did not go out because of the rain.']]],
+  ['v', 'Side by side', [['🎯', 'para', 'A goal, the person who gets it, a deadline', 'Este regalo es para Lucía.', 'This present is for Lucía.'], ['↩️', 'por', 'A reason, a price, by phone or email', 'Gracias por el regalo.', 'Thank you for the present.']]],
+  ['q', 'Ask yourself', [['In order to do what?', '*para* + verb: *para aprender*'], ['By when?', '*para el viernes*'], ['Because of what? Thanks for what?', '*por la lluvia, gracias por venir*'], ['For how much money?', '*por veinte euros*'], ['By phone, by email?', '*por teléfono, por correo*']], 'That last one is simply one more use of *por*. Transport takes *en*: *en tren*.'],
+  ['p', 'Estudio español ___ hablar con la gente.', ['por', 'para'], 'para', 'I study Spanish to talk with people.', 'It is what you want to reach: *para* + the verb.', 'It is your goal, and it lies ahead: *para hablar*.'],
+  ['p', 'Pagué diez euros ___ la entrada.', ['por', 'para'], 'por', 'I paid ten euros for the ticket.', 'Money given for something: *por*.', 'A price is an exchange, one thing for another: *por*.'],
+  ['p', 'Necesito el informe ___ el lunes.', ['por', 'para'], 'para', 'I need the report by Monday.', 'A deadline lies ahead: *para*.', 'A deadline is a point ahead of you: *para el lunes*.']] },
+{ id: 'aen', g: 'prep', t: 'a, en, al, del', en: 'Going there and being there', r: ['ir-a', 'al-del', 'jugar-a'], f: 'You go *a*, you are *en*. And *a + el* is *al*, *de + el* is *del*.', s: { '': [0, 1, 2, 3] }, p: [
+  ['v', 'Where to, or where?', [['✈️', 'a', 'Where to: the place you are heading for', 'Voy a Madrid.', 'I am going to Madrid.'], ['📍', 'en', 'Where: the place you are in, even if you move around in it', 'Vivo en Madrid.', 'I live in Madrid.']], '*Ir, viajar, volver, llegar* all take *a*: *llegué a casa*. But *entrar* takes *en*: *entré en el bar*.'],
+  ['i', '🧲', 'Two that melt together', '*A + el* becomes *al*, and *de + el* becomes *del*. Only with *el*: *a la, de la, a los* stay as they are.', [['Voy al trabajo.', 'I am going to work.'], ['Salgo del trabajo.', 'I am leaving work.'], ['Jugamos al pádel.', 'We play pádel.']]],
+  ['p', 'En verano viajamos ___ España.', ['a', 'en'], 'a', 'In summer we travel to Spain.', 'The place you are heading for: *a*.', '*Viajar en* is for the means: *en tren*. Where to: *a España*.'],
+  ['p', 'Voy ___ gimnasio tres días a la semana.', ['al', 'a el'], 'al', 'I go to the gym three days a week.', '*A + el* melt into *al*.', 'Those two always melt: *al gimnasio*.'],
+  ['p', 'Llegué ___ casa muy tarde.', ['en', 'a'], 'a', 'I got home very late.', 'Where to: *a*. Arriving counts too.', 'English arrives “in” or “at”. Spanish arrives *a*: *llegué a casa*.']] },
+{ id: 'aquien', g: 'prep', t: 'visitar a tu padre', en: 'The little “a” before a person', r: ['esperar-a', 'sin-prep', 'esperar'], f: 'A person gets *a*, a thing gets nothing. (The *a* in *voy a Madrid* is another one: it means “to”.)', s: { '': [0, 1, 3, 5], esperar: [0, 2, 3, 4] }, p: [
+  ['i', '🧍', 'People get an “a”', 'When the one you call, visit or love is a person, Spanish puts *a* in front. English has nothing there, so it is easy to forget.', [['Llamo [a] mi madre.', 'I call my mother.'], ['¿Conoces [a] Marta?', 'Do you know Marta?']]],
+  ['v', 'Person or thing?', [['🧍', 'a', 'A person, or a pet', 'Visito [a] mi hermana.', 'I visit my sister.'], ['🏛️', 'nothing', 'A thing, or a place you visit', 'Visito el museo.', 'I visit the museum.']], '*A + el* is *al*: *veo al médico*, I see the doctor. *Tener* takes no *a*: *tengo dos hermanos*, I have two brothers.'],
+  ['t', 'And no “for”, “at” or “to”', null, [['esperar', 'to wait for'], ['buscar', 'to look for'], ['mirar', 'to look at'], ['escuchar', 'to listen to'], ['pedir', 'to ask for']], 'The little word is already inside: *espero el metro*, I wait for the subway.'],
+  ['p', 'El domingo visité ___ mi padre.', ['a', '—'], 'a', 'On Sunday I visited my father.', 'A person: *a*.', 'Your father is a person, so he gets his *a*.'],
+  ['p', 'Estamos esperando ___ el autobús.', ['por', '—'], '—', 'We are waiting for the bus.', '*Esperar* already says “wait for”.', '*Esperar* already has “for” inside, and a bus is no person: nothing.'],
+  ['p', 'Quiero ver ___ esa película.', ['a', '—'], '—', 'I want to see that movie.', 'A movie is a thing: nothing.', '*Ver* takes *a* only for a person: *ver a Lucía*. A movie is a thing.']] },
+{ id: 'verbocon', g: 'prep', t: 'casarse con', en: 'Verbs that bring their own little word', r: ['casarse', 'asistir', 'similar', 'sobre', 'unirse', 'darse-cuenta', 'dejar-de', 'verbo-a-de', 'a-partir', 'como'], f: 'Learn the verb and its little word as one piece: *casarse con, dejar de, empezar a*.', s: { '': [0, 2, 3, 5], 'verbo-a-de': [0, 1, 3, 4], 'dejar-de': [0, 1, 3, 4] }, p: [
+  ['i', '🔗', 'One piece, like a full name', 'Some verbs always come with the same little word, and it is often not the English one. You learn the two together.', [['Se casó [con] un médico.', 'She married a doctor.'], ['Me di cuenta [de] que era tarde.', 'I realized that it was late.']]],
+  ['v', 'Into it, or out of it', [['➡️', 'a', 'You go into the action', 'Empiezo [a] entender. Aprendo [a] cocinar.', 'I am starting to understand. I am learning to cook.'], ['⬅️', 'de', 'You come out of it', 'He dejado [de] fumar.', 'I have stopped smoking.']], 'It helps with these verbs. It is not a rule for all of them.'],
+  ['t', 'The other pairs you need', null, [['casarse con', 'to marry'], ['asistir a', 'to attend'], ['unirse a', 'to join'], ['darse cuenta de', 'to realize'], ['trabajar como', 'to work as: *como médico*, no article'], ['una charla sobre', 'a talk about'], ['parecido a, similar a', 'similar to'], ['a partir de', 'from … on']]],
+  ['p', 'Mi prima se casó ___ un italiano.', ['a', 'con'], 'con', 'My cousin married an Italian.', 'You marry _with_ somebody: *casarse con*.', 'In Spanish you marry _with_ somebody: *con*.'],
+  ['p', 'Quiero aprender ___ cocinar.', ['a', '—'], 'a', 'I want to learn to cook.', '*Aprender a* + verb.', 'Before another verb, *aprender* brings its *a*.'],
+  ['p', 'Asistí ___ un congreso.', ['en', 'a'], 'a', 'I attended a conference.', '*Asistir a*: one piece.', 'The pair is *asistir a*, also when you are already sitting there.']] },
+{ id: 'fechas', g: 'prep', t: 'el lunes, en mayo', en: 'Days, dates and times', r: ['fechas', 'ano-dia', 'estamos-a', 'por-la'], f: 'Days take *el*, months and years take *en*, hours take *a las* (*a la una*).', s: { '': [0, 1, 2, 3], 'por-la': [0, 1, 2, 4] }, p: [
+  ['i', '📅', 'On Monday is just “el lunes”', 'English says “on”. Spanish uses the article and nothing else. With *los*, it is every week.', [['Nos vemos el viernes.', 'See you on Friday.'], ['Los viernes ceno fuera.', 'On Fridays I eat out.']]],
+  ['t', 'Who takes what', null, [['el lunes, el 6 de enero', 'on Monday, on January 6'], ['el fin de semana', 'on the weekend'], ['en enero, en 2027', 'in January, in 2027'], ['a las ocho', 'at eight'], ['por la mañana', 'in the morning'], ['a las ocho de la mañana', 'at eight in the morning']], 'Today\'s date: *Estamos a 30 de noviembre*. A date keeps its *el*, a day alone does not: *hoy es el 20 de diciembre, hoy es lunes*.'],
+  ['p', 'Tengo clase ___ lunes.', ['en', 'el'], 'el', 'I have class on Monday.', 'A day takes its article, and no *en*.', 'No *en* with days: *el lunes*.'],
+  ['p', 'El bar abrió ___ 2015.', ['en', 'el'], 'en', 'The bar opened in 2015.', 'Years take *en*.', 'Days take *el*, but years take *en*: *en 2015*.'],
+  ['p', 'Estudio ___ noche.', ['por la', 'en la'], 'por la', 'I study at night.', 'Parts of the day take *por la*.', '*En la noche* is what Latin America says. In Spain: *por la noche*.']] },
+{ id: 'ella', g: 'art', t: 'el o la', en: 'What the ending tells you', r: ['ma', 'ion', 'umbre-is', 'una-a', 'costumbre', 'crisis', 'sur', 'n-*'], f: 'Look at the ending first. If it says nothing, learn the noun with its article.', s: { '': [1, 2, 4, 5] }, p: [
+  ['i', '🏷️', 'The ending tells you, most of the time', 'Every noun is *el* or *la*. You do not have to guess: the last letters usually say it.', [['la canción, la ciudad', 'the song, the city'], ['el viaje, el problema', 'the trip, the problem']]],
+  ['t', 'These are “la”', null, [['-ción, -sión', 'la canción, la decisión'], ['-dad, -tad', 'la ciudad, la libertad'], ['-umbre', 'la costumbre'], ['-is', 'la crisis, la tesis'], ['-a', 'la harina, la conferencia']], 'One exception to keep in mind: *el análisis*.'],
+  ['t', 'These are “el”', null, [['-o', 'el vino, el plato'], ['-or, -aje', 'el color, el viaje'], ['many in -ma', 'el problema, el tema, el sistema'], ['north, south, days', 'el sur, el lunes']], 'Not all in *-ma*: *la cama, la forma, la firma*.'],
+  ['i', '🎭', 'The ones in disguise', 'A few wear the wrong ending. Learn them with a partner, as one piece.', [['la mano, la foto, la moto, la radio', 'they end in -o, and are feminine'], ['el día, el mapa, el planeta, el sofá', 'they end in -a, and are masculine'], ['la ley, la leche, la carne, la nieve, la clave', 'the ending says nothing: learn them']]],
+  ['p', '¿Cuál es ___ problema?', ['la', 'el'], 'el', 'What is the problem?', '*Problema* is one of the *-ma* words that take *el*.', 'It ends in -a, but it goes with *el tema, el sistema, el programa*: *el problema*.'],
+  ['p', 'Es ___ costumbre de aquí.', ['una', 'un'], 'una', 'It is a custom from here.', '*-umbre* is always feminine.', 'The ending *-umbre* is feminine: *una costumbre*.'],
+  ['p', 'Tomamos ___ decisión importante.', ['una', 'un'], 'una', 'We made an important decision.', '*-sión* and *-ción* are feminine.', 'Nouns in *-sión* and *-ción* are feminine: *una decisión*.']] },
+{ id: 'copia', g: 'art', t: 'una buena noche', en: 'Adjectives copy the noun', r: ['adjetivo', 'noche', 'dia', 'a-tonica', 'n-clase', 'mucho', 'ordinal', 'tercer', 'felices', 'esperado'], f: 'Find the noun first. Everything around it copies it.', s: { '': [0, 1, 3, 5], 'a-tonica': [0, 2, 3, 4] }, p: [
+  ['i', '🪞', 'Adjectives are mirrors', 'Whatever the noun is, its adjective is too: feminine or masculine, one or many. Also when it comes much later.', [['una buena noche, un buen día', 'a good night, a good day'], ['Las playas del norte son bonitas.', 'The beaches in the north are pretty.']]],
+  ['t', 'Everything near the noun copies it', ['', 'el', 'la'], [['this', 'este plato', 'esta clase'], ['much', 'mucho tiempo', 'mucha gente'], ['many', 'muchos años', 'muchas horas'], ['good', 'buen|os amigos', 'buen|as noches'], ['fifth', 'el quinto piso', 'la quinta vez']], '*Bueno, primero* and *tercero* lose their *-o* before one masculine noun: *un buen día, el tercer piso*. *Grande* or *feliz* only copy one or many: *feliz Navidad, felices fiestas*.'],
+  ['i', '🥸', 'Water and hunger', '*Agua* and *hambre* take *el* only because “la agua” is hard to say. They are still feminine, and everything else shows it.', [['el agua fría', 'the cold water'], ['Tengo mucha hambre.', 'I am very hungry.']]],
+  ['p', '¡Que tengas una ___ noche!', ['buen', 'buena'], 'buena', 'Have a good night!', '*Noche* is feminine: *buena*.', '*Noche* is feminine, and *una* says so too: *buena*.'],
+  ['p', 'Tengo ___ hambre.', ['mucha', 'mucho'], 'mucha', 'I am very hungry.', '*Hambre* is feminine under its disguise.', '*El hambre* is a disguise. The noun is feminine: *mucha hambre*.'],
+  ['p', 'Las casas del pueblo son muy ___.', ['bonitos', 'bonitas'], 'bonitas', 'The houses in the village are very pretty.', 'It copies *casas*, not *pueblo*.', 'The mirror looks at *las casas*, not at *pueblo*: *bonitas*.']] },
+{ id: 'artgen', g: 'art', t: 'la vida, el jazz', en: 'Where Spanish says “the” and English says nothing', r: ['articulo'], f: 'The thing in general takes its article: *me gusta el jazz*.', s: { '': [0, 1, 2, 3] }, p: [
+  ['i', '🌍', 'All of it takes an article', 'When you speak about something in general, all the jazz, all the people, Spanish adds *el* or *la*. English leaves it out.', [['[La] vida es corta.', 'Life is short.'], ['Me gusta [el] jazz.', 'I like jazz.']]],
+  ['v', 'All of it, or some of it?', [['🌍', 'el, la, los, las', 'All of it, in general', 'El café es caro.', 'Coffee is expensive.'], ['🛒', 'nothing', 'Some of it, no matter how much', 'Quiero café.', 'I want (some) coffee.']]],
+  ['p', 'Me encanta ___ música.', ['—', 'la'], 'la', 'I love music.', 'Music in general: *la música*.', 'You love all of it, music in general: *la música*.'],
+  ['p', '¿Quieres ___ agua?', ['—', 'el'], '—', 'Do you want some water?', 'Some water, not all the water in the world.', 'You are offering some of it, so nothing goes there.'],
+  ['p', '___ gente es muy amable aquí.', ['—', 'La'], 'La', 'People are very friendly here.', 'People in general: *la gente*.', 'A Spanish sentence does not start with a bare noun like that: *la gente*.']] },
+{ id: 'gustar', g: 'verb', t: 'a mi familia le gusta', en: 'Liking works the other way round', r: ['gustar', 'a-gustar'], f: 'The thing does the pleasing. The person gets *a*: *a Marta le gusta el té*.', s: { '': [0, 1, 3, 4] }, p: [
+  ['i', 'gustar', 'The jazz does the work', 'In Spanish you do not like the jazz: the jazz _pleases_ you. So the verb follows the thing, and the person gets *a*.', [['[A] mi hermano [le] gusta el jazz.', 'My brother likes jazz.']]],
+  ['v', 'One thing or several', [['🏖️', 'gusta', 'One thing, or something you do', 'Me gusta la playa. Me gusta nadar.', 'I like the beach. I like swimming.'], ['🏖️🏖️', 'gustan', 'Several things', 'Me gustan las playas del sur.', 'I like the beaches in the south.']]],
+  ['t', 'Who likes it', null, [['(a mí) me', 'gusta el té'], ['(a ti) te', 'gusta el té'], ['a Marta le', 'gusta el té'], ['(a nosotros) nos', 'gusta el té'], ['(a vosotros) os', 'gusta el té'], ['a mis padres les', 'gusta el té']], 'With a name or a noun you need both: *a Marta* and *le*. *Encantar, interesar* and *doler* work the same way.'],
+  ['p', '___ mi hermano le gusta el café.', ['—', 'A'], 'A', 'My brother likes coffee.', 'The person who is pleased gets *a*.', 'Coffee does the pleasing. Your brother receives it, so he needs *a*.'],
+  ['p', 'Me ___ las películas antiguas.', ['gusta', 'gustan'], 'gustan', 'I like old movies.', 'Several movies: *gustan*.', 'The verb follows the movies, not you: *gustan*.'],
+  ['p', 'A mis padres ___ gusta viajar.', ['les', 'le'], 'les', 'My parents like to travel.', 'Two people: *les*.', '*Le* is for one person. Your parents are two: *les*.']] },
+{ id: 'saber', g: 'verb', t: 'saber o conocer', en: 'Two ways to know', r: ['saber-conocer', 'sabia-supe'], f: '*Saber* is in your head. *Conocer* is having met or been there.', s: { '': [0, 2, 3], 'sabia-supe': [0, 1, 3, 4] }, p: [
+  ['v', 'In your head, or in your life', [['🧠', 'saber', 'Facts, and how to do something', 'Sé nadar. Sé dónde vive.', 'I can swim. I know where he lives.'], ['🤝', 'conocer', 'People and places you have met', 'Conozco Sevilla. Conozco a Marta.', 'I know Seville. I know Marta.']], 'How to do something is *saber* + verb, with nothing for “how to”: *sabe cocinar*.'],
+  ['v', 'In the past they change meaning', [['🎬', 'sabía, conocía', 'You already knew', 'Ya lo sabía.', 'I already knew.'], ['📸', 'supe, conocí', 'The moment you found out, or met', 'Ayer conocí a tu hermana.', 'Yesterday I met your sister.']]],
+  ['p', 'Mi madre ___ hacer paella.', ['conoce', 'sabe'], 'sabe', 'My mother knows how to make paella.', 'Knowing how to do something: *saber*.', 'It is a skill, something in her head: *sabe*.'],
+  ['p', '¿___ a mi primo?', ['Sabes', 'Conoces'], 'Conoces', 'Do you know my cousin?', 'A person: *conocer*, with its *a*.', 'You do not know a person like a fact. You have met him: *conoces*.'],
+  ['p', 'Lo ___ ayer, cuando me llamó.', ['supe', 'sabía'], 'supe', 'I found out yesterday, when he called me.', 'The moment you found out: *supe*.', '*Sabía* would mean you knew already. You found out that moment: *supe*.']] },
+{ id: 'infinitivo', g: 'frase', t: 'antes de ir', en: 'The second verb stays whole', r: ['antes-de', 'modal', 'sin'], f: 'After a little word, or after *puedo, debo, prefiero*: the whole verb. *Antes de ir. Prefiero ir.*', s: { '': [0, 1, 2, 3] }, p: [
+  ['i', '🧱', 'Only the first verb works', 'After a little word like *de, para, sin*, or after verbs like *puedo, debo, prefiero*, the next verb stays whole: *ir, comer, salir*. English often uses -ing there. Spanish does not.', [['Antes de ir, llámame.', 'Before going, call me.'], ['Prefiero relajarme en casa.', 'I prefer to relax at home.']]],
+  ['t', 'After these, the whole verb', null, [['antes de', 'salir'], ['después de', 'comer'], ['para', 'aprender'], ['sin', 'reservar'], ['puedo, debo, suelo', 'ir'], ['tengo que', 'trabajar']], 'No extra word after *puedo, debo, suelo*: *debo ir*, not “debo que ir”. The *que* belongs to *tengo que* and *hay que*.'],
+  ['p', 'Después de ___, doy un paseo.', ['comiendo', 'comer'], 'comer', 'After eating, I go for a walk.', 'After *de*: the whole verb.', 'English says “after eating”. Spanish keeps the whole verb: *después de comer*.'],
+  ['p', 'Debes ___ más agua.', ['beber', 'que beber'], 'beber', 'You should drink more water.', '*Deber* + the verb, nothing between.', 'That *que* belongs to *tener que*. *Deber* goes straight to the verb: *debes beber*.'],
+  ['p', 'Entró sin ___ nada.', ['decir', 'dijo'], 'decir', 'He came in without saying anything.', 'After *sin*: the whole verb.', 'After a little word the verb does not change: *sin decir nada*.']] },
+{ id: 'sevoy', g: 'verb', t: 'me quedo, se come', en: 'The little me, te, se', r: ['reflexivo', 'se'], f: 'Some verbs always carry it: *me quedo*. And *se* alone means “people”: *aquí se come bien*.', s: { '': [0, 1, 3, 5], se: [0, 3, 4] }, p: [
+  ['v', 'Two jobs for one little word', [['🪞', 'me, te, se…', 'The verb carries it, and it changes with the person', 'Me levanto a las siete.', 'I get up at seven.'], ['👥', 'se', 'Nobody in particular: people, you, one', 'Aquí se come muy bien.', 'You eat very well here.']]],
+  ['t', 'It changes with the person', null, [['yo', 'me quedo'], ['tú', 'te quedas'], ['él, ella', 'se queda'], ['nosotros', 'nos quedamos'], ['vosotros', 'os quedáis'], ['ellos', 'se quedan']]],
+  ['t', 'With it, another meaning', null, [['ir → irse', 'to go → to leave'], ['dormir → dormirse', 'to sleep → to fall asleep'], ['quedar → quedarse', 'to meet up → to stay'], ['llamar → llamarse', 'to call → to be called']]],
+  ['p', 'Esta noche ___ quedo en casa.', ['me', '—'], 'me', 'Tonight I am staying home.', 'To stay is *quedarse*: *me quedo*.', 'To stay is *quedarse*, and it never goes out without its *me*.'],
+  ['p', 'Eso no ___ hace.', ['se', 'lo'], 'se', 'You just don\'t do that.', 'Nobody in particular: *se*.', '*Eso no lo hace* is “he does not do that”. For people in general: *no se hace*.'],
+  ['p', '¿A qué hora ___ levantas?', ['se', 'te'], 'te', 'What time do you get up?', '*Tú* takes *te*.', '*Se* is for him, her or them. For *tú*: *te levantas*.']] },
+{ id: 'lola', g: 'frase', t: 'lo, la, le', en: 'It, them, and to him or her', r: ['lo-la', 'le'], f: 'What you see, buy or know: *lo, la, los, las*. The one who receives something: *le, les*.', s: { '': [0, 3, 4, 6], le: [1, 3, 4, 6] }, p: [
+  ['i', '🔁', 'A little word for the noun', 'Instead of saying the thing again, use a little word that copies it: *la camisa* becomes *la*, *los platos* become *los*.', [['¿La camisa? La lavo mañana.', 'The shirt? I will wash it tomorrow.'], ['¿Las entradas? Ya las tengo.', 'The tickets? I already have them.']]],
+  ['v', 'The thing, or who gets it', [['📦', 'lo, la, los, las', 'The thing, or the person, you buy, see, know, call', 'Compro las flores. Las compro.', 'I buy the flowers. I buy them.'], ['🎁', 'le, les', 'The person who receives something: a present, some advice', 'Le doy un consejo a mi vecino.', 'I give my neighbor some advice.']], 'People too: *¿Marta? La conozco.* And it is normal to have both *le* and *a mi vecino*.'],
+  ['i', '📎', 'Where it goes', 'Before the verb: *la lavo*. With two verbs you can also stick it to the end of the second one. Both are right.', [['La quiero lavar.', 'I want to wash it.'], ['Quiero lavarla.', 'I want to wash it.']]],
+  ['q', 'Can you say “to him”, “to her”?', [['I give advice _to him_. I recommend the wine _to her_.', 'yes: *le*'], ['I call _her_. I know _him_. I buy _it_.', 'no: *la, lo*']], 'In Spain you will also hear *le* for a man: *le vi ayer*.'],
+  ['p', '¿La chaqueta? ___ compré en Sevilla.', ['Lo', 'La'], 'La', 'The jacket? I bought it in Seville.', '*La chaqueta* becomes *la*.', 'English has one “it”. Spanish copies the noun: *la chaqueta, la compré*.'],
+  ['p', '¿Los platos? Ya ___ he fregado.', ['los', 'las'], 'los', 'The dishes? I have already washed them.', '*Los platos* become *los*.', '*Platos* is masculine and plural: *los*.'],
+  ['p', '___ recomiendo este vino a mi vecina.', ['Le', 'La'], 'Le', 'I recommend this wine to my neighbor.', 'She receives the advice: *le*.', 'The thing recommended is the wine. She receives it: *le*.']] },
+{ id: 'gente', g: 'frase', t: 'la gente es', en: 'One group, one verb', r: ['gente', 'plural'], f: 'One word, one verb: *la gente es, mi familia vive*.', s: { '': [0, 1, 2, 4] }, p: [
+  ['v', 'Count the word, not the heads', [['👥', 'la gente es', 'One group: the verb is singular', 'La gente es simpática.', 'People are friendly.'], ['🧍🧍', 'los amigos son', 'Several, one by one: plural', 'Mis amigos son simpáticos.', 'My friends are friendly.']]],
+  ['t', 'All of these are one', null, [['la gente', 'habla'], ['mi familia', 'vive'], ['todo el mundo (everybody)', 'lo sabe'], ['el equipo', 'gana'], ['nadie', 'contesta']]],
+  ['p', 'La gente ___ mucho en España.', ['sale', 'salen'], 'sale', 'People go out a lot in Spain.', 'One group: *sale*.', 'In English people “are”. In Spanish *la gente* is one word: *sale*.'],
+  ['p', 'Mi familia ___ lejos.', ['viven', 'vive'], 'vive', 'My family lives far away.', 'One family: *vive*.', 'They may be ten, but *familia* is one: *vive*.'],
+  ['p', 'Mis vecinos ___ muy tarde.', ['cenan', 'cena'], 'cenan', 'My neighbors have dinner very late.', 'Several: *cenan*.', 'Here you do count them: *mis vecinos cenan*.']] },
+{ id: 'hay', g: 'verb', t: 'hay, está, tengo', en: 'There is, it is, I have', r: ['hay', 'tener'], f: '*Hay* says that it exists, *está* says where, *tengo* says whose.', s: { '': [0, 2, 3], tener: [0, 1, 3, 4] }, p: [
+  ['v', 'Three small questions', [['❗', 'hay', 'Is there one at all?', 'Hay un bar en la esquina.', 'There is a bar on the corner.'], ['📍', 'está', 'Where is the one we know?', 'El bar está en la esquina.', 'The bar is on the corner.'], ['🤲', 'tengo', 'Who has it?', 'Tengo dos entradas.', 'I have two tickets.']], 'One or many, it is always *hay*.'],
+  ['i', '⚠️', 'Two verbs for “have”', '*Tener* is having something. *Haber* only helps another verb: *he comido*. So never “has una casa”.', [['¿Tienes hermanos?', 'Do you have any siblings?'], ['¿Has comido?', 'Have you eaten?']]],
+  ['p', '___ mucha gente hoy.', ['Está', 'Hay'], 'Hay', 'There are a lot of people today.', 'There is, there are: *hay*.', 'You are saying that they exist, not where someone is: *hay*.'],
+  ['p', 'La farmacia ___ al lado del banco.', ['está', 'hay'], 'está', 'The pharmacy is next to the bank.', 'One we both know, and its place: *está*.', 'With *la*, we already know which one. You say where: *está*.'],
+  ['p', '¿___ tiempo para un café?', ['Has', 'Tienes'], 'Tienes', 'Do you have time for a coffee?', 'To have something: *tener*.', '*Has* needs a second verb: *has comido*. For having time: *tienes*.']] },
+{ id: 'futuro', g: 'verb', t: 'viviré, tendré', en: 'The future: add, do not cut', r: ['futuro', 'tendre'], f: 'The whole verb plus the ending: *vivir + é*.', s: { '': [0, 1, 4], tendre: [0, 2, 5, 6] }, p: [
+  ['i', '🚀', 'Take the whole verb and add', 'In other tenses you cut the *-ar, -er, -ir*. Here you keep it, and hang the ending on it. One set of endings for every verb.', [['escribir → escribiré', 'I will write'], ['hablar → hablará', 'he will speak']]],
+  ['t', 'The endings', null, [['yo', 'vivir|é'], ['tú', 'vivir|ás'], ['él, ella', 'vivir|á'], ['nosotros', 'vivir|emos'], ['vosotros', 'vivir|éis'], ['ellos', 'vivir|án']]],
+  ['t', 'A few lose a piece on the way', null, [['tener', 'tendré'], ['poder', 'podré'], ['hacer', 'haré'], ['decir', 'diré'], ['salir', 'saldré'], ['venir', 'vendré'], ['querer', 'querré'], ['hay', 'habrá (there will be)']]],
+  ['v', 'Do you need it?', [['👟', 'voy a…', 'A plan, or something about to happen', 'Esta noche voy a cenar fuera.', 'Tonight I am going to eat out.'], ['🔮', '-ré', 'A prediction or a promise', 'En 2050 la gente vivirá cien años.', 'In 2050 people will live to a hundred.']], 'In conversation, *voy a* does most of the work.'],
+  ['p', 'Dentro de diez años ___ en la playa.', ['viveré', 'viviré'], 'viviré', 'In ten years I will live at the beach.', '*Vivir*, whole, plus *-é*.', 'The verb is *vivir*, and it goes in whole: *viviré*.'],
+  ['p', 'Mañana ___ sol.', ['hará', 'hacerá'], 'hará', 'It will be sunny tomorrow.', '*Hacer* loses a piece: *haré, hará*.', '*Hacer* is one of the few that shrink: *hará*.'],
+  ['p', 'No ___ ir a la cena.', ['podré', 'poderé'], 'podré', 'I will not be able to go to the dinner.', '*Poder* loses its *e*: *podré*.', '*Poder* drops its *e*: *podré*.']] },
+{ id: 'bienbueno', g: 'frase', t: 'bueno o bien, muy o mucho', en: 'Good and well, very and a lot', r: ['bueno-bien', 'mal-malo', 'mucho-muy', 'mucho-tiempo'], f: '*Bueno* goes with a thing, *bien* with a verb. *Muy* goes before an adjective, *mucho* after a verb.', s: { '': [0, 2, 4], 'mucho-muy': [1, 2, 3], 'mucho-tiempo': [1, 2, 3] }, p: [
+  ['v', 'A thing, or how it is done', [['🍕', 'bueno, malo', 'What a thing or a person is like', 'Es una buena idea.', 'It is a good idea.'], ['🎤', 'bien, mal', 'How something is done, or how you are', 'Canta bien. Estoy bien.', 'She sings well. I am fine.']], '*Bien* and *mal* never change. *Bueno* and *malo* copy the noun.'],
+  ['v', 'Very, or a lot', [['💪', 'muy', 'Before an adjective, and before bien or mal', 'Es muy buena. Canta muy bien.', 'It is very good. She sings very well.'], ['📚', 'mucho', 'After a verb, or before a noun', 'Lee mucho. Tiene mucho tiempo.', 'He reads a lot. He has a lot of time.']]],
+  ['p', 'Mi hermana cocina muy ___.', ['buena', 'bien'], 'bien', 'My sister cooks very well.', 'How she cooks: *bien*.', 'It is about the cooking, not about her: *cocina bien*.'],
+  ['p', 'Viajamos ___.', ['mucho', 'muy'], 'mucho', 'We travel a lot.', 'After a verb: *mucho*.', '*Muy* cannot end the sentence: it needs *bueno, bien, lejos* after it. After a verb: *mucho*.'],
+  ['p', 'Es una película muy ___.', ['mal', 'mala'], 'mala', 'It is a very bad movie.', 'It describes the movie: *mala*.', '*Mal* says how something is done. It describes a movie, so: *mala*.']] },
+{ id: 'botas', g: 'verb', t: 'pido, pedimos', en: 'Verbs that change in the middle', r: ['servir', 'o-ue'], f: 'In these verbs the middle changes for everybody but *nosotros* and *vosotros*.', s: { '': [0, 1, 2, 3] }, p: [
+  ['i', '🥾', 'Where the weight falls', 'In some verbs the vowel changes when you lean on it: *PUE-do*. With *nosotros* and *vosotros* you lean on the ending, *po-DE-mos*, so nothing happens.', [['Puedo, pero no podemos.', 'I can, but we cannot.']]],
+  ['t', 'Three families', ['', 'e → i', 'o → ue', 'e → ie'], [['yo', 'p[i]do', 'p[ue]do', 'p[ie]nso'], ['tú', 'p[i]des', 'p[ue]des', 'p[ie]nsas'], ['él, ella', 'p[i]de', 'p[ue]de', 'p[ie]nsa'], ['nosotros', 'pedimos', 'podemos', 'pensamos'], ['vosotros', 'pedís', 'podéis', 'pensáis'], ['ellos', 'p[i]den', 'p[ue]den', 'p[ie]nsan']], 'Like *pedir*: *servir, seguir, repetir*. Like *poder*: *dormir, volver, encontrar, soler*. Like *pensar*: *querer, empezar, preferir*.'],
+  ['p', 'Nosotros ___ dos cafés.', ['pidimos', 'pedimos'], 'pedimos', 'We order two coffees.', 'With *nosotros* nothing changes.', 'With *nosotros* the weight is on the ending, so the *e* stays: *pedimos*.'],
+  ['p', 'Los viernes ___ cenar fuera.', ['suelo', 'solo'], 'suelo', 'On Fridays I usually eat out.', '*Soler*, o to ue: *suelo*.', 'The verb is *soler*, like *poder*: *suelo*.'],
+  ['p', 'No ___ mis llaves.', ['encontro', 'encuentro'], 'encuentro', 'I can\'t find my keys.', 'You lean on it, so o becomes ue.', '*Encontrar* goes like *poder*: *encuentro*.']] },
+{ id: 'gerundio', g: 'verb', t: 'estoy comiendo', en: 'Right now, and not for plans', r: ['gerundio'], f: '*Estoy comiendo* is this very moment. For plans: *como* or *voy a comer*.', s: { '': [0, 1, 2, 3] }, p: [
+  ['v', 'This moment, or a plan', [['🏃', 'estoy comiendo', 'This very moment', 'Estoy comiendo. Te llamo luego.', 'I am eating. I will call you later.'], ['🗓️', 'como', 'Usually, or a plan', 'Mañana como con Ana.', 'I am having lunch with Ana tomorrow.']], 'English says “I am having lunch tomorrow”. Spanish cannot use *estoy* for that.'],
+  ['t', 'How it is made', null, [['hablar', 'habl|ando'], ['comer', 'com|iendo'], ['vivir', 'viv|iendo'], ['leer', 'le|yendo'], ['dormir', 'durm|iendo']], 'For “right now”, with *estar*: *estoy, estás, está…*'],
+  ['p', 'Ahora mismo estoy ___.', ['trabajar', 'trabajando'], 'trabajando', 'I am working right now.', '*Estar* + *-ando*.', 'After *estoy*, the action takes *-ando*: *trabajando*.'],
+  ['p', 'El sábado ___ con mis padres.', ['ceno', 'estoy cenando'], 'ceno', 'I am having dinner with my parents on Saturday.', 'A plan: the simple present is enough.', 'You are not eating yet. For a plan: *ceno* or *voy a cenar*.'],
+  ['p', 'No puedo hablar, ___ conduciendo.', ['soy', 'estoy'], 'estoy', 'I can\'t talk, I am driving.', 'Going on right now: *estar* + *-iendo*.', 'The “am” of “I am driving” is always *estar*: *estoy conduciendo*.']] },
+{ id: 'elque', g: 'frase', t: 'el bar que me gusta', en: 'The “que” you cannot drop', r: ['que-relativo', 'con-quien'], f: 'English can drop “that”. Spanish never drops *que*.', s: { '': [0, 2, 3], 'con-quien': [1, 3, 4] }, p: [
+  ['i', '🔩', 'The screw that holds it together', 'English says “the bar I like” and “I think it is late”. In Spanish both halves need their *que*, or the sentence falls apart.', [['El bar [que] me gusta está cerca.', 'The bar I like is nearby.'], ['Creo [que] es tarde.', 'I think it is late.']]],
+  ['i', '🚪', 'The little word goes first', 'In a question, *con, de, a, para* go in through the door before the question word. They are never left at the end.', [['¿[Con] quién fuiste?', 'Who did you go with?'], ['¿[De] dónde es?', 'Where is he from?']]],
+  ['p', 'La película ___ vi ayer era larga.', ['—', 'que'], 'que', 'The movie I saw yesterday was long.', 'The two halves need their *que*.', 'English can drop it, Spanish cannot: *la película que vi*.'],
+  ['p', 'Creo ___ Marta tiene razón.', ['que', '—'], 'que', 'I think Marta is right.', '*Creo que*, always.', '“I think she is right”: Spanish says the “that”: *creo que*.'],
+  ['p', '¿___ vas al cine?', ['Quién', 'Con quién'], 'Con quién', 'Who are you going to the movies with?', 'The “with” goes first: *con quién*.', 'The “with” cannot be dropped, nor left for the end: *¿con quién vas?*']] },
+{ id: 'cuanto', g: 'verb', t: 'dura, llevo, hace', en: 'How long, and how long ago', r: ['durar', 'llevar'], f: 'It lasts: *dura*. You have been at it: *llevo*. It is over: *hace*.', s: { '': [0, 1, 2] }, p: [
+  ['v', 'Three ways to count time', [['⏱️', 'dura', 'How long something lasts', 'La película dura dos horas.', 'The movie is two hours long.'], ['⏳', 'llevo', 'How long you have been doing it, still today', 'Llevo dos horas esperando.', 'I have been waiting for two hours.'], ['📅', 'hace', 'How long ago', 'Llegué hace dos años.', 'I arrived two years ago.']]],
+  ['p', 'La clase ___ cincuenta minutos.', ['hace', 'dura'], 'dura', 'The class lasts fifty minutes.', 'How long it lasts: *dura*.', '*Hace cincuenta minutos* is “fifty minutes ago”. It lasts: *dura*.'],
+  ['p', '___ tres años estudiando español.', ['Llevo', 'Soy'], 'Llevo', 'I have been studying Spanish for three years.', 'You started and you still are: *llevo*.', 'English says “I have been”. Spanish _carries_ the time: *llevo tres años*.'],
+  ['p', 'Nos conocimos ___ cinco años.', ['hace', 'dura'], 'hace', 'We met five years ago.', 'How long ago: *hace*.', 'It is about a moment back then: *hace cinco años*.']] },
+{ id: 'subjque', g: 'subj', t: 'quiero que vengas', en: 'When the subjunctive comes out', r: ['no-creo-que', 'creo-que', 'quiero-que', 'quiero-inf', 'es-importante-que', 'recomiendo-que', 'tal-vez', 'que-tengas'], f: 'A fact: *viene*. A wish, a doubt or advice, after *que*: *venga*.', s: { '': [0, 2, 3, 4], 'quiero-inf': [1, 4, 5], 'quiero-que': [0, 1, 4, 5] }, p: [
+  ['i', '💭', 'Two versions of every verb', 'Spanish verbs have a second set of forms, the subjunctive: *viene* becomes *venga*. The usual form says what is so. The second is for what somebody wants, doubts or feels, and it comes after *que*.', [['Sé que [viene].', 'I know he is coming.'], ['Quiero que [venga].', 'I want him to come.']]],
+  ['v', 'Who does what?', [['🧍', 'quiero ir', 'One person: the whole verb', 'Quiero ir a la playa.', 'I want to go to the beach.'], ['👥', 'quiero que vayas', 'Two people: *que* and the subjunctive', 'Quiero que vayas a la playa.', 'I want you to go to the beach.']], 'English says “I want you to go”. Spanish says “I want that you go”: *quiero que vayas*. How to make these forms is a lesson of its own.'],
+  ['q', 'What comes before “que”?', [['Creo que, sé que, es verdad que', 'you say it is so: *viene*'], ['No creo que, dudo que', 'you doubt it: *venga*'], ['Quiero que, espero que', 'you want it: *venga*'], ['Es importante que, es normal que', 'you judge it: *venga*'], ['Te recomiendo que', 'you advise it: *vengas*']], '*Ojalá* and *tal vez* need no *que*: *ojalá venga, tal vez venga*. And a wish to somebody starts with it: *¡Que tengas un buen día!*'],
+  ['p', 'Creo que Lucía ___ razón.', ['tenga', 'tiene'], 'tiene', 'I think Lucía is right.', 'With *creo que* you say it is so: the usual form.', 'With *creo que* you say it is so, even if you are not sure: *tiene*. Only the doubt changes it: *no creo que tenga*.'],
+  ['p', 'Quiero que me ___ la verdad.', ['digas', 'dices'], 'digas', 'I want you to tell me the truth.', 'I want, you tell: two people, a wish.', 'A wish about somebody else, after *que*: *digas*.'],
+  ['p', 'Mañana quiero ___ temprano.', ['que me levante', 'levantarme'], 'levantarme', 'I want to get up early tomorrow.', 'One person: no *que*, the whole verb.', 'I want and I get up: the same person, so the whole verb: *levantarme*.']] },
+{ id: 'subjforma', g: 'subj', t: 'que hable, que coma', en: 'How to build the subjunctive', r: ['subj-trabaje', 'subj-tenga', 'subj-vuelva', 'subj-pida', 'subj-llegue', 'subj-formas', 'haya-haga'], f: 'From *yo*, and swap the vowel: *hablo, hable; tengo, tenga*.', s: { '': [0, 2, 3, 5, 6], 'haya-haga': [0, 4, 7, 6], 'subj-trabaje': [0, 1, 5, 6] }, p: [
+  ['i', '🔀', 'Take “yo” and swap the vowel', 'Start from the *yo* form, drop the *-o*, and put the other vowel: *-ar* verbs take *e*, *-er* and *-ir* verbs take *a*.', [['hablo → que hable', 'that he speaks'], ['tengo → que tenga', 'that he has']]],
+  ['t', 'The endings', ['', 'hablar', 'comer'], [['yo', 'habl|e', 'com|a'], ['tú', 'habl|es', 'com|as'], ['él, ella', 'habl|e', 'com|a'], ['nosotros', 'habl|emos', 'com|amos'], ['vosotros', 'habl|éis', 'com|áis'], ['ellos', 'habl|en', 'com|an']], '*Yo* and *él* are the same.'],
+  ['t', 'It works for the strange ones too', ['', 'yo', 'que él'], [['hablar', 'habl|o', 'habl|e'], ['comer', 'com|o', 'com|a'], ['tener', 'teng|o', 'teng|a'], ['hacer', 'hag|o', 'hag|a'], ['decir', 'dig|o', 'dig|a'], ['volver', 'vuelv|o', 'vuelv|a']], 'Some change a letter to keep the sound: *llegue, busque*. With *nosotros*, *volver, poder* and *pensar* go back to the old middle: *volvamos, podamos, pensemos*.'],
+  ['t', 'Six that go their own way', null, [['ser', 'sea'], ['estar', 'esté'], ['ir', 'vaya'], ['saber', 'sepa'], ['dar', 'dé'], ['haber', 'haya']]],
+  ['v', 'Haya or haga?', [['📦', 'haya', 'From *hay*: there is', 'Espero que haya pan.', 'I hope there is bread.'], ['☀️', 'haga', 'From *hacer*: do, make, the weather', 'Espero que haga sol.', 'I hope it is sunny.']]],
+  ['p', 'Espero que ___ bien.', ['estás', 'estés'], 'estés', 'I hope you are well.', '*Estar* is one of the six: *esté, estés*.', 'After *espero que*, the subjunctive: *estés*.'],
+  ['p', 'No creo que Ana ___ a la fiesta.', ['vaya', 'va'], 'vaya', 'I don\'t think Ana is going to the party.', '*Ir* goes its own way: *vaya*.', 'You doubt it, so the subjunctive of *ir*: *vaya*.'],
+  ['p', 'No creo que Luis ___ la cena hoy.', ['haya', 'haga'], 'haga', 'I don\'t think Luis is making dinner today.', 'To make is *hacer*: *haga*.', '*Haya* comes from *hay*, “there is”. To make dinner is *hacer*: *haga*.']] },
+{ id: 'cuando', g: 'subj', t: 'cuando llegue', en: '“When” about the future', r: ['cuando-subj', 'a-no-ser'], f: 'It has not happened yet: *cuando llegue*. It always happens: *cuando llego*.', s: { '': [0, 2, 3], 'a-no-ser': [1, 2, 4] }, p: [
+  ['v', 'Has it happened yet?', [['🔮', 'cuando llegue', 'Not yet: it is still to come', 'Te llamo cuando llegue.', 'I will call you when I get there.'], ['🔁', 'cuando llego', 'It happens every time', 'Siempre te llamo cuando llego.', 'I always call you when I get there.']], 'Never “te llamo cuando llegaré”. If it already happened: *cuando llegué*, with the weight on the end.'],
+  ['i', '⏳', 'Others that do the same', 'All of these look ahead, so they take the subjunctive too. *A no ser que* always does.', [['En cuanto llegue, te aviso.', 'As soon as I get there, I will let you know.'], ['Iremos, a no ser que llueva.', 'We will go, unless it rains.']]],
+  ['p', 'Cuando ___ dinero, viajaré a Japón.', ['tendré', 'tenga'], 'tenga', 'When I have money, I will travel to Japan.', 'Still to come: *tenga*.', 'After *cuando* never the future. Not yet true: *tenga*.'],
+  ['p', 'Cuando ___ a casa, siempre ceno algo.', ['llego', 'llegue'], 'llego', 'When I get home, I always eat something.', '*Siempre*: it happens every time.', 'It happens every day, so there is nothing to wait for: *llego*.'],
+  ['p', 'Saldremos, a no ser que ___.', ['llueve', 'llueva'], 'llueva', 'We will go out, unless it rains.', '*A no ser que* always takes it.', '*A no ser que* always takes the subjunctive: *llueva*.']] }
+];
+const MODS_LS = 'mk-es-mods-v1', modTx = (x, n) => typeof x === 'string' && x.trim() !== '' && x.length <= n;
+/* one from the sync is taken only when it is whole: what is missing would be a hole on the screen */
+function okMod(m) {
+  if (!m || !/^[a-z0-9-]{2,24}$/.test(m.id || '') || !MODG[m.g] || !modTx(m.t, 40) || !modTx(m.en, 90) || !modTx(m.f, 200) || !Array.isArray(m.r) || !Array.isArray(m.p) || m.p.length < 3 || m.p.length > 9) return false;
+  const par = (L, n) => Array.isArray(L) && L.length && L.every(r => Array.isArray(r) && r.length >= n && r.every(c => typeof c === 'string' && c.length <= 160));
+  return m.p.some(x => x && x[0] === 'p') && m.p.every(x => Array.isArray(x) && (x[0] === 'i' ? modTx(x[2], 90) && modTx(x[3], 400) && (!x[4] || !x[4].length || par(x[4], 2)) : x[0] === 'v' ? modTx(x[1], 90) && par(x[2], 5) && x[2].length <= 3 : x[0] === 't' ? modTx(x[1], 90) && (!x[2] || Array.isArray(x[2])) && par(x[3], 2) : x[0] === 'q' ? modTx(x[1], 90) && par(x[2], 2)
+    : x[0] === 'p' && modTx(x[1], 120) && x[1].split('___').length === 2 && Array.isArray(x[2]) && x[2].length === 2 && x[2][0] !== x[2][1] && x[2].indexOf(x[3]) >= 0 && [4, 5, 6].every(i => modTx(x[i], 260))));
+}
+let MODS = MODS0;
+function setMods(P) { const L = (P && Array.isArray(P.list) ? P.list : []).filter(okMod).slice(0, 80), ids = new Set(L.map(m => m.id)); MODS = L.length ? L.concat(MODS0.filter(m => !ids.has(m.id))) : MODS0; }
+const modId = id => MODS.find(m => m.id === id) || null, modDeRegla = (m, r) => m.r.some(x => x === r.id || (x.slice(-1) === '*' && r.id.indexOf(x.slice(0, -1)) === 0));
+/* the module of a rule: the one the sync names (m), or the one that lists it */
+const modOf = r => (r ? (r.m && modId(r.m)) || MODS.find(m => modDeRegla(m, r)) || null : null), modTile = c => (c ? modOf(RULEOF.get((c.base || c).id)) : null);
+/* what he has read: S.g.md {id: {d the last day read to its end, n how often, a the last day a round opened with it, s the day he put it off}} */
+const mdAll = () => (obj(S.g.md) ? S.g.md : (S.g.md = {})), modVisto = id => (obj(S.g.md) && obj(S.g.md[id]) ? S.g.md[id] : {}), mdMark = (id, k) => { const L = mdAll(), v = obj(L[id]) ? L[id] : (L[id] = {}); v[k] = dayKey(); if (k === 'd') v.n = (Number(v.n) || 0) + 1; S.g.t = Date.now(); persist(); }, mdDia = k => (/^\d{4}-\d{2}-\d{2}$/.test(k || '') ? keyNum(k) : 0);
+function mergeMods(r) { if (!obj(r.md)) return; const L = mdAll(); for (const id in r.md) { const a = r.md[id]; if (!obj(a) || !/^[a-z0-9-]{2,24}$/.test(id)) continue; const b = obj(L[id]) ? L[id] : (L[id] = {}); ['d', 'a', 's'].forEach(k => { if (mdDia(a[k]) > mdDia(b[k])) b[k] = a[k]; }); b.n = Math.max(Number(b.n) || 0, Number(a.n) || 0); } }
+/* is it time for it? Not read yet, or read a week ago and its rule has slipped again since. Put off: three days of peace */
+function modToca(m, K) {
+  const v = modVisto(m.id), t = dayNum(); if (mdDia(v.s) && t - mdDia(v.s) < 3) return false; if (!mdDia(v.d)) return true;
+  return t - mdDia(v.d) >= 7 && RULES.some(r => { const k = K.get(r.id); return k && k.st === 'no' && k.no > mdDia(v.d) && modOf(r) === m; });
+}
+/* the module a round opens with: that of its newest or most slippery questions, one a round and two a day. pref: the one the home screen has announced */
+function modDe(q, pref) {
+  if (!RULES.length || !q || !q.length) return null; const hoy = dayKey(); if (Object.keys(mdAll()).filter(id => modVisto(id).a === hoy).length >= 2) return null;
+  const K = knowAll(), hot = new Set(planList('hot')), W = new Map();
+  q.forEach(x => { if (!modMueve(x)) return; const id = (x.c.base || x.c).id, r = RULEOF.get(id), m = modOf(r), k = m && K.get(r.id); if (!k || k.st === 'si') return; const n = (S.srs[id] ? 0 : 2) + (hot.has(id) ? 3 : 0) + (k.st === 'no' ? 2 : k.bad ? 1 : 0); if (n >= 2) W.set(m, (W.get(m) || 0) + n); });
+  const L = Array.from(W.keys()).filter(m => modToca(m, K)); return L.find(m => m.id === pref) || L.sort((a, b) => W.get(b) - W.get(a))[0] || null;
+}
+const modMueve = x => !x.back && ['new2', 'retry', 'libre', 'check'].indexOf(x.kind) < 0 && x.type !== 'oir' && x.type !== 'dictado';
+/* its questions come first, right after it: at the start, second and fourth, and never the keyboard to begin with */
+function modJunta(q, m) {
+  const typed = x => (['vtype', 'escribir', 'traducir', 'caza'].indexOf(x.type) >= 0 ? 1 : 0), L = q.filter(x => modMueve(x) && modTile(x.c) === m).sort((a, b) => typed(a) - typed(b)).slice(0, 3);
+  L.forEach(x => q.splice(q.indexOf(x), 1)); L.forEach((x, i) => q.splice(Math.min([0, 1, 3][i], q.length), 0, x)); return q;
+}
+/* a round about one module: what has not been asked yet, the latest first, and what is weakest */
+function buildMod(id) {
+  const m = modId(id); if (!m) return []; const C = RULES.filter(r => modOf(r) === m).reduce((L, r) => L.concat(r.ids), []).filter(known).map(item).filter(c => c && !c.off && !isVida(c));
+  const neu = C.filter(c => !S.srs[c.id]).sort((a, b) => tileDay(b) - tileDay(a)).slice(0, 4), seen = C.filter(c => S.srs[c.id]).sort((a, b) => ((isDue(b.id) ? 1 : 0) - (isDue(a.id) ? 1 : 0)) || (boxOf(a.id) - boxOf(b.id)) || ((S.srs[a.id].l || 0) - (S.srs[b.id].l || 0)));
+  const out = neu.map(c => ({ c, type: c.vb ? 'elegir' : typeFor(c, 0), kind: c.vb ? 'verb' : 'new' })).concat(seen.slice(0, 8 - neu.length).map(c => varied({ c, type: typeFor(c), kind: isDue(c.id) ? 'rev' : 'early' }))), q = arrange(out);
+  for (const c of out.map(x => x.c.base || x.c)) for (let i = 0; i < varN(c.id) && q.length < 6; i++) { const x = withVar(c, i); if (!q.some(y => full(y.c) === full(x))) q.push({ c: x, type: recallType(x) || 'elegir', kind: 'new2' }); }
+  return q;
+}
+const modFoco = f => { const m = /^mod:(.+)$/.exec(String(f || '')); return m ? modId(m[1]) : null; };
+/* ---------- its pages ---------- */
+const rico = t => esc(t || '').replace(/\*([^*]+)\*/g, '<b lang="es">$1</b>').replace(/_([^_]+)_/g, '<em>$1</em>').replace(/\[([^\]]+)\]/g, '<mark>$1</mark>'), cel = t => rico(t).replace(/^([^|]*)\|(.+)$/, '$1<mark>$2</mark>');
+/* his own mistakes about it, the latest first: they say more than any example */
+const modTuyos = m => { const seen = new Set(); return CARDS.filter(c => c && c.t === 'gap' && !c.off && !isVida(c) && typeof c.said === 'string' && c.said.trim() && c.said.length <= 90 && modTile(c) === m).sort((a, b) => (cardDate(b) > cardDate(a) ? 1 : cardDate(b) < cardDate(a) ? -1 : 0)).filter(c => { const k = norm(c.said); if (seen.has(k)) return false; seen.add(k); return true; }); };
+function modPages(m) {
+  const o = S.mod && S.mod.id === m.id ? S.mod : null, corto = !!o && o.de === 'ronda' && !o.todo; let P = m.p, T = modTuyos(m);
+  if (corto) { // about a minute: what the rule that brought it needs, and of his mistakes only one about that same rule that the round is not about to ask, or the answer would be on this very page
+    const s = obj(m.s) ? m.s[o.r] || m.s[''] : null, t1 = m.p.filter(x => x[0] !== 'p').slice(0, 2), t2 = m.p.filter(x => x[0] === 'p').slice(0, 2), L = Array.isArray(s) ? s.map(i => m.p[i]).filter(Boolean) : []; P = L.some(x => x[0] === 'p') && L.some(x => x[0] !== 'p') ? L : t1.concat(t2);
+    const q = new Set(S.run ? S.run.q.map(x => (x.c.base || x.c).id) : []); T = T.filter(c => !q.has(c.id) && (RULEOF.get(c.id) || {}).id === o.r).slice(0, 1);
+  } else T = T.slice(0, 2);
+  return P.filter(x => x[0] !== 'p').concat(T.length ? [['y', T]] : [], P.filter(x => x[0] === 'p'), [['f', m.f]]);
+}
+const ej = (es, en, k) => `<button class="mod-ej${k ? ' ' + k : ''}"${canSpeak() ? ` data-act="say" data-v="${esc(es.replace(/\s*→\s*(que )?/g, ', $1').replace(/[*[\]]/g, ''))}"` : ' disabled'}><span><b lang="es">${rico(es)}</b><small lang="en">${rico(en)}</small></span>${canSpeak() ? IC.ear : ''}</button>`;
+const PINT = {
+  linea: () => `<svg class="mod-s" viewBox="0 0 320 148" role="img" aria-label="The film is a long wave. The photo is one point."><text x="8" y="20" class="a">🎬 era, tenía, jugaba</text><path class="o" d="M10 50q12-22 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/><text x="8" y="98" class="b">📸 fue, tuvo, jugó</text><path class="r" d="M10 128h300"/><circle class="p" cx="206" cy="128" r="11"/></svg>`,
+  corte: () => `<svg class="mod-s" viewBox="0 0 320 120" role="img" aria-label="Sleeping is a wave, and the phone is a point on it."><path class="o" d="M10 62q12-22 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/><circle class="p" cx="202" cy="62" r="11"/><text x="60" y="104" class="a">😴 dormía</text><text x="202" y="28" class="b" text-anchor="middle">☎️ sonó</text></svg>`,
+  meta: () => `<svg class="mod-s" viewBox="0 0 320 124" role="img" aria-label="Por points back to the reason, para points ahead to the goal."><text x="30" y="60" class="e">🌧️</text><text x="160" y="60" class="e">🧍</text><text x="290" y="60" class="e">🎯</text><path class="r2" d="M132 50H66m10-9l-11 9l11 9"/><path class="r2 z" d="M190 50h64m-10-9l11 9l-11 9"/><text x="99" y="30" class="b" text-anchor="middle">por</text><text x="222" y="30" class="a" text-anchor="middle">para</text><text x="30" y="98" class="n">reason</text><text x="290" y="98" class="n">goal</text></svg>`,
+  gustar: () => `<svg class="mod-s" viewBox="0 0 320 124" role="img" aria-label="The jazz pleases my brother."><text x="50" y="62" class="e">🎷</text><text x="268" y="62" class="e">🧍</text><path class="r2 z" d="M88 50h138m-10-9l11 9l-11 9"/><text x="157" y="32" class="a" text-anchor="middle">le gusta</text><text x="50" y="100" class="n">el jazz</text><text x="268" y="100" class="n">a mi hermano</text></svg>`
+};
+function modCuerpo(x, i, o) {
+  const T = t => `<h1>${esc(t)}</h1>`, nota = t => (t ? `<p class="mod-n" lang="en">${rico(t)}</p>` : '');
+  if (x[0] === 'i') return (Object.prototype.hasOwnProperty.call(PINT, x[1]) ? PINT[x[1]]() : x[1] ? `<p class="mod-e" aria-hidden="true">${esc(x[1])}</p>` : '') + T(x[2]) + `<p class="mod-t" lang="en">${rico(x[3])}</p>` + (x[4] || []).map(e => ej(e[0], e[1])).join('');
+  if (x[0] === 'v') return T(x[1]) + x[2].map((c, j) => `<div class="mod-v v${j}"><span class="ico" aria-hidden="true">${esc(c[0])}</span><div><b lang="${c[1] === 'nothing' ? 'en' : 'es'}">${rico(c[1])}</b><p lang="en">${rico(c[2])}</p></div>${ej(c[3], c[4])}</div>`).join('') + nota(x[3]);
+  if (x[0] === 't') return T(x[1]) + `<table class="mod-g${x[2] ? '' : ' dos'}${x[3][0].length > 3 ? ' ancha' : ''}">${x[2] ? `<thead><tr>${x[2].map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>` : ''}<tbody>${x[3].map(r => `<tr>${r.map((c, j) => (j ? `<td>${cel(c)}</td>` : `<th scope="row">${cel(c)}</th>`)).join('')}</tr>`).join('')}</tbody></table>` + nota(x[4]);
+  if (x[0] === 'q') return T(x[1]) + `<dl class="mod-q">${x[2].map(r => `<div><dt>${rico(r[0])}</dt><dd>${rico(r[1])}</dd></div>`).join('')}</dl>` + nota(x[3]);
+  if (x[0] === 'y') return `<p class="mod-e" aria-hidden="true">🫣</p>` + T('Where it got you') + x[1].map(c => `<div class="mod-y"><p>${/^(c|du)\d/.test(c.id) ? 'You said' : /^d\d{13}-/.test(c.id) ? 'You wrote' : 'In class'}, ${esc(dEn(cardDate(c)))}: <s lang="es">${esc(c.said)}</s></p><p class="si" lang="es">${markedFull(c)}</p>${c.why && !/direct object|infinitive|preposition|preterite|imperfect|participle|pronoun|subjunctive|indicative|compound|object|gerund/i.test(c.why) ? `<small lang="en">${esc(c.why)}</small>` : ''}</div>`).join('');
+  if (x[0] === 'f') return `<div class="mod-yo big">${cafe('f')}</div>` + T('In one line') + `<p class="mod-f" lang="en">${rico(x[1])}</p>`;
+  const r = o.v[i], bien = r === x[3], P = x[1].split('___'), pon1 = x[3] === '—' ? '' : `<mark>${esc(x[3])}</mark>`, junto = (a, b) => (x[3] === '—' && r != null ? a.replace(/\s$/, '') + (/^\s/.test(b) ? b : ' ' + b) : null);
+  return `<div class="mod-yo">${cafe(r == null ? 'n' : bien ? 'f' : 'o')}</div><p class="sent" lang="es">${r == null ? esc(P[0]) + '<span class="nw"><span class="gap"></span>' + esc((/^[,.;:?!]+/.exec(P[1]) || [''])[0]) + '</span>' + esc(P[1].replace(/^[,.;:?!]+/, '')) : junto(P[0], P[1]) != null ? esc(junto(P[0], P[1]).trim()) : esc(P[0]) + pon1 + esc(P[1])}</p><p class="mod-c" lang="en">${esc(x[4])}</p>
+<div class="opts two">${x[2].map(v => `<button class="opt${r == null ? '' : v === x[3] ? ' right' : v === r ? ' wrong' : ' dim'}" data-act="modopt" data-v="${esc(v)}"${r == null ? '' : ' disabled'} lang="${v === '—' ? 'en' : 'es'}">${v === '—' ? 'nothing' : esc(v)}</button>`).join('')}</div>
+${r == null ? '<p class="gris" lang="en">Just a try. It does not count.</p>' : `<p class="mod-r ${bien ? 'ok' : 'no'}" role="status" lang="en"><b lang="es">${bien ? '¡Eso es!' : 'Aquí no.'}</b> ${rico(bien ? x[5] : x[6])}</p>`}`;
+}
+/* S.mod: {id, i the page, de: ronda (it opens a round), sesion (from an answer) or lista, v: {page: what he tapped}} */
+function vModulo() {
+  const o = S.mod, m = o && modId(o.id); if (!m) return vHoy(); const P = modPages(m), n = P.length, i = o.i = clamp(o.i, 0, n - 1), x = P[i], ult = i === n - 1, espera1 = x[0] === 'p' && o.v[i] == null;
+  const btn = !ult ? 'Seguir' : o.de === 'ronda' ? '¡A comer!' : o.de === 'sesion' ? 'Volver' : 'Practicar';
+  return `<div class="run-top"><button class="ib" data-act="quit" aria-label="Leave">${IC.x}</button><div class="mod-p" role="img" aria-label="Page ${i + 1} of ${n}">${P.map((y, j) => `<i class="${j < i ? 'ya' : j === i ? 'aqui' : ''}"></i>`).join('')}</div>${o.de === 'ronda' && !ult ? '<button class="link mod-k" data-act="modsalta" lang="en">Skip lesson</button>' : ''}</div>
+<section class="mod" data-id="${esc(m.id)}" data-p="${x[0]}"><p class="eyebrow">${i ? `<span lang="es">${esc(m.t)}</span>` : (o.de === 'ronda' ? 'First, understand it: ' : '') + `<span lang="es">${esc(m.t)}</span>`}</p>${modCuerpo(x, i, o)}</section>
+<div class="mod-b">${espera1 ? '' : `<button class="btn gold" data-act="modsigue" id="go">${btn}</button>`}<span class="links">${i ? '<button class="link" data-act="modatras" lang="en">Back</button>' : ''}${ult && o.de === 'lista' ? '<button class="link" data-act="quit" lang="en">Done</button>' : ''}${ult && o.de === 'ronda' && !o.todo && n < m.p.length + 1 ? '<button class="link" data-act="modtodo" lang="en">Show me the whole lesson</button>' : ''}</span></div>`;
+}
+/* the rule for which a round opens with it: that of its first question */
+const modRegla = (q, m) => { const x = q.find(y => modTile(y.c) === m); return x ? RULEOF.get((x.c.base || x.c).id).id : ''; };
+function modAbre(id, de) { if (!modId(id)) return false; S.mod = { id, i: 0, de, v: {}, r: de === 'ronda' && S.run ? modRegla(S.run.q, modId(id)) : '' }; setView('modulo'); return true; }
+/* back to what it interrupted, or on to its questions */
+function modSale(ok) {
+  const o = S.mod; if (!o) return; S.mod = null; try { hush(); } catch (e) { /* nothing was being read */ }
+  if (o.de === 'sesion' && S.run) return setView('sesion');
+  if (o.de === 'ronda' && S.run) { const r = S.run; r.mod = ''; r.t0 = Date.now(); saveRun(); setView('sesion'); const it = r.q[r.i]; if (it && (it.type === 'dictado' || it.type === 'oir')) speak(sayOf(it.c)); return; } // still inside the tap
+  if (ok) { startSession('mod:' + o.id); if (S.run) return; } setView('aprender');
+}
+const MOD_ACT = {
+  modabre(b) { const de = b.dataset.v === 'sesion' && S.run ? 'sesion' : 'lista'; S.sheet = null; if (de === 'lista') leave(); modAbre(b.dataset.id, de); },
+  modsigue() { const o = S.mod, m = o && modId(o.id); if (!m) return setView('hoy'); const P = modPages(m); if (P[o.i] && P[o.i][0] === 'p' && o.v[o.i] == null) return; if (o.i >= P.length - 1) return modSale(true); o.i++; sfx('tap'); if (o.i === P.length - 1) mdMark(m.id, 'd'); render(); window.scrollTo(0, 0); },
+  modtodo() { const o = S.mod; if (!o || o.de !== 'ronda' || o.todo) return; o.todo = 1; o.i = 0; o.v = {}; render(); window.scrollTo(0, 0); },
+  modatras() { const o = S.mod; if (!o || !o.i) return; o.i--; render(); window.scrollTo(0, 0); },
+  modopt(b) { const o = S.mod, m = o && modId(o.id); if (!m) return; const x = modPages(m)[o.i]; if (!x || x[0] !== 'p' || o.v[o.i] != null || x[2].indexOf(b.dataset.v) < 0) return; o.v[o.i] = b.dataset.v; const si = b.dataset.v === x[3]; sfx(si ? 'ok' : 'near'); buzz(si ? 14 : [20, 40, 20]); render(); const g = $('#go'); if (g && g.scrollIntoView) g.scrollIntoView({ block: 'nearest' }); },
+  modsalta() { const o = S.mod; if (o) { mdMark(o.id, 's'); modSale(false); } }
+};
+/* ---------- all of them ---------- */
+function modFila(m) { const v = modVisto(m.id); return `<button class="fila" data-act="modabre" data-id="${esc(m.id)}">${mdDia(v.d) ? IC.check : IC.luz}<span><b lang="es">${esc(m.t)}</b><small lang="en">${esc(m.en)}</small></span><i aria-hidden="true">›</i></button>`; }
+/* the ones that would help most now: what the coach calls hot, then what slips, and only if not read since */
+function modAhora() {
+  const K = knowAll(), W = new Map(), F = new Map(), t = dayNum(), no = new Set(MODS.filter(m => { const v = modVisto(m.id); return mdDia(v.d) && t - mdDia(v.d) < 7; }));
+  planList('hot').forEach((id, i) => { const r = RULEOF.get(id), k = r && K.get(r.id), m = k && k.st !== 'si' ? modOf(r) : null; if (m) W.set(m, Math.max(W.get(m) || 0, 4 - i / 10)); });
+  RULES.forEach(r => { const k = K.get(r.id), m = k.st === 'no' || (k.st === 'ver' && k.bad) ? modOf(r) : null; if (m) F.set(m, (F.get(m) || 0) + (k.st === 'no' ? .5 : .1)); }); // many slips in one module never pass before what he struggles with now
+  F.forEach((v, m) => { if (!W.has(m)) W.set(m, Math.min(2, v)); });
+  return Array.from(W.keys()).filter(m => !no.has(m)).sort((a, b) => W.get(b) - W.get(a)).slice(0, 3);
+}
+function vAprender() {
+  const A = modAhora(), lec = Object.keys(LEC).filter(k => !LEC[k].cat);
+  return atras('Aprender') + `<p class="gris" lang="en">Understand it first, then practise. One or two minutes each.</p>${A.length ? `<p class="lab" lang="en">For you now</p><section class="lista">${A.map(modFila).join('')}</section>` : ''}
+${Object.keys(MODG).map(g => { const L = MODS.filter(m => m.g === g), n = L.filter(m => mdDia(modVisto(m.id).d)).length; return L.length ? `<details class="card pleg"><summary lang="en">${esc(MODG[g])}<small>${n ? n + ' of ' + L.length + ' read' : L.length}</small></summary><section class="lista">${L.map(modFila).join('')}</section></details>` : ''; }).join('')}
+<details class="card pleg"><summary lang="en">Speaking<small>${lec.length}</small></summary><section class="lista">${lec.map(k => `<button class="fila" data-act="sheet" data-k="lec" data-id="${k}">${IC.mic}<span><b lang="es">${esc(LEC[k].t)}</b><small lang="en">${esc(LEC[k].en)}</small></span><i aria-hidden="true">›</i></button>`).join('')}</section></details>`;
+}
 /* the buttons of the talk */
 const CAM_ACT = {
   minuto() { startMode('habla', 'cam'); },
@@ -5295,10 +5644,10 @@ function tripFinishView(d) {
 }
 
 /* ---------- render ---------- */
-const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: () => atras('Clases') + vClases(), mosaico: () => atras('Tu vocabulario') + vMosaico(), frases: () => atras('Frases de España') + vFrases(), pasaporte: vPassport, viaje: vTrip, charla: vCharla, mas: vMas, tapas: vTapas };
+const VIEWS = { hoy: vHoy, sesion: vSesion, fin: vFin, sprint: vSprint, habla: vHabla, sonidos: vSonidos, verbos: vVerbos, historias: vHistorias, historia: vHistoria, clases: () => atras('Clases') + vClases(), mosaico: () => atras('Tu vocabulario') + vMosaico(), frases: () => atras('Frases de España') + vFrases(), pasaporte: vPassport, viaje: vTrip, charla: vCharla, mas: vMas, tapas: vTapas, modulo: vModulo, aprender: vAprender };
 function render() {
   const run = S.view !== 'hoy', app = $('#app');
-  app.className = (run ? 'in-run' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
+  app.className = (run ? 'in-run' : '') + (S.view === 'modulo' && S.mod ? ' in-mod' : '') + (S.view === 'sesion' && S.run && S.run.st === 'fb' ? ' has-fb' : '');
   if (!run) $('#top').innerHTML = topBar();
   $('#main').innerHTML = (S.note && !run ? `<p class="note" role="status">${esc(S.note)}</p>` : '') + (VIEWS[S.view] || vHoy)();
   document.querySelectorAll('#tabs a').forEach(a => { if (a.dataset.tab === S.view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
@@ -5314,7 +5663,7 @@ function soft() {
   if (S.sheet) return;
   const it = $('#imp-text'), fr = $('#f-right'), fc = $('#f-cue');
   if (S.view === 'mosaico' && ((fr && fr.value) || (fc && fc.value))) return;
-  if (S.view === 'hoy' || S.view === 'mas' || S.view === 'tapas' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) keep();
+  if (S.view === 'hoy' || S.view === 'mas' || S.view === 'tapas' || S.view === 'aprender' || S.view === 'mosaico' || S.view === 'frases' || (S.view === 'clases' && S.imp.st === 'idle' && !(it && it.value))) keep();
 }
 function startMode(k, v) {
   leave();
@@ -5428,7 +5777,7 @@ function mergeGame(r) {
   if (r.gem != null && ((r.gemT || 0) > (g.gemT || 0) || g.gem == null)) { g.gem = r.gem ? 1 : 0; g.gemT = r.gemT || 0; } // the last yes or no counts, whatever else that device did later
   if (r.chs && typeof r.chs === 'object') { const L = chLog(); for (const k in r.chs) if (/^\d{4}-\d{2}-\d{2}$/.test(r.chs[k]) && r.chs[k] > (L[k] || '')) L[k] = r.chs[k]; }
   if (typeof r.nv === 'string' && r.nv > (g.nv || '')) g.nv = r.nv; // the last grade he has looked at
-  mergeTapas(r, newer);
+  mergeTapas(r, newer); mergeMods(r);
   g.vbest = Math.max(g.vbest || 0, Number(r.vbest) || 0); g.ch = Math.max(g.ch || 0, Number(r.ch) || 0);
   if (r.us && typeof r.us === 'object') { if (!g.us || typeof g.us !== 'object') g.us = {}; for (const k in r.us) { if (/^\d{4}-\d{2}-\d{2}$/.test(r.us[k]) && r.us[k] > (g.us[k] || '')) g.us[k] = r.us[k]; } }
   if (r.alt && typeof r.alt === 'object') { if (!g.alt || typeof g.alt !== 'object') g.alt = {}; for (const k in r.alt) { if (Array.isArray(r.alt[k])) g.alt[k] = Array.from(new Set((Array.isArray(g.alt[k]) ? g.alt[k] : []).concat(r.alt[k].filter(x => typeof x === 'string')))).slice(-6); } }
@@ -5458,7 +5807,7 @@ async function syncDown() {
     () => db.collection('cards').limit(1000).get(), () => db.doc('state/srs').get(), () => db.doc('state/stats').get(),
     () => db.collection('attempts').orderBy('t', 'desc').limit(60).get(), () => db.collection('lessons').limit(300).get(),
     () => db.doc('sync/last').get(), () => db.doc('state/game').get(), () => db.collection('stories').limit(300).get(),
-    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get(), () => db.doc('coach/rules').get()
+    () => db.doc('state/errors').get(), () => db.doc('coach/plan').get(), () => db.collection('variants').limit(2000).get(), () => db.doc('coach/level').get(), () => db.doc('coach/rules').get(), () => db.doc('coach/mods').get()
   ].map(read));
   clearTimeout(timer); syncing = false;
   if (res.some(Boolean)) { S.note = ''; lastSync = Date.now(); }
@@ -5484,6 +5833,7 @@ async function syncDown() {
     if (res[9] && res[9].exists) { const P = res[9].data() || {}; if (typeof P.day === 'string') S.coach = P; }
     if (res[11] && res[11].exists) { const P = res[11].data() || {}; if (Array.isArray(P.hist)) S.nivel = P; }
     if (res[12] && res[12].exists) { const P = res[12].data() || {}; if (Array.isArray(P.list)) { setRules(P); try { localStorage.setItem(RULES_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full: next start waits for the sync */ } } }
+    if (res[13] && res[13].exists) { const P = res[13].data() || {}; if (Array.isArray(P.list)) { setMods(P); try { localStorage.setItem(MODS_LS, JSON.stringify({ list: P.list })); } catch (e) { /* storage full */ } } }
   } catch (e) { /* keep what this device already has */ }
   rebuild(); settle(); applyBoost(); if (res[3]) { try { duetIn(rows(res[3])); } catch (e) { /* a talk written down wrong must not stop the rest */ } } persist(); soft(); warmSoon(); lateFix(); lateCam();
 }
@@ -5546,6 +5896,7 @@ const act = {
   news() { try { localStorage.setItem(NEWS_LS, NEWS_V); } catch (e) { /* storage blocked: the card goes for this visit */ } newsOff = true; const y = window.scrollY; render(); window.scrollTo(0, y); },
   home() { leave(); setView('hoy'); },
   quit() {
+    if (S.view === 'modulo' && S.mod && S.mod.de !== 'ronda') return modSale(false); // from an answer: back to it; from the list: back to the list
     if (S.ch && S.ch.st === 'habla' && S.ch.turn) { charlaEnd(); leave(); S.flash = 'Guardado. Las correcciones entran solas como azulejos.'; return setView('hoy'); } // what he said is kept, and corrected
     const r = S.run, left = r ? r.q.slice(r.i + (r.st === 'fb' ? 1 : 0)) : [];
     if (r && (r.st === 'fb' || r.n1 > 0) && left.every(x => EXTRA.indexOf(x.kind) >= 0)) { if (r.st === 'ask' && left.some(x => x.kind === 'libre')) today().fr = 1; return finish(); } // nothing left to answer, or only the sentence of your own: the session is done, so it finishes and counts
@@ -5622,7 +5973,7 @@ const act = {
     if (ok) { sp.ok++; if (S.srs[id]) grade(id, 'ok', { off: 1 }); sp.i++; sfx('tap'); paintSprint('Bien: ' + right + ' ' + w, true); }
     else { sp.miss.push(right + ' ' + w); grade(id, 'no', { off: 1 }); persist(); sp.lock = true; sfx('no'); paintSprint('Es ' + right + ' ' + w, false); setTimeout(() => { sp.lock = false; if (S.sp === sp && sp.st === 'go') { sp.i++; paintSprint('', true); } }, 900); }
   },
-  ...CAM_ACT,
+  ...CAM_ACT, ...MOD_ACT,
   rec() { if (S.h && S.h.st === 'ready' && dictOn() && (!S.caps.dict.byEar || allowed('rec'))) recStart(); },
   reenvia() { recEnd(true); },
   recstop() { recEnd(); },
@@ -5797,10 +6148,11 @@ function boot() {
   // hidden or closing: send what is waiting for the upload timer. Captured on window, so it is queued before platform.js flushes on the same event
   window.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (S.h && S.h.write) hwSave(S.h); pushNow(); } }, true); // the last words of a homework text too, which are otherwise saved a second after the last key
   window.addEventListener('pagehide', pushNow);
-  window.mkIdle = () => !S.run && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
+  window.mkIdle = () => !S.run && !S.mod && !S.sp && !S.h && !S.snd && !S.vb && !S.st && !S.trip && !S.ch;
   // platform.js asks this before it loads a new version: on the home page with nothing open, nothing chosen for a class being added, and nobody speaking, nothing is lost
   window.mkHome = () => window.mkIdle() && S.view === 'hoy' && !S.sheet && !sounding && S.imp.st === 'idle' && !S.imp.text && !S.imp.files.length;
   if (window.__MKTEST) window.__mk = { S, setRules, know, knowAll, toCheck, probe, onPoint, tells, startOf, verbOf, noDuda, otherEnd, lastH, otraPersona, joinH, pickChecks, buildChequeo, reglasNow, reglasSheet, reglasCard, chequeoFin, pastOf, ansAt, rules: () => RULES, ruleOf: id => RULEOF.get(id), plan, buildSession, buildFocus, weakCat, typeFor, boxOf, grade, levelOf, streakLen, cards: () => CARDS, item, verbItem, VERB, VCUR, full, persist, render, dayNum, dayKey, storyList, capsNow, wordDiff, act, focusCats, autoPace, coachPlan, applyBoost, vidaPick, vidaNow, shortDose, buildWarm, heroText, retos, retoTick, openChest, weekXP, roundBonus, goalUp, sayP, warm, vozOn, VOCES };
+  if (window.__mk) Object.assign(window.__mk, { MODS0, MODG, mods: () => MODS, okMod, setMods, modId, modOf, modTile, modVisto, mdMark, mergeMods, modToca, modDe, modJunta, buildMod, modPages, modTuyos, vModulo, vAprender, modAhora, modAbre, modSale, PINT, rico, cel });
   if (window.__mk) Object.assign(window.__mk, { canDecir, formsOf, errName, genderWhy, checkText, checkSentence, fbPanel, XPB, ASK });
   if (window.__mk) Object.assign(window.__mk, { STOPS, passport, visit, mergeTrips });
   if (window.__mk) Object.assign(window.__mk, { LISTA, TAPA, FIJAS, TX, ROPA, TAPAS, tapa, muerde, plato, sirve, comido, comidas, vuelta, enBarra, tapaDeHoy, tapaAhora, cierre, escena, hola, dice, pullas, vista, deHoy, chisteDe, titFin, finTapa, vHoy, vMas, vTapas, tapaSheet, vFrases, vClases, mergeTapas, toqueDeMas, TOQUE, ahora, duetIn, duetAyuda, DUET_MSG, jugada, ultimo, hablaCard, HOLA: () => { HOLA = { k: '', x: null }; } });
