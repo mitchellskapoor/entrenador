@@ -1,4 +1,4 @@
-/* version v23.0 */
+/* version v24.0 */
 /* Platform layer for the standalone app.
    Inside Claude the trainer got its database, dictation, voice and Claude calls from the artifact
    runtime through window.claude.use(name). This file provides the same capabilities for a phone
@@ -310,7 +310,7 @@
         let r = null, code = '';
         try {
           const stop = typeof AbortController !== 'undefined' ? new AbortController() : null, t = stop ? setTimeout(() => stop.abort(), 25000) : 0;
-          try { r = await fetch(url, Object.assign({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ text, voice }) }, stop ? { signal: stop.signal } : {})); if (r.ok) return await r.blob(); }
+          try { r = await fetch(url, Object.assign({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ text, voice }) }, stop ? { signal: stop.signal } : {})); if (r.ok) { const b = await r.blob(); return r.headers && r.headers.get && r.headers.get('x-voz') ? { otra: b } : b; } }
           finally { clearTimeout(t); }
           let j = null; try { j = await r.json(); } catch (e) { /* not json */ }
           code = (j && j.error) || 'http';
@@ -323,13 +323,34 @@
         await nap(st, wait);
       }
     }
+    /* a round in one go. On the free plan each voice model answers ten times a day, and one request for each sentence used the good ones up in the first round: then others read on.
+       So up to 14 sentences travel together; the server makes what it has not got, and each is fetched from there, ready to play. One after the other, not all at once */
+    const lotes = new Map(), LOTE = 14; let cola = Promise.resolve();
+    async function pide(L, voice) {
+      if (isOff() || navigator.onLine === false) return { ok: [] }; const stop = typeof AbortController !== 'undefined' ? new AbortController() : null, t = stop ? setTimeout(() => stop.abort(), 100000) : 0;
+      try { const r = await fetch(url, Object.assign({ method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + token }, body: JSON.stringify({ texts: L, voice }) }, stop ? { signal: stop.signal } : {})), j = await r.json(); return { ok: Array.isArray(j.ok) ? j.ok : [], error: j.error || (r.ok ? '' : 'http') }; }
+      catch (e) { return { ok: [], error: 'offline' }; } finally { clearTimeout(t); }
+    }
+    function trae(texts, voice) {
+      const L = Array.from(new Set((texts || []).filter(Boolean).map(String))).filter(t => { const k = voice + '|' + t; return !mem.has(k) && !inflight.has(k) && !lotes.has(k); }).slice(0, 3 * LOTE);
+      for (let i = 0; i < L.length; i += LOTE) {
+        const G = L.slice(i, i + LOTE), p = cola = cola.then(async () => {
+          let c = null; try { c = await caches.open(CACHE); } catch (e) { /* storage blocked */ } const ya = [], no = []; for (const t of G) ((c && await c.match(await keyOf(voice + '|' + t))) ? ya : no).push(t);
+          if (!no.length) return ya; const j = await pide(no, voice), hay = new Set(j.ok);
+          return ya.concat(no.filter(t => hay.has(t)), j.error && ['busy', 'offline', 'no_key'].indexOf(j.error) < 0 ? no.filter(t => !hay.has(t)).slice(0, 3) : []); // not to be had together: the next few one by one, the rest when their turn comes
+        }).catch(() => []);
+        G.forEach(t => lotes.set(voice + '|' + t, p)); p.then(R => { G.forEach(t => { if (lotes.get(voice + '|' + t) === p) lotes.delete(voice + '|' + t); }); R.forEach(t => audio(t, voice).catch(() => {})); });
+      }
+    }
     function audio(text, voice, now) {
       const k = voice + '|' + text; if (mem.has(k)) return Promise.resolve(mem.get(k));
       const old = inflight.get(k); if (old) { if (now) hurry(old.st); return old.p; }
       const st = { now: !!now, go: null, wake: null }, p = (async () => {
         const key = await keyOf(k); let cache = null, blob = null; try { cache = await caches.open(CACHE); } catch (e) { /* storage blocked: it still plays */ }
         const hit = cache ? await cache.match(key) : null; if (hit) blob = await hit.blob();
-        if (!blob || !blob.size) { blob = await get(st, text, voice); lastErr = ''; if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': blob.type || 'audio/wav' } })); } catch (e) { /* storage full: still plays */ } } }
+        // on its way with the rest of its round: somebody waiting gives it a moment, anybody else waits for it
+        const viene = (!blob || !blob.size) && lotes.get(k); if (viene) await (st.now ? Promise.race([viene, new Promise(r => setTimeout(r, 1500))]) : viene).catch(() => {});
+        if (!blob || !blob.size) { blob = await get(st, text, voice); lastErr = ''; const otra = blob && blob.otra; if (otra) blob = otra; /* another reader, for want of a better one today: heard, and not kept on the phone */ else if (cache) { try { await cache.put(key, new Response(blob, { headers: { 'content-type': blob.type || 'audio/wav' } })); } catch (e) { /* storage full: still plays */ } } }
         const src = URL.createObjectURL(blob); mem.set(k, src);
         if (mem.size > 60) { const [k0, s0] = mem.entries().next().value; mem.delete(k0); if (s0 !== au.src) URL.revokeObjectURL(s0); } // keep memory small; the cache still has it
         return src;
@@ -372,7 +393,7 @@
       }),
       state: () => (isOff() ? lastErr : ''),
       // fetch sentences that are about to be read so they play at once
-      prefetch: (texts, voice) => { (texts || []).filter(Boolean).slice(0, 24).forEach(t => audio(String(t), voice || 'Kore').catch(() => {})); },
+      prefetch: (texts, voice) => trae(texts, voice || 'Kore'),
       // is the voice service up? '' when it is, else the reason
       ping: async () => { try { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"ping":true}' }), j = await r.json(); return j && j.key === false ? 'no_key' : j && j.ok ? '' : (j && j.error) || 'http'; } catch (e) { return 'offline'; } },
       stop
@@ -385,7 +406,7 @@
   /* ---------- installable, and usable with no signal ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     // A new version takes over: load the page again, but only on the home page with nothing open (mkHome), where there is nothing to lose. Anywhere else it waits until you are back there.
-    const PART = 'v23.0', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
+    const PART = 'v24.0', PAGE = (document.querySelector('meta[name=version]') || {}).content || '', ONCE = 'mk-es-cambio'; // this file's version, and the page's
     let had = !!navigator.serviceWorker.controller, waiting = 0, gone = false;
     const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '');
     const renew = () => { if (!gone && !typing() && (!window.mkHome || window.mkHome())) { gone = true; clearInterval(waiting); location.reload(); } };

@@ -1,6 +1,6 @@
 <!doctype html><html lang="es" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Entrenador de español</title>
-<meta name="version" content="v23.0">
+<meta name="version" content="v24.0">
 <meta name="theme-color" content="#EEF2FA" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0A1022" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2627,9 +2627,10 @@ function loadVoices() {
 }
 const canSpeak = () => !!S.caps.tts || !!esVoice;
 /* a natural Spanish voice from the server when it is set up, the phone's own voice otherwise */
-const VOCES = { Kore: 'Natural · mujer', Aoede: 'Natural · mujer 2', Charon: 'Natural · hombre', tel: 'Del teléfono · sin conexión' };
+const VOCES = { 'es-es-training-12': 'Carmen · clear', 'es-es-concierge-3': 'Elena · soft', 'es-es-assistant-4': 'Javier · friendly', 'es-es-training-11': 'Mateo · young', tel: 'Your phone · works offline' }; // native voices of Spain, from Google's library; the names are ours
+const VOZ = 'es-es-training-12', ELLA = 'es-es-csagent-6', EL = 'es-es-training-11', otro = () => (S.g.voz === EL ? 'es-es-assistant-4' : EL), vozDe = v => (v === 'Charon' || v === EL ? otro() : v === 'Aoede' ? ELLA : v); // the reader, and those of the characters
 const vozOn = () => !!(S.caps.tts && S.caps.tts.prefetch) && S.g.voz !== 'tel';
-const vozName = () => (VOCES[S.g.voz] && S.g.voz !== 'tel' ? S.g.voz : 'Kore');
+const vozName = () => (VOCES[S.g.voz] && S.g.voz !== 'tel' ? S.g.voz : VOZ);
 let sayTok = 0, ttsOpen = 0, sounding = 0, sayWhy = '', sayBy = '', lastU = null, sayWarned = 0; // ttsOpen: natural-voice sentences asked for and not yet ended; sounding: the token of the one being heard; sayWhy: why the last one failed; sayBy: which voice read it
 function deviceSay(text, slow, on) {
   return new Promise(res => {
@@ -2648,12 +2649,12 @@ function deviceSay(text, slow, on) {
    a sentence still being made after 4.5 seconds is read by the phone's voice, or waited for when the phone has none that works */
 function sayP(text, slow, on) {
   text = sayClean(text); if (!text) return Promise.resolve(false);
-  const tok = ++sayTok, vz = otraVoz || (S.ch && S.ch.g.m ? 'Charon' : vozName()), mine = () => tok === sayTok, begin = by => () => { if (mine()) { sounding = tok; sayBy = by; if (on) on(); } }, over = ok => { if (sounding === tok) sounding = 0; if (mine()) voiceLog(ok); return ok; };
+  const tok = ++sayTok, vz = otraVoz || (S.ch && S.ch.g.m ? otro() : vozName()), mine = () => tok === sayTok, begin = by => () => { if (mine()) { sounding = tok; sayBy = by; if (on) on(); } }, over = ok => { if (sounding === tok) sounding = 0; if (mine()) voiceLog(ok); return ok; };
   sayWhy = ''; sayBy = '';
   const tel = () => deviceSay(text, slow, begin('tel'));
   if (!vozOn() || suyo(text)) return tel().then(ok => { if (!ok && mine()) sayWhy = 'tel'; return over(ok); });
   const nat = wait => { ttsOpen++; const shut = () => { ttsOpen = Math.max(0, ttsOpen - 1); }; return S.caps.tts.speak(text, { voice: vz, rate: slow ? 0.8 : 1, wait, on: begin('nat') }).then(() => { shut(); if (mine()) sayBy = 'nat'; return ''; }, e => { shut(); const c = (e && e.code) || 'http'; if (c === 'not_granted') { S.caps.tts = null; soft(); } return c; }); };
-  return nat(esVoice ? 4500 : 14000).then(code => {
+  return nat(esVoice ? 6500 : 14000).then(code => {
     if (!code) return over(true); if (!mine()) return false; sayWhy = code;
     return tel().then(ok => {
       if (ok || !mine() || code !== 'slow' || !esVoice || !vozOn()) return over(ok);
@@ -2678,7 +2679,7 @@ function hush() {
 }
 function vozRow() {
   if (!(S.caps.tts && S.caps.tts.prefetch)) return '';
-  const cur = VOCES[S.g.voz] ? S.g.voz : 'Kore', st = S.caps.tts.state ? S.caps.tts.state() : '';
+  const cur = VOCES[S.g.voz] ? S.g.voz : VOZ, st = S.caps.tts.state ? S.caps.tts.state() : '';
   return `<p class="lab" lang="en">Voice</p><div class="seg4">${Object.keys(VOCES).map(k => `<button data-act="voz" data-v="${k}" aria-pressed="${cur === k ? 'true' : 'false'}">${esc(VOCES[k].split(' · ')[0])}<span>${esc(VOCES[k].split(' · ')[1])}</span></button>`).join('')}</div><p class="hint">${st === 'no_key' && cur !== 'tel' ? 'The natural voice is not switched on yet, so you hear the phone\'s own.' : 'Tap one to hear it. The phone\'s own voice also works offline.'}</p><p class="hint" role="status">${esc(S.vt || 'Hear nothing? Turn the volume up and the silent switch off.')}</p>`;
 }
 /* fetch what is about to be read, so the natural voice starts at once */
@@ -2687,10 +2688,15 @@ const suyo = t => S.g.gem !== 1 && S.local.concat(S.remote || []).some(c => c &&
 function warm(list) { if (vozOn()) S.caps.tts.prefetch(list.map(sayClean).filter(t => t && !suyo(t)), vozName()); }
 /* while home is on screen: the sentences of the next session, so they are already on the phone when it starts. Once for each state of the day */
 let warmSig = '';
+/* what may be read before and around the round: the examples of the lesson it opens with, and the side quest of the day */
+function warmMas() {
+  const L = [], m = S.modHoy ? modId(S.modHoy) : null, X = misionHoy(), q = X && X.q; if (m) m.p.slice(0, 2).forEach(x => { (x[0] === 'i' ? x[4] || [] : x[0] === 'v' ? x[2].map(c => [c[3]]) : []).forEach(e => L.push(deEj(e[0]))); });
+  if (q) { q.w.forEach(x => L.push(x[2].replace('___', x[3]), x[0])); L.push(linea(q, [])); S.caps.tts.prefetch([sayClean(q.di[0])], otro()); } return L;
+}
 function warmNext() {
   if (!vozOn() || S.view !== 'hoy' || S.run || document.visibilityState === 'hidden' || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
   const sig = [dayKey(), nAns(dayNum()), CARDS.length, Object.keys(VARS).length, vozName()].join('|'); if (sig === warmSig) return; warmSig = sig;
-  try { const R = runSaved(true); warm((R ? R.keep.slice(R.pos).map(x => ({ c: withVar(item(x.id), x.v), type: x.type })) : buildSession(doseKind())).filter(x => x.c && !x.c.vb && x.type !== 'genero').map(x => sayOf(x.c))); const Z = tapaDeHoy(), ch = (TX[Z.id].chistes || [])[comidas(Z.id) % TX[Z.id].chistes.length]; ch.es.forEach((l, i) => S.caps.tts.prefetch([sayClean(limpia(l))], i % 2 ? 'Aoede' : 'Charon')); } catch (e) { /* only a head start */ }
+  try { const R = runSaved(true); warm((R ? R.keep.slice(R.pos).map(x => ({ c: withVar(item(x.id), x.v), type: x.type })) : buildSession(doseKind())).filter(x => x.c && !x.c.vb && x.type !== 'genero').map(x => sayOf(x.c)).concat(warmMas())); const Z = tapaDeHoy(), ch = (TX[Z.id].chistes || [])[comidas(Z.id) % TX[Z.id].chistes.length]; [0, 1].forEach(k => S.caps.tts.prefetch(ch.es.filter((l, i) => i % 2 === k).map(l => sayClean(limpia(l))), k ? ELLA : otro())); } catch (e) { /* only a head start */ }
 }
 const warmSoon = () => setTimeout(warmNext, 1200);
 
@@ -3141,7 +3147,7 @@ function tapaSheet(head, id) {
 }
 /* actions of all this */
 let otraVoz = '';
-function habla(x, v) { if (!x || !canSpeak()) return Promise.resolve(false); otraVoz = v; const p = sayP(x.es || x); otraVoz = ''; return p; }
+function habla(x, v) { if (!x || !canSpeak()) return Promise.resolve(false); otraVoz = vozDe(v); const p = sayP(x.es || x); otraVoz = ''; return p; }
 let TOQ = 0;
 const TAPA_ACT = {
   endicho(b) { const es = b.dataset.es; if (es) { hush(); habla({ es }, tapaAhora().v); } }, // a tap on a bubble reads it aloud
@@ -4774,7 +4780,8 @@ function modPages(m) {
   } else T = T.slice(0, 2);
   return P.filter(x => x[0] !== 'p').concat(T.length ? [['y', T]] : [], P.filter(x => x[0] === 'p'), [['f', m.f]]);
 }
-const ej = (es, en, k) => `<button class="mod-ej${k ? ' ' + k : ''}"${canSpeak() ? ` data-act="say" data-v="${esc(es.replace(/\s*→\s*(que )?/g, ', $1').replace(/[*[\]]/g, ''))}"` : ' disabled'}><span><b lang="es">${rico(es)}</b><small lang="en">${rico(en)}</small></span>${canSpeak() ? IC.ear : ''}</button>`;
+const deEj = es => es.replace(/\s*→\s*(que )?/g, ', $1').replace(/[*[\]]/g, ''); // an example as it is read
+const ej = (es, en, k) => `<button class="mod-ej${k ? ' ' + k : ''}"${canSpeak() ? ` data-act="say" data-v="${esc(deEj(es))}"` : ' disabled'}><span><b lang="es">${rico(es)}</b><small lang="en">${rico(en)}</small></span>${canSpeak() ? IC.ear : ''}</button>`;
 const PINT = {
   linea: () => `<svg class="mod-s" viewBox="0 0 320 148" role="img" aria-label="The film is a long wave. The photo is one point."><text x="8" y="20" class="a">🎬 era, tenía, jugaba</text><path class="o" d="M10 50q12-22 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/><text x="8" y="98" class="b">📸 fue, tuvo, jugó</text><path class="r" d="M10 128h300"/><circle class="p" cx="206" cy="128" r="11"/></svg>`,
   corte: () => `<svg class="mod-s" viewBox="0 0 320 120" role="img" aria-label="Sleeping is a wave, and the phone is a point on it."><path class="o" d="M10 62q12-22 24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0t24 0"/><circle class="p" cx="202" cy="62" r="11"/><text x="60" y="104" class="a">😴 dormía</text><text x="202" y="28" class="b" text-anchor="middle">☎️ sonó</text></svg>`,
@@ -4868,7 +4875,7 @@ const linea = (q, sl, k) => q.l[k ? 'en' : 's'].replace(/\{(\d)\}/g, (m, j) => (
 const miPags = q => ['s', 'w'].concat(q.w.map((x, i) => i), ['l', 'z']);
 function vMision() {
   const o = S.mi, X = o && quest(o.id); if (!X) return vHoy(); const { w, q } = X, P = miPags(q), i = o.i = clamp(o.i, 0, P.length - 1), p = P[i], n = P.length, ojo = v => (canSpeak() ? ` data-act="say" data-v="${esc(v)}"` : ' disabled'); let body = '', btn = 'Seguir', act1 = 'misigue', mas = '';
-  if (p === 's') { btn = '¡Vamos!'; body = `<p class="mod-e mi-e" aria-hidden="true">${esc(w.e)}</p><h1 lang="es">${esc(q.t)}</h1><p class="mod-t" lang="en">${esc(q.en)}</p><button class="mi-di"${ojo(q.di[0])}><span><b lang="es">«${esc(q.di[0])}»</b><small lang="en">${esc(q.di[1])}</small></span>${canSpeak() ? IC.ear : ''}</button>`; }
+  if (p === 's') { btn = '¡Vamos!'; body = `<p class="mod-e mi-e" aria-hidden="true">${esc(w.e)}</p><h1 lang="es">${esc(q.t)}</h1><p class="mod-t" lang="en">${esc(q.en)}</p><button class="mi-di"${canSpeak() ? ' data-act="midi"' : ' disabled'}><span><b lang="es">«${esc(q.di[0])}»</b><small lang="en">${esc(q.di[1])}</small></span>${canSpeak() ? IC.ear : ''}</button>`; }
   else if (p === 'w') body = `<h1>${q.w.length === 5 ? 'Five' : 'Some'} words you want here</h1>` + q.w.map(x => ej(x[0], x[1])).join('');
   else if (p === 'l') body = `<h1>Your line</h1><p class="mod-t" lang="en">Make it true for you.</p><button class="mi-di mia"${ojo(linea(q, o.sl))}><span><b lang="es">${esc(linea(q, o.sl))}</b><small lang="en">${esc(linea(q, o.sl, 1))}</small></span>${canSpeak() ? IC.ear : ''}</button>` + q.l.o.map((L, j) => `<div class="mi-sl" role="group">${L.map((y, k) => `<button class="chip${(o.sl[j] || 0) === k ? ' on' : ''}" data-act="mislot" data-j="${j}" data-k="${k}" aria-pressed="${(o.sl[j] || 0) === k}" lang="es">${esc(y[0])}</button>`).join('')}</div>`).join('');
   else if (p === 'z') {
@@ -4884,7 +4891,8 @@ function vMision() {
 <div class="mod-b">${espera1 ? '' : `<button class="btn gold" data-act="${act1}" id="go">${act1 === 'mihabla' ? IC.mic : ''}${btn}</button>`}<span class="links">${i && p !== 'z' ? '<button class="link" data-act="miatras" lang="en">Back</button>' : ''}${mas}</span></div>`;
 }
 const MI_ACT = {
-  mision(b) { const x = quest(b.dataset.id); if (!x) return; const de = ['hoy', 'fin'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'mundo'; leave(); S.mi = { id: x.q.id, i: 0, de, v: {}, sl: [], op: {} }; sfx('tap'); setView('mision'); if (S.g.auto && canSpeak()) speak(x.q.di[0]); }, // still inside the tap
+  mision(b) { const x = quest(b.dataset.id); if (!x) return; const de = ['hoy', 'fin'].indexOf(b.dataset.v) >= 0 ? b.dataset.v : 'mundo'; leave(); S.mi = { id: x.q.id, i: 0, de, v: {}, sl: [], op: {} }; sfx('tap'); setView('mision'); if (S.g.auto && canSpeak()) habla(x.q.di[0], EL); }, // still inside the tap
+  midi() { const X = S.mi && quest(S.mi.id); if (X) habla(X.q.di[0], EL); }, // somebody else is speaking: another voice
   misigue() {
     const o = S.mi, X = o && quest(o.id); if (!X) return setView('hoy'); const P = miPags(X.q), p = P[o.i]; if (typeof p === 'number' && o.v[p] == null) return; if (o.i >= P.length - 1) return; o.i++; sfx('tap'); try { hush(); } catch (e) { /* nothing was being read */ }
     if (P[o.i] === 'z') { const L = muAll(), v = obj(L[o.id]) ? L[o.id] : (L[o.id] = {}); v.d = dayKey(); v.n = (Number(v.n) || 0) + 1; v.l = linea(X.q, o.sl).slice(0, 200); S.g.t = Date.now(); persist(); sfx('fin'); }
